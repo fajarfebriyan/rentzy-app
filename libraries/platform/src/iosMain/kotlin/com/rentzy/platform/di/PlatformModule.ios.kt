@@ -1,0 +1,16 @@
+package com.rentzy.platform.di
+
+import com.rentzy.platform.IosNotifier
+import com.rentzy.platform.IosReportExporter
+import com.rentzy.platform.IosSharer
+import com.rentzy.platform.Notifier
+import com.rentzy.platform.ReportExporter
+import com.rentzy.platform.Sharer
+import org.koin.core.module.Module
+import org.koin.dsl.module
+
+actual val platformModule: Module = module {
+    single<Sharer> { IosSharer() }
+    single<Notifier> { IosNotifier() }
+    single<ReportExporter> { IosReportExporter() }
+}

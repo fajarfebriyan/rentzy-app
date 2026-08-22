@@ -1,31 +1,47 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Rentzy
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+**Rentzy** is an **offline-first** rental-management app for landlords, built with **Kotlin Multiplatform** (Android + iOS) and a shared **Compose Multiplatform** UI. No login, no server — all data lives locally via **Room**.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## For AI agents & contributors
 
-### Running the apps
+All architecture, conventions, and guardrails live in [`ai/`](./ai/README.md). **Start there.**
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+## Project structure
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+```
+app/
+├── androidApp/   # Android entry point
+├── iosApp/       # Xcode project (consumes the "Shared" framework)
+└── shared/       # KMP umbrella: RentzyApp, NavHost, Koin assembly, iOS entry point
+features/         # <name>-api (domain models) + <name>-impl (data/domain/presentation/di)
+├── home/         # dashboard
+└── property/     # properties & units — the reference feature
+libraries/        # baseclass, database (Room), localstorage, platform, design, ktutil
+gradle/           # libs.versions.toml — single source of truth for versions
+```
 
-### Running tests
+## Build & run
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+```bash
+# Android
+./gradlew :app:androidApp:assembleDebug      # build debug APK
+./gradlew :app:androidApp:installDebug       # install on device/emulator
+```
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+```bash
+# iOS shared framework (fast compile check)
+./gradlew :app:shared:compileKotlinIosSimulatorArm64
+```
 
----
+For the iOS app, open `app/iosApp/iosApp.xcodeproj` in Xcode and run — the KMP framework is built by a run-script phase.
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+```bash
+# Tests
+./gradlew test
+```
+
+## Toolchain
+
+Kotlin 2.3.21 · Compose Multiplatform 1.11.1 · Room 2.8.4 (KMP) · Koin 4.2.2 · Navigation Compose 2.9.2 · AGP 9.0.1 · Gradle 9.1 · JDK 21.
+
+> ⚠️ Versions are sensitive (KSP must match Kotlin; navigation pinned for AGP compatibility). See [`ai/spec.md`](./ai/spec.md) before changing them.

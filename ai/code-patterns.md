@@ -1,0 +1,205 @@
+# Code Patterns
+
+Real patterns used across the Rentzy codebase. Copy these when adding features.
+The `property` feature is the canonical end-to-end reference.
+
+---
+
+## 1. ViewModel (`BaseViewModel<State>`)
+
+From `:libraries:baseclass`. Holds one immutable state as a `StateFlow`, updated with `setState { copy(...) }`. Extends the multiplatform `androidx.lifecycle.ViewModel`, so `viewModelScope` works on Android and iOS.
+
+```kotlin
+class HomeViewModel(
+    private val dispatchers: CoroutineDispatchers,
+    private val getDashboardSummary: GetDashboardSummaryUseCase,
+) : BaseViewModel<HomeState>(HomeState()) {
+
+    init { refresh() }
+
+    fun refresh() {
+        setState { copy(summary = Resource.Loading) }
+        viewModelScope.launch(dispatchers.io) {
+            runCatching { getDashboardSummary() }
+                .onSuccess { setState { copy(summary = Resource.Success(it)) } }
+                .onFailure { setState { copy(summary = Resource.Error(it)) } }
+        }
+    }
+}
+```
+
+## 2. State (data class with `Resource<T>`)
+
+```kotlin
+data class HomeState(
+    val summary: Resource<DashboardSummary> = Resource.Uninitialized,
+)
+```
+
+`Resource<T>` (from `:libraries:baseclass`):
+```kotlin
+sealed class Resource<out T> {
+    data object Uninitialized : Resource<Nothing>()
+    data object Loading : Resource<Nothing>()
+    data class Success<T>(val data: T) : Resource<T>()
+    data object Empty : Resource<Nothing>()
+    data class Error(val throwable: Throwable) : Resource<Nothing>()
+}
+```
+
+## 3. UseCase (`BaseUseCase<P, R>` / `NoParamUseCase<R>`)
+
+```kotlin
+class SavePropertyUseCase(
+    private val repository: PropertyRepository,
+) : BaseUseCase<Property, Long>() {
+    override suspend fun execute(params: Property): Long = repository.saveProperty(params)
+}
+
+class GetDashboardSummaryUseCase(
+    private val repository: HomeRepository,
+) : NoParamUseCase<DashboardSummary>() {
+    override suspend fun execute(): DashboardSummary = repository.getSummary()
+}
+```
+Call with the `invoke` operator: `savePropertyUseCase(property)` / `getDashboardSummary()`.
+
+## 4. Repository (Room DAOs ⇄ domain, via a Mapper)
+
+```kotlin
+class PropertyRepository(
+    private val propertyDao: PropertyDao,
+    private val unitDao: UnitDao,
+    private val rentalTypeDao: RentalTypeDao,
+    private val mapper: PropertyMapper,
+) {
+    fun observeProperties(): Flow<List<Property>> =
+        propertyDao.observeAll().map { list -> list.map(mapper::toDomain) }
+
+    suspend fun saveProperty(property: Property): Long =
+        propertyDao.upsert(mapper.toEntity(property))
+
+    suspend fun deleteProperty(property: Property) =
+        propertyDao.delete(mapper.toEntity(property))
+}
+```
+
+## 5. DataMapper (pure entity ⇄ domain)
+
+```kotlin
+class PropertyMapper {
+    fun toDomain(entity: PropertyEntity) = Property(
+        id = entity.id, name = entity.name, address = entity.address, notes = entity.notes,
+    )
+    fun toEntity(model: Property) = PropertyEntity(
+        id = model.id, name = model.name, address = model.address, notes = model.notes,
+    )
+}
+```
+
+## 6. Room Entity
+
+```kotlin
+@Entity(
+    tableName = "units",
+    foreignKeys = [ForeignKey(
+        entity = PropertyEntity::class,
+        parentColumns = ["id"], childColumns = ["propertyId"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index("propertyId")],
+)
+data class UnitEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val propertyId: Long,
+    val label: String,
+    val baseRentAmount: Double = 0.0,
+    val billingPeriod: BillingPeriod = BillingPeriod.MONTHLY,
+    val status: UnitStatus = UnitStatus.VACANT,
+)
+```
+- Dates are stored as **ISO-8601 strings**, enums as their **name**, via `RentzyConverters` (`@TypeConverters` on the DB).
+- Add new entities to the `@Database(entities = [...])` list and bump `version`.
+
+## 7. Room DAO
+
+```kotlin
+@Dao
+interface PropertyDao {
+    @Upsert suspend fun upsert(property: PropertyEntity): Long
+    @Delete suspend fun delete(property: PropertyEntity)
+
+    @Query("SELECT * FROM properties ORDER BY name COLLATE NOCASE ASC")
+    fun observeAll(): Flow<List<PropertyEntity>>
+
+    @Query("SELECT * FROM properties WHERE id = :id")
+    suspend fun getById(id: Long): PropertyEntity?
+}
+```
+Prefer `Flow` for lists the UI observes; `suspend` for one-shot reads/writes.
+
+## 8. The Database (KMP, `@ConstructedBy`)
+
+```kotlin
+@Database(entities = [ /* all 8 entities */ ], version = 1, exportSchema = true)
+@TypeConverters(RentzyConverters::class)
+@ConstructedBy(RentzyDatabaseConstructor::class)
+abstract class RentzyDatabase : RoomDatabase() {
+    abstract fun propertyDao(): PropertyDao
+    // ... one accessor per DAO
+}
+
+@Suppress("NO_ACTUAL_FOR_EXPECT")
+expect object RentzyDatabaseConstructor : RoomDatabaseConstructor<RentzyDatabase> {
+    override fun initialize(): RentzyDatabase   // generated by Room per platform
+}
+
+fun buildRentzyDatabase(builder: RoomDatabase.Builder<RentzyDatabase>): RentzyDatabase =
+    builder.setDriver(BundledSQLiteDriver())
+        .setQueryCoroutineContext(platformIoDispatcher)
+        .build()
+```
+The platform-specific `RoomDatabase.Builder` is provided by `platformDatabaseModule` (see architecture `expect`/`actual` table).
+
+## 9. Koin Module
+
+```kotlin
+val propertyModule = module {
+    single { PropertyMapper() }
+    single { PropertyRepository(get(), get(), get(), get()) }
+    single { SavePropertyUseCase(get()) }
+    viewModelOf(::PropertyListViewModel)          // ViewModels use viewModelOf / viewModel { }
+}
+```
+- `single` for mappers, repositories, use cases (stateless singletons; DAOs come from `databaseModule`).
+- `viewModelOf(::X)` (from `org.koin.core.module.dsl`) for ViewModels; resolve in Compose via `koinViewModel()`.
+- Register the module in `:app:shared` → `AppModules.kt` (`appModules`).
+
+## 10. `expect`/`actual`
+
+```kotlin
+// commonMain — CoroutineDispatchers.kt
+expect val platformIoDispatcher: CoroutineDispatcher
+
+// androidMain — CoroutineDispatchers.android.kt
+actual val platformIoDispatcher: CoroutineDispatcher = Dispatchers.IO
+
+// iosMain — CoroutineDispatchers.ios.kt
+actual val platformIoDispatcher: CoroutineDispatcher = Dispatchers.Default
+```
+For classes with platform-specific constructors (e.g. `AppPreference`), declare `expect class` in common and give each `actual class` its own constructor (constructed via Koin only).
+
+## 11. Full Feature Package Structure
+
+```
+features/<name>/<name>-api/
+└── src/commonMain/kotlin/com/rentzy/<name>_api/
+    └── model/                 # Domain data classes
+
+features/<name>/<name>-impl/
+└── src/commonMain/kotlin/com/rentzy/<name>_impl/
+    ├── data/                  # Repository + DataMapper
+    ├── domain/                # UseCase implementations
+    ├── presentation/          # Screen + ViewModel + State (+ components)
+    └── di/                    # Koin module
+```

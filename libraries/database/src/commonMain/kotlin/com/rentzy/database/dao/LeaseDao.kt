@@ -1,0 +1,33 @@
+package com.rentzy.database.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Query
+import androidx.room.Upsert
+import com.rentzy.database.entity.LeaseEntity
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface LeaseDao {
+
+    @Upsert
+    suspend fun upsert(lease: LeaseEntity): Long
+
+    @Delete
+    suspend fun delete(lease: LeaseEntity)
+
+    @Query("SELECT * FROM leases ORDER BY startDate DESC")
+    fun observeAll(): Flow<List<LeaseEntity>>
+
+    @Query("SELECT * FROM leases WHERE unitId = :unitId ORDER BY startDate DESC")
+    fun observeByUnit(unitId: Long): Flow<List<LeaseEntity>>
+
+    @Query("SELECT * FROM leases WHERE tenantId = :tenantId ORDER BY startDate DESC")
+    fun observeByTenant(tenantId: Long): Flow<List<LeaseEntity>>
+
+    @Query("SELECT * FROM leases WHERE status = 'ACTIVE' AND endDate IS NOT NULL AND endDate <= :until ORDER BY endDate ASC")
+    fun observeExpiringBefore(until: String): Flow<List<LeaseEntity>>
+
+    @Query("SELECT * FROM leases WHERE id = :id")
+    suspend fun getById(id: Long): LeaseEntity?
+}

@@ -1,4 +1,5 @@
 rootProject.name = "Rentzy"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     repositories {
@@ -27,5 +28,24 @@ dependencyResolutionManagement {
     }
 }
 
-include(":androidApp")
-include(":shared")
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+// --- App ---
+include(":app:androidApp")
+include(":app:shared")
+
+// --- Libraries ---
+include(":libraries:baseclass")
+include(":libraries:database")
+include(":libraries:localstorage")
+include(":libraries:platform")
+include(":libraries:design")
+include(":libraries:ktutil")
+
+// --- Features ---
+include(":features:home:home-api")
+include(":features:home:home-impl")
+include(":features:property:property-api")
+include(":features:property:property-impl")

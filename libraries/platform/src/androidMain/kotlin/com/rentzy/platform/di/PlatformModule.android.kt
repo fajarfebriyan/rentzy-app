@@ -1,0 +1,17 @@
+package com.rentzy.platform.di
+
+import com.rentzy.platform.AndroidNotifier
+import com.rentzy.platform.AndroidReportExporter
+import com.rentzy.platform.AndroidSharer
+import com.rentzy.platform.Notifier
+import com.rentzy.platform.ReportExporter
+import com.rentzy.platform.Sharer
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.Module
+import org.koin.dsl.module
+
+actual val platformModule: Module = module {
+    single<Sharer> { AndroidSharer(androidContext()) }
+    single<Notifier> { AndroidNotifier() }
+    single<ReportExporter> { AndroidReportExporter() }
+}
