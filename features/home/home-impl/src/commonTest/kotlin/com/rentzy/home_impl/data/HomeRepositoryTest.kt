@@ -1,0 +1,43 @@
+package com.rentzy.home_impl.data
+
+import com.rentzy.database.dao.UpcomingBillRow
+import com.rentzy.home_api.model.BillUrgency
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class HomeRepositoryTest {
+
+    private fun repo(
+        payment: FakePaymentDao = FakePaymentDao(),
+        expense: FakeExpenseDao = FakeExpenseDao(),
+        unit: FakeUnitDao = FakeUnitDao(),
+        bill: FakeBillDao = FakeBillDao(),
+        lease: FakeLeaseDao = FakeLeaseDao(),
+    ) = HomeRepository(payment, expense, unit, bill, lease, UpcomingBillMapper())
+
+    @Test
+    fun summary_reports_outstanding_overdue_and_occupancy() = runTest {
+        val summary = repo(
+            unit = FakeUnitDao(total = 22, occupied = 18),
+            bill = FakeBillDao(outstanding = 4_350_000.0, overdue = 3),
+        ).getSummary()
+
+        assertEquals(4_350_000.0, summary.totalOutstanding)
+        assertEquals(3, summary.overdueBillCount)
+        assertEquals(22, summary.totalUnits)
+        assertEquals(18, summary.occupiedUnits)
+    }
+
+    @Test
+    fun upcoming_bills_are_mapped_with_urgency() = runTest {
+        val rows = listOf(
+            UpcomingBillRow(1, 850_000.0, "2026-01-01", "LATE", "Siti Rahayu", "Kamar A3"),
+        )
+        val bills = repo(bill = FakeBillDao(upcoming = rows)).getUpcomingBills()
+
+        assertEquals(1, bills.size)
+        assertEquals("Siti Rahayu", bills.first().tenantName)
+        assertEquals(BillUrgency.LATE, bills.first().urgency)
+    }
+}
