@@ -4,15 +4,25 @@ import com.rentzy.database.dao.BillDao
 import com.rentzy.database.dao.ExpenseDao
 import com.rentzy.database.dao.LeaseDao
 import com.rentzy.database.dao.PaymentDao
+import com.rentzy.database.dao.PropertyDao
 import com.rentzy.database.dao.UnitDao
 import com.rentzy.database.dao.UpcomingBillRow
 import com.rentzy.database.entity.BillEntity
 import com.rentzy.database.entity.ExpenseEntity
 import com.rentzy.database.entity.LeaseEntity
 import com.rentzy.database.entity.PaymentEntity
+import com.rentzy.database.entity.PropertyEntity
 import com.rentzy.database.entity.UnitEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+
+class FakePropertyDao(private val total: Int = 0) : PropertyDao {
+    override suspend fun count(): Int = total
+    override suspend fun upsert(property: PropertyEntity): Long = notUsed()
+    override suspend fun delete(property: PropertyEntity) = notUsed()
+    override fun observeAll(): Flow<List<PropertyEntity>> = notUsed()
+    override suspend fun getById(id: Long): PropertyEntity? = notUsed()
+}
 
 class FakePaymentDao(
     private val incomeByRange: Map<Pair<String, String>, Double> = emptyMap(),

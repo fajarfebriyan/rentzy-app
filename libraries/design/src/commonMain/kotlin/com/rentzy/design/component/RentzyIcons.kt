@@ -15,7 +15,10 @@ import androidx.compose.ui.unit.dp
  */
 object RentzyIcons {
     val Home: ImageVector by lazy {
-        strokeIcon("home", "M3 10.7 12 3l9 7.7", "M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5")
+        strokeIcon("home", "M3 10.5 12 3l9 7.5", "M5 9.5V21h14V9.5", "M9.5 21v-6h5v6")
+    }
+    val Chart: ImageVector by lazy {
+        strokeIcon("chart", "M4 20V10M10 20V5M16 20v-7M22 20H2")
     }
     val Building: ImageVector by lazy {
         strokeIcon(

@@ -47,6 +47,9 @@ private fun lightTokens() = RentzyTokens(
     brandContainer = RentzyPinkContainer,
     mutedText = RentzyMuted,
     faintText = RentzyFaint,
+    navInactive = RentzyNavInactive,
+    emptyIllustrationBg = RentzyPinkTint,
+    emptyIllustrationFg = RentzyPinkSoft,
     surfaceElevated = RentzyCard,
     hairline = RentzyHairline,
 )

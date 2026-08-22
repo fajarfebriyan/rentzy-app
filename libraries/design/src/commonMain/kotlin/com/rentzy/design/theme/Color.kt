@@ -8,6 +8,8 @@ internal val RentzyPinkDark = Color(0xFFE62E58)
 internal val RentzyGradientStart = Color(0xFFFF2E6E)
 internal val RentzyGradientEnd = Color(0xFFFF5A5C)
 internal val RentzyPinkContainer = Color(0xFFFFE4EC)
+internal val RentzyPinkTint = Color(0xFFFFF4F7)
+internal val RentzyPinkSoft = Color(0xFFFF9DB6)
 
 // Semantic
 internal val RentzySuccess = Color(0xFF16A34A)
@@ -24,6 +26,7 @@ internal val RentzyFaint = Color(0xFF9A9AA2)
 internal val RentzySurface = Color(0xFFF7F7F9)
 internal val RentzyCard = Color(0xFFFFFFFF)
 internal val RentzyHairline = Color(0xFFF1F2F5)
+internal val RentzyNavInactive = Color(0xFFB4B4BC)
 
 // Dark equivalents (light-first design; keep dark defined & non-broken)
 internal val RentzyInkDark = Color(0xFFF2F2F5)

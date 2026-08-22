@@ -4,6 +4,7 @@ import com.rentzy.database.dao.BillDao
 import com.rentzy.database.dao.ExpenseDao
 import com.rentzy.database.dao.LeaseDao
 import com.rentzy.database.dao.PaymentDao
+import com.rentzy.database.dao.PropertyDao
 import com.rentzy.database.dao.UnitDao
 import com.rentzy.home_api.model.DashboardSummary
 import com.rentzy.home_api.model.UpcomingBill
@@ -19,6 +20,7 @@ import kotlinx.datetime.todayIn
 
 /** Aggregates the current-month dashboard snapshot from the local database. */
 class HomeRepository(
+    private val propertyDao: PropertyDao,
     private val paymentDao: PaymentDao,
     private val expenseDao: ExpenseDao,
     private val unitDao: UnitDao,
@@ -37,6 +39,7 @@ class HomeRepository(
         val expiryHorizon = today.plus(EXPIRY_HORIZON_DAYS, DateTimeUnit.DAY)
 
         return DashboardSummary(
+            propertyCount = propertyDao.count(),
             totalIncomeThisMonth = paymentDao.totalIncomeBetween(monthStart.toString(), monthEnd.toString()),
             prevMonthIncome = paymentDao.totalIncomeBetween(prevMonthStart.toString(), prevMonthEnd.toString()),
             totalExpenseThisMonth = expenseDao.totalExpenseBetween(monthStart.toString(), monthEnd.toString()),

@@ -33,6 +33,7 @@ class HomeViewModelTest {
     }
 
     private fun repository() = HomeRepository(
+        com.rentzy.home_impl.data.FakePropertyDao(total = 2),
         FakePaymentDao(),
         FakeExpenseDao(),
         FakeUnitDao(total = 22, occupied = 18),

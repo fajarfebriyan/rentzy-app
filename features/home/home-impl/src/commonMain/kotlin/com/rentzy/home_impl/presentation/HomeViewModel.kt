@@ -19,7 +19,11 @@ class HomeViewModel(
     }
 
     fun refresh() {
-        setState { copy(summary = Resource.Loading, upcomingBills = Resource.Loading) }
+        // Only show the spinner on the first load; later refreshes (e.g. returning
+        // to the tab after adding a property) update silently without flashing.
+        if (currentState.summary !is Resource.Success) {
+            setState { copy(summary = Resource.Loading, upcomingBills = Resource.Loading) }
+        }
         viewModelScope.launch(dispatchers.io) {
             runCatching { getDashboardSummary() }
                 .onSuccess { s -> setState { copy(summary = Resource.Success(s)) } }

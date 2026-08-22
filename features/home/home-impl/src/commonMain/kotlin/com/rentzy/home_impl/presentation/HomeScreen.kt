@@ -1,25 +1,34 @@
 package com.rentzy.home_impl.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rentzy.baseclass.state.Resource
@@ -60,6 +69,10 @@ fun HomeScreen(
     val language by settingsStore.language.collectAsStateWithLifecycle()
     val strings = HomeStrings(language)
 
+    // Re-load whenever Beranda (re)enters composition — e.g. after adding a
+    // property on the Properties tab and switching back.
+    LaunchedEffect(Unit) { viewModel.refresh() }
+
     when (val summary = state.summary) {
         Resource.Uninitialized, Resource.Loading -> RentzyLoading(modifier.fillMaxSize())
         is Resource.Error -> RentzyEmptyState(
@@ -69,7 +82,7 @@ fun HomeScreen(
         )
         Resource.Empty -> EmptyDashboard(strings, onAddProperty, modifier)
         is Resource.Success ->
-            if (summary.data.totalUnits == 0) {
+            if (summary.data.isEmpty) {
                 EmptyDashboard(strings, onAddProperty, modifier)
             } else {
                 DashboardContent(
@@ -233,24 +246,55 @@ private fun UpcomingBillsList(
 
 @Composable
 private fun EmptyDashboard(strings: HomeStrings, onAddProperty: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(34.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            strings.emptyTitle,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.ExtraBold,
-        )
-        Text(
-            strings.emptyBody,
-            style = MaterialTheme.typography.bodyMedium,
-            color = RentzyTheme.tokens.mutedText,
-            modifier = Modifier.padding(top = 10.dp),
-        )
-        Box(Modifier.padding(top = 24.dp)) {
-            RentzyButton(text = strings.emptyCta, onClick = onAddProperty)
+    val tokens = RentzyTheme.tokens
+    Column(modifier = modifier.fillMaxSize()) {
+        RentzyGradientHeader {
+            Text(
+                strings.homeTitle,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White,
+            )
+        }
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 34.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Box(
+                Modifier
+                    .size(150.dp)
+                    .clip(RoundedCornerShape(36.dp))
+                    .background(tokens.emptyIllustrationBg),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    RentzyIcons.Building,
+                    contentDescription = null,
+                    tint = tokens.emptyIllustrationFg,
+                    modifier = Modifier.size(76.dp),
+                )
+            }
+            Spacer(Modifier.height(26.dp))
+            Text(
+                strings.emptyTitle,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                strings.emptyBody,
+                style = MaterialTheme.typography.bodyMedium,
+                color = tokens.mutedText,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+            Spacer(Modifier.height(28.dp))
+            RentzyButton(
+                text = strings.emptyCta,
+                onClick = onAddProperty,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

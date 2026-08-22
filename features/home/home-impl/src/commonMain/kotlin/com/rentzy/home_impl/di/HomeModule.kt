@@ -10,7 +10,7 @@ import org.koin.dsl.module
 
 val homeModule = module {
     single { UpcomingBillMapper() }
-    single { HomeRepository(get(), get(), get(), get(), get(), get()) }
+    single { HomeRepository(get(), get(), get(), get(), get(), get(), get()) }
     single { GetDashboardSummaryUseCase(get()) }
     single { GetUpcomingBillsUseCase(get()) }
     viewModelOf(::HomeViewModel)

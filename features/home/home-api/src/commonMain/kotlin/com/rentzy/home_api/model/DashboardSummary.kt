@@ -5,6 +5,7 @@ package com.rentzy.home_api.model
  * expenses, units, bills and leases.
  */
 data class DashboardSummary(
+    val propertyCount: Int = 0,
     val totalIncomeThisMonth: Double = 0.0,
     val prevMonthIncome: Double = 0.0,
     val totalExpenseThisMonth: Double = 0.0,
@@ -15,6 +16,8 @@ data class DashboardSummary(
     val upcomingDueCount: Int = 0,
     val expiringContractsCount: Int = 0,
 ) {
+    /** True when the landlord has no properties yet — drives the Beranda empty state. */
+    val isEmpty: Boolean get() = propertyCount == 0
     val netThisMonth: Double get() = totalIncomeThisMonth - totalExpenseThisMonth
     val occupancyRatio: Float get() = if (totalUnits == 0) 0f else occupiedUnits.toFloat() / totalUnits
 

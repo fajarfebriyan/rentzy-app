@@ -11,6 +11,7 @@ import kotlin.math.abs
  * the in-app language toggle must win over the device locale.
  */
 class HomeStrings(private val lang: AppLanguage) {
+    val homeTitle get() = t("Home", "Beranda")
     val incomeThisMonth get() = t("Income this month", "Pemasukan bulan ini")
     val arrears get() = t("Arrears", "Tunggakan")
     val occupancy get() = t("Occupancy", "Hunian")

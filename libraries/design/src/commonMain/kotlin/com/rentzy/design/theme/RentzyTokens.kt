@@ -20,6 +20,9 @@ data class RentzyTokens(
     val brandContainer: Color,
     val mutedText: Color,
     val faintText: Color,
+    val navInactive: Color,
+    val emptyIllustrationBg: Color,
+    val emptyIllustrationFg: Color,
     val surfaceElevated: Color,
     val hairline: Color,
 ) {
