@@ -36,9 +36,3 @@ kotlin {
         }
     }
 }
-
-compose.resources {
-    publicResClass = true
-    generateResClass = always
-    packageOfResClass = "com.rentzy.design.generated.resources"
-}

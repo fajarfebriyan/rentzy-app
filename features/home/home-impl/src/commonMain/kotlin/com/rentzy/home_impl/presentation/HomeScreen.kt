@@ -38,30 +38,9 @@ import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.home_api.model.BillUrgency
 import com.rentzy.home_api.model.DashboardSummary
 import com.rentzy.home_api.model.UpcomingBill
-import com.rentzy.home_impl.generated.resources.Res
-import com.rentzy.home_impl.generated.resources.home_action_add_expense
-import com.rentzy.home_impl.generated.resources.home_action_new_bill
-import com.rentzy.home_impl.generated.resources.home_action_record_payment
-import com.rentzy.home_impl.generated.resources.home_arrears
-import com.rentzy.home_impl.generated.resources.home_arrears_count
-import com.rentzy.home_impl.generated.resources.home_bills_empty
-import com.rentzy.home_impl.generated.resources.home_due_on
-import com.rentzy.home_impl.generated.resources.home_empty_body
-import com.rentzy.home_impl.generated.resources.home_empty_cta
-import com.rentzy.home_impl.generated.resources.home_empty_title
-import com.rentzy.home_impl.generated.resources.home_error_title
-import com.rentzy.home_impl.generated.resources.home_greeting
-import com.rentzy.home_impl.generated.resources.home_income_this_month
-import com.rentzy.home_impl.generated.resources.home_occupancy
-import com.rentzy.home_impl.generated.resources.home_occupancy_units
-import com.rentzy.home_impl.generated.resources.home_see_all
-import com.rentzy.home_impl.generated.resources.home_trend_vs_prev
-import com.rentzy.home_impl.generated.resources.home_upcoming_bills
-import com.rentzy.home_impl.generated.resources.home_vs_last_month
 import com.rentzy.ktutil.format.formatCurrency
 import com.rentzy.localstorage.SettingsStore
 import kotlin.math.roundToInt
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -78,23 +57,26 @@ fun HomeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currency by settingsStore.currencyCode.collectAsStateWithLifecycle()
+    val language by settingsStore.language.collectAsStateWithLifecycle()
+    val strings = HomeStrings(language)
 
     when (val summary = state.summary) {
         Resource.Uninitialized, Resource.Loading -> RentzyLoading(modifier.fillMaxSize())
         is Resource.Error -> RentzyEmptyState(
-            title = stringResource(Res.string.home_error_title),
+            title = strings.errorTitle,
             message = summary.throwable.message,
             modifier = modifier.fillMaxSize(),
         )
-        Resource.Empty -> EmptyDashboard(onAddProperty, modifier)
+        Resource.Empty -> EmptyDashboard(strings, onAddProperty, modifier)
         is Resource.Success ->
             if (summary.data.totalUnits == 0) {
-                EmptyDashboard(onAddProperty, modifier)
+                EmptyDashboard(strings, onAddProperty, modifier)
             } else {
                 DashboardContent(
                     summary = summary.data,
                     upcoming = state.upcomingBills,
                     currencyCode = currency,
+                    strings = strings,
                     onRecordPayment = onRecordPayment,
                     onAddExpense = onAddExpense,
                     onNewBill = onNewBill,
@@ -110,6 +92,7 @@ private fun DashboardContent(
     summary: DashboardSummary,
     upcoming: Resource<List<UpcomingBill>>,
     currencyCode: String,
+    strings: HomeStrings,
     onRecordPayment: () -> Unit,
     onAddExpense: () -> Unit,
     onNewBill: () -> Unit,
@@ -121,7 +104,7 @@ private fun DashboardContent(
         RentzyGradientHeader {
             // TODO: real landlord name from settings/profile.
             Text(
-                stringResource(Res.string.home_greeting, "Pak Hendra"),
+                strings.greeting("Pak Hendra"),
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color.White,
             )
@@ -132,31 +115,25 @@ private fun DashboardContent(
         ) {
             val trendPct = summary.incomeTrendRatio?.let { (it * 100).roundToInt() }
             RentzyStatCard(
-                label = stringResource(Res.string.home_income_this_month),
+                label = strings.incomeThisMonth,
                 value = formatCurrency(summary.totalIncomeThisMonth, currencyCode),
-                trend = trendPct?.let {
-                    stringResource(
-                        Res.string.home_trend_vs_prev,
-                        it.toString(),
-                        stringResource(Res.string.home_vs_last_month),
-                    )
-                },
+                trend = trendPct?.let { strings.trend(it) },
                 trendPositive = (summary.incomeTrendRatio ?: 0f) >= 0f,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 RentzyCompactStat(
-                    label = stringResource(Res.string.home_arrears),
+                    label = strings.arrears,
                     value = formatCurrency(summary.totalOutstanding, currencyCode),
-                    subtitle = stringResource(Res.string.home_arrears_count, summary.overdueBillCount),
+                    subtitle = strings.arrearsCount(summary.overdueBillCount),
                     valueColor = tokens.danger,
                     modifier = Modifier.weight(1f),
                 )
-                OccupancyCard(summary, Modifier.weight(1f))
+                OccupancyCard(summary, strings, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 RentzyQuickAction(
                     icon = RentzyIcons.Card,
-                    label = stringResource(Res.string.home_action_record_payment),
+                    label = strings.actionRecordPayment,
                     onClick = onRecordPayment,
                     iconTint = tokens.success,
                     iconBackground = tokens.successContainer,
@@ -164,7 +141,7 @@ private fun DashboardContent(
                 )
                 RentzyQuickAction(
                     icon = RentzyIcons.Folder,
-                    label = stringResource(Res.string.home_action_add_expense),
+                    label = strings.actionAddExpense,
                     onClick = onAddExpense,
                     iconTint = tokens.danger,
                     iconBackground = tokens.dangerContainer,
@@ -172,7 +149,7 @@ private fun DashboardContent(
                 )
                 RentzyQuickAction(
                     icon = RentzyIcons.Plus,
-                    label = stringResource(Res.string.home_action_new_bill),
+                    label = strings.actionNewBill,
                     onClick = onNewBill,
                     iconTint = MaterialTheme.colorScheme.primary,
                     iconBackground = tokens.brandContainer,
@@ -180,17 +157,17 @@ private fun DashboardContent(
                 )
             }
             RentzySectionHeader(
-                title = stringResource(Res.string.home_upcoming_bills),
-                actionLabel = stringResource(Res.string.home_see_all),
+                title = strings.upcomingBills,
+                actionLabel = strings.seeAll,
                 onAction = onOpenBills,
             )
-            UpcomingBillsList(upcoming, currencyCode, onOpenBills)
+            UpcomingBillsList(upcoming, currencyCode, strings, onOpenBills)
         }
     }
 }
 
 @Composable
-private fun OccupancyCard(summary: DashboardSummary, modifier: Modifier) {
+private fun OccupancyCard(summary: DashboardSummary, strings: HomeStrings, modifier: Modifier) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
@@ -205,12 +182,12 @@ private fun OccupancyCard(summary: DashboardSummary, modifier: Modifier) {
             RentzyOccupancyDonut(ratio = summary.occupancyRatio)
             Column {
                 Text(
-                    stringResource(Res.string.home_occupancy),
+                    strings.occupancy,
                     style = MaterialTheme.typography.labelMedium,
                     color = RentzyTheme.tokens.mutedText,
                 )
                 Text(
-                    stringResource(Res.string.home_occupancy_units, summary.occupiedUnits, summary.totalUnits),
+                    strings.occupancyUnits(summary.occupiedUnits, summary.totalUnits),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -223,6 +200,7 @@ private fun OccupancyCard(summary: DashboardSummary, modifier: Modifier) {
 private fun UpcomingBillsList(
     upcoming: Resource<List<UpcomingBill>>,
     currencyCode: String,
+    strings: HomeStrings,
     onOpen: () -> Unit,
 ) {
     val tokens = RentzyTheme.tokens
@@ -238,14 +216,14 @@ private fun UpcomingBillsList(
                     tenant = bill.tenantName,
                     unit = bill.unitLabel,
                     amount = formatCurrency(bill.amount, currencyCode),
-                    due = stringResource(Res.string.home_due_on, bill.dueDate.toString()),
+                    due = strings.dueOn(bill.dueDate.toString()),
                     accent = accent,
                     onClick = onOpen,
                 )
             }
         }
         Resource.Empty -> Text(
-            stringResource(Res.string.home_bills_empty),
+            strings.billsEmpty,
             style = MaterialTheme.typography.bodyMedium,
             color = tokens.faintText,
         )
@@ -254,28 +232,25 @@ private fun UpcomingBillsList(
 }
 
 @Composable
-private fun EmptyDashboard(onAddProperty: () -> Unit, modifier: Modifier = Modifier) {
+private fun EmptyDashboard(strings: HomeStrings, onAddProperty: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxSize().padding(34.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            stringResource(Res.string.home_empty_title),
+            strings.emptyTitle,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.ExtraBold,
         )
         Text(
-            stringResource(Res.string.home_empty_body),
+            strings.emptyBody,
             style = MaterialTheme.typography.bodyMedium,
             color = RentzyTheme.tokens.mutedText,
             modifier = Modifier.padding(top = 10.dp),
         )
         Box(Modifier.padding(top = 24.dp)) {
-            RentzyButton(
-                text = stringResource(Res.string.home_empty_cta),
-                onClick = onAddProperty,
-            )
+            RentzyButton(text = strings.emptyCta, onClick = onAddProperty)
         }
     }
 }
