@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -164,15 +166,18 @@ private fun DashboardContent(
                 trend = trendPct?.let { strings.trend(it) },
                 trendPositive = (summary.incomeTrendRatio ?: 0f) >= 0f,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
                 RentzyCompactStat(
                     label = strings.arrears,
                     value = formatCurrency(summary.overdueAmount, currencyCode),
                     subtitle = strings.arrearsCount(summary.overdueBillCount),
                     valueColor = tokens.danger,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
-                OccupancyCard(summary, strings, Modifier.weight(1f))
+                OccupancyCard(summary, strings, Modifier.weight(1f).fillMaxHeight())
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 RentzyQuickAction(
