@@ -1,22 +1,23 @@
 package com.rentzy.design.theme
 
 import androidx.compose.material3.Typography
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 
-/** Plus Jakarta Sans family fallback. // TODO: swap to bundled Plus Jakarta Sans */
-@Composable
-fun rentzyFontFamily(): FontFamily = FontFamily.SansSerif
+/**
+ * Plus Jakarta Sans family. Provided per platform because the KMP-library plugin
+ * doesn't package Compose `Res.font` resources: Android loads it from
+ * `res/font`, iOS falls back to the system font until it's bundled there too.
+ */
+expect fun rentzyFontFamily(): FontFamily
 
-/** Material3 type scale using Plus Jakarta Sans. Must be built in a composable
- *  because resource fonts resolve in composition. */
-@Composable
+/** Material3 type scale using [rentzyFontFamily]. */
 fun rentzyTypography(): Typography {
     val family = rentzyFontFamily()
     val base = Typography()
     return Typography(
         displayLarge = base.displayLarge.copy(fontFamily = family, fontWeight = FontWeight.ExtraBold),
+        displaySmall = base.displaySmall.copy(fontFamily = family, fontWeight = FontWeight.ExtraBold),
         headlineSmall = base.headlineSmall.copy(fontFamily = family, fontWeight = FontWeight.ExtraBold),
         titleLarge = base.titleLarge.copy(fontFamily = family, fontWeight = FontWeight.Bold),
         titleMedium = base.titleMedium.copy(fontFamily = family, fontWeight = FontWeight.Bold),
