@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -36,6 +37,17 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
     val language by settingsStore.language.collectAsStateWithLifecycle()
     val strings = ShellStrings(language)
 
+    // Single, consistent way to switch top-level tabs — used by the bottom bar
+    // AND by in-screen actions (e.g. Beranda quick actions). Mixing this with a
+    // plain navigate() for the same routes corrupts saved-state and breaks back.
+    val switchTab: (RentzyDestination) -> Unit = { destination ->
+        navController.navigate(destination.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
@@ -44,13 +56,7 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
                 isSelected = { destination ->
                     currentRoute?.hierarchy?.any { it.route == destination.route } == true
                 },
-                onSelect = { destination ->
-                    navController.navigate(destination.route) {
-                        popUpTo(RentzyDestination.BERANDA.route) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onSelect = switchTab,
             )
         },
     ) { padding ->
@@ -63,11 +69,11 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
         ) {
             composable(RentzyDestination.BERANDA.route) {
                 HomeScreen(
-                    onRecordPayment = { navController.navigate(RentzyDestination.TAGIHAN.route) },
-                    onAddExpense = { navController.navigate(RentzyDestination.KEUANGAN.route) },
-                    onNewBill = { navController.navigate(RentzyDestination.TAGIHAN.route) },
-                    onOpenBills = { navController.navigate(RentzyDestination.TAGIHAN.route) },
-                    onAddProperty = { navController.navigate(RentzyDestination.PROPERTI.route) },
+                    onRecordPayment = { switchTab(RentzyDestination.TAGIHAN) },
+                    onAddExpense = { switchTab(RentzyDestination.KEUANGAN) },
+                    onNewBill = { switchTab(RentzyDestination.TAGIHAN) },
+                    onOpenBills = { switchTab(RentzyDestination.TAGIHAN) },
+                    onAddProperty = { switchTab(RentzyDestination.PROPERTI) },
                 )
             }
             composable(RentzyDestination.PROPERTI.route) { PropertyListScreen() }
