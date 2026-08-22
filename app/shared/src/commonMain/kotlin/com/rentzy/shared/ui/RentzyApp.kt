@@ -15,7 +15,13 @@ import com.rentzy.design.component.RentzyEmptyState
 import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.home_impl.presentation.HomeScreen
 import com.rentzy.property_impl.presentation.PropertyListScreen
+import com.rentzy.shared.generated.resources.Res
+import com.rentzy.shared.generated.resources.placeholder_bills
+import com.rentzy.shared.generated.resources.placeholder_coming_soon
+import com.rentzy.shared.generated.resources.placeholder_finance
+import com.rentzy.shared.generated.resources.placeholder_more
 import com.rentzy.shared.navigation.RentzyDestination
+import org.jetbrains.compose.resources.stringResource
 
 /** Root composable shared by Android and iOS. */
 @Composable
@@ -40,7 +46,7 @@ private fun RentzyRoot() {
                 },
                 onSelect = { destination ->
                     navController.navigate(destination.route) {
-                        popUpTo(RentzyDestination.DASHBOARD.route) { saveState = true }
+                        popUpTo(RentzyDestination.BERANDA.route) { saveState = true }
                         launchSingleTop = true
                         restoreState = true
                     }
@@ -48,21 +54,39 @@ private fun RentzyRoot() {
             )
         },
     ) { padding ->
+        // Only consume the bottom inset from the Scaffold; screens draw their own
+        // gradient behind the status bar (edge-to-edge) and pad the top themselves.
         NavHost(
             navController = navController,
-            startDestination = RentzyDestination.DASHBOARD.route,
-            modifier = Modifier.fillMaxSize().padding(padding),
+            startDestination = RentzyDestination.BERANDA.route,
+            modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
         ) {
-            composable(RentzyDestination.DASHBOARD.route) { HomeScreen() }
-            composable(RentzyDestination.PROPERTIES.route) { PropertyListScreen() }
-            composable(RentzyDestination.TENANTS.route) {
-                RentzyEmptyState("Tenants", "Coming soon")
+            composable(RentzyDestination.BERANDA.route) {
+                HomeScreen(
+                    onRecordPayment = { navController.navigate(RentzyDestination.TAGIHAN.route) },
+                    onAddExpense = { navController.navigate(RentzyDestination.KEUANGAN.route) },
+                    onNewBill = { navController.navigate(RentzyDestination.TAGIHAN.route) },
+                    onOpenBills = { navController.navigate(RentzyDestination.TAGIHAN.route) },
+                    onAddProperty = { navController.navigate(RentzyDestination.PROPERTI.route) },
+                )
             }
-            composable(RentzyDestination.BILLS.route) {
-                RentzyEmptyState("Bills", "Coming soon")
+            composable(RentzyDestination.PROPERTI.route) { PropertyListScreen() }
+            composable(RentzyDestination.TAGIHAN.route) {
+                RentzyEmptyState(
+                    stringResource(Res.string.placeholder_bills),
+                    stringResource(Res.string.placeholder_coming_soon),
+                )
             }
-            composable(RentzyDestination.MORE.route) {
-                RentzyEmptyState("More", "Reports, expenses & settings — coming soon")
+            composable(RentzyDestination.KEUANGAN.route) {
+                RentzyEmptyState(
+                    stringResource(Res.string.placeholder_finance),
+                    stringResource(Res.string.placeholder_coming_soon),
+                )
+            }
+            composable(RentzyDestination.LAINNYA.route) {
+                RentzyEmptyState(
+                    stringResource(Res.string.placeholder_more),
+                )
             }
         }
     }

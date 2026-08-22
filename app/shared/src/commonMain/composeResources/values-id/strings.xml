@@ -1,0 +1,12 @@
+<resources>
+    <string name="tab_beranda">Beranda</string>
+    <string name="tab_properti">Properti</string>
+    <string name="tab_tagihan">Tagihan</string>
+    <string name="tab_keuangan">Keuangan</string>
+    <string name="tab_lainnya">Lainnya</string>
+    <string name="placeholder_coming_soon">Segera hadir</string>
+    <string name="placeholder_bills">Tagihan</string>
+    <string name="placeholder_finance">Keuangan</string>
+    <string name="placeholder_more">Laporan, pengeluaran &amp; pengaturan — segera hadir</string>
+    <string name="placeholder_tenants">Penyewa</string>
+</resources>
