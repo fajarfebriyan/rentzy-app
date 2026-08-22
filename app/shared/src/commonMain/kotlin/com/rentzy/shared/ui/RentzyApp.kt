@@ -78,7 +78,7 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
                 RentzyEmptyState(strings.finance, strings.comingSoon)
             }
             composable(RentzyDestination.LAINNYA.route) {
-                RentzyEmptyState(strings.more)
+                MoreScreen(strings = strings)
             }
         }
     }

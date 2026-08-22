@@ -30,4 +30,7 @@ interface PaymentDao {
 
     @Query("SELECT * FROM payments WHERE id = :id")
     suspend fun getById(id: Long): PaymentEntity?
+
+    @Query("DELETE FROM payments")
+    suspend fun deleteAll()
 }

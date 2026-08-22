@@ -30,4 +30,7 @@ interface UnitDao {
 
     @Query("SELECT COUNT(*) FROM units WHERE status = 'OCCUPIED'")
     suspend fun countOccupied(): Int
+
+    @Query("DELETE FROM units")
+    suspend fun deleteAll()
 }

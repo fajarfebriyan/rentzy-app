@@ -22,6 +22,7 @@ class FakePropertyDao(private val total: Int = 0) : PropertyDao {
     override suspend fun delete(property: PropertyEntity) = notUsed()
     override fun observeAll(): Flow<List<PropertyEntity>> = notUsed()
     override suspend fun getById(id: Long): PropertyEntity? = notUsed()
+    override suspend fun deleteAll() = notUsed()
 }
 
 class FakePaymentDao(
@@ -35,6 +36,7 @@ class FakePaymentDao(
     override fun observeByBill(billId: Long): Flow<List<PaymentEntity>> = notUsed()
     override suspend fun totalPaidForBill(billId: Long): Double = notUsed()
     override suspend fun getById(id: Long): PaymentEntity? = notUsed()
+    override suspend fun deleteAll() = notUsed()
 }
 
 class FakeExpenseDao(private val expense: Double = 0.0) : ExpenseDao {
@@ -44,6 +46,7 @@ class FakeExpenseDao(private val expense: Double = 0.0) : ExpenseDao {
     override fun observeAll(): Flow<List<ExpenseEntity>> = notUsed()
     override fun observeByProperty(propertyId: Long): Flow<List<ExpenseEntity>> = notUsed()
     override suspend fun getById(id: Long): ExpenseEntity? = notUsed()
+    override suspend fun deleteAll() = notUsed()
 }
 
 class FakeUnitDao(private val total: Int = 0, private val occupied: Int = 0) : UnitDao {
@@ -54,15 +57,18 @@ class FakeUnitDao(private val total: Int = 0, private val occupied: Int = 0) : U
     override fun observeAll(): Flow<List<UnitEntity>> = notUsed()
     override fun observeByProperty(propertyId: Long): Flow<List<UnitEntity>> = notUsed()
     override suspend fun getById(id: Long): UnitEntity? = notUsed()
+    override suspend fun deleteAll() = notUsed()
 }
 
 class FakeBillDao(
     private val outstanding: Double = 0.0,
     private val overdue: Int = 0,
+    private val overdueAmount: Double = 0.0,
     private val upcoming: List<UpcomingBillRow> = emptyList(),
 ) : BillDao {
     override suspend fun totalOutstanding(): Double = outstanding
     override suspend fun countOverdue(today: String): Int = overdue
+    override suspend fun overdueAmount(today: String): Double = overdueAmount
     override suspend fun upcomingWithTenantUnit(until: String, limit: Int): List<UpcomingBillRow> = upcoming
     override fun observeDueBefore(until: String): Flow<List<BillEntity>> = flowOf(emptyList())
     override suspend fun upsert(bill: BillEntity): Long = notUsed()
@@ -71,6 +77,7 @@ class FakeBillDao(
     override fun observeByStatus(status: String): Flow<List<BillEntity>> = notUsed()
     override fun observeByLease(leaseId: Long): Flow<List<BillEntity>> = notUsed()
     override suspend fun getById(id: Long): BillEntity? = notUsed()
+    override suspend fun deleteAll() = notUsed()
 }
 
 class FakeLeaseDao : LeaseDao {
@@ -81,6 +88,7 @@ class FakeLeaseDao : LeaseDao {
     override fun observeByUnit(unitId: Long): Flow<List<LeaseEntity>> = notUsed()
     override fun observeByTenant(tenantId: Long): Flow<List<LeaseEntity>> = notUsed()
     override suspend fun getById(id: Long): LeaseEntity? = notUsed()
+    override suspend fun deleteAll() = notUsed()
 }
 
 private fun notUsed(): Nothing = throw NotImplementedError("not used in this test")

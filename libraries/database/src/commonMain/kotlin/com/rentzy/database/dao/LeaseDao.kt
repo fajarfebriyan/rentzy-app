@@ -30,4 +30,7 @@ interface LeaseDao {
 
     @Query("SELECT * FROM leases WHERE id = :id")
     suspend fun getById(id: Long): LeaseEntity?
+
+    @Query("DELETE FROM leases")
+    suspend fun deleteAll()
 }

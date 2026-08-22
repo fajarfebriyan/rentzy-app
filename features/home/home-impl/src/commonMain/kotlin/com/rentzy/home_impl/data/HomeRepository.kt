@@ -44,6 +44,7 @@ class HomeRepository(
             prevMonthIncome = paymentDao.totalIncomeBetween(prevMonthStart.toString(), prevMonthEnd.toString()),
             totalExpenseThisMonth = expenseDao.totalExpenseBetween(monthStart.toString(), monthEnd.toString()),
             totalOutstanding = billDao.totalOutstanding(),
+            overdueAmount = billDao.overdueAmount(today.toString()),
             overdueBillCount = billDao.countOverdue(today.toString()),
             occupiedUnits = unitDao.countOccupied(),
             totalUnits = unitDao.count(),

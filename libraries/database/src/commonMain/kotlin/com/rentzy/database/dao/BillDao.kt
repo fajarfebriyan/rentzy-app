@@ -34,6 +34,9 @@ interface BillDao {
     @Query("SELECT COUNT(*) FROM bills WHERE status = 'LATE' OR (status IN ('UNPAID','PARTIAL') AND dueDate < :today)")
     suspend fun countOverdue(today: String): Int
 
+    @Query("SELECT COALESCE(SUM(amount), 0.0) FROM bills WHERE status = 'LATE' OR (status IN ('UNPAID','PARTIAL') AND dueDate < :today)")
+    suspend fun overdueAmount(today: String): Double
+
     @Query(
         """
         SELECT b.id AS billId, b.amount AS amount, b.dueDate AS dueDate, b.status AS status,
@@ -51,4 +54,7 @@ interface BillDao {
 
     @Query("SELECT * FROM bills WHERE id = :id")
     suspend fun getById(id: Long): BillEntity?
+
+    @Query("DELETE FROM bills")
+    suspend fun deleteAll()
 }

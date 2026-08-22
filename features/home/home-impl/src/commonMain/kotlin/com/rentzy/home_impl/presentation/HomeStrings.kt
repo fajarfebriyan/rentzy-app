@@ -30,6 +30,11 @@ class HomeStrings(private val lang: AppLanguage) {
     val errorTitle get() = t("Couldn't load dashboard", "Gagal memuat beranda")
 
     fun greeting(name: String) = t("Hi, $name 👋", "Halo, $name 👋")
+
+    fun monthYear(year: Int, month1to12: Int): String {
+        val names = if (lang == AppLanguage.ID) ID_MONTHS else EN_MONTHS
+        return "${names[(month1to12 - 1).coerceIn(0, 11)]} $year"
+    }
     fun arrearsCount(n: Int) = t("$n late bills", "$n tagihan telat")
     fun occupancyUnits(occupied: Int, total: Int) = "$occupied/$total"
     fun dueOn(date: String) = t("Due $date", "Jatuh tempo $date")
@@ -40,4 +45,15 @@ class HomeStrings(private val lang: AppLanguage) {
     }
 
     private fun t(en: String, id: String) = if (lang == AppLanguage.ID) id else en
+
+    private companion object {
+        val EN_MONTHS = listOf(
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December",
+        )
+        val ID_MONTHS = listOf(
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+        )
+    }
 }

@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +51,10 @@ import com.rentzy.home_api.model.UpcomingBill
 import com.rentzy.ktutil.format.formatCurrency
 import com.rentzy.localstorage.SettingsStore
 import kotlin.math.roundToInt
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -113,14 +118,40 @@ private fun DashboardContent(
     modifier: Modifier = Modifier,
 ) {
     val tokens = RentzyTheme.tokens
+    @OptIn(ExperimentalTime::class)
+    val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         RentzyGradientHeader {
-            // TODO: real landlord name from settings/profile.
-            Text(
-                strings.greeting("Pak Hendra"),
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.White,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column {
+                    // TODO: real landlord name from settings/profile.
+                    Text(
+                        strings.greeting("Pak Hendra"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.9f),
+                    )
+                    Text(
+                        strings.monthYear(today.year, today.monthNumber),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White,
+                    )
+                }
+                Box(
+                    Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(Color.White.copy(alpha = 0.2f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(RentzyIcons.Bell, contentDescription = null, tint = Color.White)
+                }
+            }
+            Spacer(Modifier.height(36.dp))
         }
         Column(
             modifier = Modifier.offset(y = (-40).dp).padding(horizontal = 18.dp),
@@ -136,7 +167,7 @@ private fun DashboardContent(
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 RentzyCompactStat(
                     label = strings.arrears,
-                    value = formatCurrency(summary.totalOutstanding, currencyCode),
+                    value = formatCurrency(summary.overdueAmount, currencyCode),
                     subtitle = strings.arrearsCount(summary.overdueBillCount),
                     valueColor = tokens.danger,
                     modifier = Modifier.weight(1f),

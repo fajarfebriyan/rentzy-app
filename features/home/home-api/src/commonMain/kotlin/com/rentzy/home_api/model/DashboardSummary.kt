@@ -10,6 +10,7 @@ data class DashboardSummary(
     val prevMonthIncome: Double = 0.0,
     val totalExpenseThisMonth: Double = 0.0,
     val totalOutstanding: Double = 0.0,
+    val overdueAmount: Double = 0.0,
     val overdueBillCount: Int = 0,
     val occupiedUnits: Int = 0,
     val totalUnits: Int = 0,

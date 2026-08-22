@@ -12,9 +12,13 @@ class ShellStrings(private val lang: AppLanguage) {
     val comingSoon get() = t("Coming soon", "Segera hadir")
     val bills get() = t("Bills", "Tagihan")
     val finance get() = t("Finance", "Keuangan")
-    val more get() = t(
-        "Reports, expenses & settings — coming soon",
-        "Laporan, pengeluaran & pengaturan — segera hadir",
+    val more get() = t("More", "Lainnya")
+    val sampleDataSection get() = t("SAMPLE DATA", "DATA CONTOH")
+    val fillSampleData get() = t("Fill sample data", "Isi data contoh")
+    val clearAllData get() = t("Clear all data", "Hapus semua data")
+    val sampleDataHint get() = t(
+        "Populate the app with example properties, tenants, bills and payments.",
+        "Isi app dengan contoh properti, penyewa, tagihan, dan pembayaran.",
     )
 
     fun tabLabel(destination: RentzyDestination): String = when (destination) {

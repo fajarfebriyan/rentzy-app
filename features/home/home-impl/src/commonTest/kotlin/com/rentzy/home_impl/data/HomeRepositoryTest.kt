@@ -22,12 +22,13 @@ class HomeRepositoryTest {
         val summary = repo(
             property = FakePropertyDao(total = 2),
             unit = FakeUnitDao(total = 22, occupied = 18),
-            bill = FakeBillDao(outstanding = 4_350_000.0, overdue = 3),
+            bill = FakeBillDao(outstanding = 8_550_000.0, overdue = 3, overdueAmount = 4_350_000.0),
         ).getSummary()
 
         assertEquals(2, summary.propertyCount)
         assertEquals(false, summary.isEmpty)
-        assertEquals(4_350_000.0, summary.totalOutstanding)
+        assertEquals(8_550_000.0, summary.totalOutstanding)
+        assertEquals(4_350_000.0, summary.overdueAmount)
         assertEquals(3, summary.overdueBillCount)
         assertEquals(22, summary.totalUnits)
         assertEquals(18, summary.occupiedUnits)
