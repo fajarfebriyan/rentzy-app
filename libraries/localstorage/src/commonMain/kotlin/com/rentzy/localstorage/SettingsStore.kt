@@ -37,14 +37,15 @@ class SettingsStore(private val prefs: AppPreference) {
     }
 
     private fun loadLanguage(): AppLanguage =
-        runCatching { AppLanguage.valueOf(prefs.getString(KEY_LANGUAGE, AppLanguage.EN.name)) }
-            .getOrDefault(AppLanguage.EN)
+        runCatching { AppLanguage.valueOf(prefs.getString(KEY_LANGUAGE, AppLanguage.ID.name)) }
+            .getOrDefault(AppLanguage.ID)
 
     private companion object {
         const val KEY_LANGUAGE = "settings.language"
         const val KEY_CURRENCY = "settings.currency"
         const val KEY_REMINDER_OFFSET = "settings.reminder_offset_days"
-        const val DEFAULT_CURRENCY = "USD"
+        // Indonesian market defaults (until onboarding lets the user choose).
+        const val DEFAULT_CURRENCY = "IDR"
         const val DEFAULT_REMINDER_OFFSET = 3
     }
 }

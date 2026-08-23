@@ -16,5 +16,16 @@ kotlin {
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
         }
+        withHostTest {}
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(project(":libraries:baseclass"))
+            implementation(libs.kotlinx.datetime)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }

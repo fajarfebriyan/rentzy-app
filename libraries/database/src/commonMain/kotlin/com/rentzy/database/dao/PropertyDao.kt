@@ -24,4 +24,7 @@ interface PropertyDao {
 
     @Query("SELECT COUNT(*) FROM properties")
     suspend fun count(): Int
+
+    @Query("DELETE FROM properties")
+    suspend fun deleteAll()
 }

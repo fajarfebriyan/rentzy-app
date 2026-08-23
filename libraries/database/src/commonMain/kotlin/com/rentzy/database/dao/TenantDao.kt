@@ -24,4 +24,7 @@ interface TenantDao {
 
     @Query("SELECT * FROM tenants WHERE id = :id")
     suspend fun getById(id: Long): TenantEntity?
+
+    @Query("DELETE FROM tenants")
+    suspend fun deleteAll()
 }

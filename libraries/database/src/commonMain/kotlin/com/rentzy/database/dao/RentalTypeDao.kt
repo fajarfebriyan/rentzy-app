@@ -21,4 +21,7 @@ interface RentalTypeDao {
 
     @Query("SELECT * FROM rental_types WHERE id = :id")
     suspend fun getById(id: Long): RentalTypeEntity?
+
+    @Query("DELETE FROM rental_types")
+    suspend fun deleteAll()
 }
