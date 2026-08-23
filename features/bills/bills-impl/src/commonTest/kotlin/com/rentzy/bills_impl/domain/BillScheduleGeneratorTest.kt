@@ -77,6 +77,33 @@ class BillScheduleGeneratorTest {
     }
 
     @Test
+    fun does_not_duplicate_a_period_already_billed_on_a_different_day() {
+        // Regression: the seeder writes a month's bill on the 1st, but the lease's schedule
+        // day is the 22nd. Those are the SAME billing period — the generator must not add a
+        // second bill for that month (idempotency is per period, not per exact start date).
+        val bills = gen.billsToGenerate(
+            lease = lease(start = LocalDate(2026, 2, 22), dueDay = 22),
+            today = LocalDate(2026, 4, 25),
+            existingPeriodStarts = setOf(
+                LocalDate(2026, 2, 1), // Feb bill seeded on the 1st
+                LocalDate(2026, 3, 1), // Mar bill seeded on the 1st
+                LocalDate(2026, 4, 1), // Apr bill seeded on the 1st
+            ),
+        )
+        assertTrue(bills.isEmpty(), "expected no duplicate months, got ${bills.map { it.periodStart }}")
+    }
+
+    @Test
+    fun yearly_dedupes_by_calendar_year_regardless_of_day() {
+        val bills = gen.billsToGenerate(
+            lease = lease(start = LocalDate(2025, 3, 10), period = BillingPeriod.YEARLY, dueDay = 10),
+            today = LocalDate(2026, 6, 1),
+            existingPeriodStarts = setOf(LocalDate(2025, 1, 1), LocalDate(2026, 1, 1)),
+        )
+        assertTrue(bills.isEmpty(), "expected no duplicate years, got ${bills.map { it.periodStart }}")
+    }
+
+    @Test
     fun custom_period_generates_nothing() {
         val bills = gen.billsToGenerate(
             lease = lease(start = LocalDate(2026, 1, 1), period = BillingPeriod.CUSTOM),

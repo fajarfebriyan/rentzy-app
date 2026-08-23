@@ -27,12 +27,16 @@ class BillScheduleGenerator {
             BillingPeriod.YEARLY -> DateTimeUnit.YEAR
             BillingPeriod.CUSTOM -> return emptyList()
         }
+        // Idempotency is per billing period (calendar month for MONTHLY, calendar year for
+        // YEARLY), not per exact start date — a bill seeded/created for the same period on a
+        // different day-of-month must still count as "already billed" and never be duplicated.
+        val existingKeys = existingPeriodStarts.mapTo(HashSet()) { periodKey(it, lease.billingPeriod) }
         val result = mutableListOf<BillEntity>()
         val endDate = lease.endDate
         var periodStart = lease.startDate
         while (periodStart <= today && (endDate == null || periodStart <= endDate)) {
             val nextStart = periodStart.plus(1, step)
-            if (periodStart !in existingPeriodStarts) {
+            if (periodKey(periodStart, lease.billingPeriod) !in existingKeys) {
                 result += BillEntity(
                     leaseId = lease.id,
                     periodStart = periodStart,
@@ -47,6 +51,12 @@ class BillScheduleGenerator {
             periodStart = nextStart
         }
         return result
+    }
+
+    /** A comparable key for the billing period a [date] falls in. */
+    private fun periodKey(date: LocalDate, period: BillingPeriod): Int = when (period) {
+        BillingPeriod.YEARLY -> date.year
+        else -> date.year * 12 + (date.monthNumber - 1) // MONTHLY (CUSTOM returns earlier)
     }
 
     private fun dueDateFor(periodStart: LocalDate, dueDay: Int): LocalDate {
