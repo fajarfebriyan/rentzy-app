@@ -21,6 +21,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":libraries:baseclass"))
+            api(libs.kotlinx.datetime)
         }
     }
 }
