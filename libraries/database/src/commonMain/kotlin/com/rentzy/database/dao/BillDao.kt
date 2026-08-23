@@ -57,4 +57,27 @@ interface BillDao {
 
     @Query("DELETE FROM bills")
     suspend fun deleteAll()
+
+    @Query(
+        """
+        SELECT b.id AS billId, b.leaseId AS leaseId, t.name AS tenantName, u.label AS unitLabel,
+               t.phone AS phone, b.amount AS amount, COALESCE(SUM(p.amount), 0.0) AS paid,
+               b.status AS status, b.periodStart AS periodStart, b.dueDate AS dueDate,
+               b.description AS description
+        FROM bills b
+        JOIN leases l ON b.leaseId = l.id
+        JOIN units u ON l.unitId = u.id
+        JOIN tenants t ON l.tenantId = t.id
+        LEFT JOIN payments p ON p.billId = b.id
+        GROUP BY b.id
+        ORDER BY b.dueDate ASC
+        """,
+    )
+    fun observeBillListRows(): Flow<List<BillListRow>>
+
+    @Query("SELECT * FROM bills WHERE leaseId = :leaseId")
+    suspend fun forLease(leaseId: Long): List<BillEntity>
+
+    @Query("SELECT * FROM bills WHERE status IN ('UNPAID','PARTIAL') AND dueDate < :today")
+    suspend fun overdueUnpaid(today: String): List<BillEntity>
 }

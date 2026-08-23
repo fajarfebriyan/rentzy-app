@@ -33,4 +33,19 @@ interface LeaseDao {
 
     @Query("DELETE FROM leases")
     suspend fun deleteAll()
+
+    @Query("SELECT * FROM leases WHERE status = 'ACTIVE'")
+    suspend fun activeLeases(): List<LeaseEntity>
+
+    @Query(
+        """
+        SELECT l.id AS leaseId, t.name AS tenantName, u.label AS unitLabel
+        FROM leases l
+        JOIN units u ON l.unitId = u.id
+        JOIN tenants t ON l.tenantId = t.id
+        WHERE l.status = 'ACTIVE'
+        ORDER BY t.name ASC
+        """,
+    )
+    fun observeActiveLeaseOptions(): Flow<List<LeaseOptionRow>>
 }

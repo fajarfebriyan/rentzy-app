@@ -63,7 +63,10 @@ class SampleDataSeeder(
         val thisMonth = LocalDate(today.year, today.month, 10)
         val prev = today.minus(1, DateTimeUnit.MONTH)
         val lastMonth = LocalDate(prev.year, prev.month, 10)
-        val leaseStart = today.minus(6, DateTimeUnit.MONTH)
+        // Leases start at the beginning of the current month so the auto-generator produces
+        // exactly one current-period bill per lease — keeping the seeded demo list lean
+        // (one row per tenant) instead of backfilling months of history.
+        val leaseStart = LocalDate(today.year, today.month, 1)
 
         val rentalTypeId = rentalTypeDao.upsert(RentalTypeEntity(name = "Kamar Kos"))
         val kosMelati = propertyDao.upsert(

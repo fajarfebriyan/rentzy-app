@@ -1,4 +1,4 @@
-package com.rentzy.property_impl.util
+package com.rentzy.ktutil.share
 
 /** Builds `wa.me` deep links from a raw tenant phone number. Pure so it can be unit-tested;
  *  the screen opens the result via Compose `LocalUriHandler`. */

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -16,6 +17,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
+import com.rentzy.bills_impl.domain.RefreshBillsUseCase
+import com.rentzy.bills_impl.presentation.BillsListScreen
+import com.rentzy.bills_impl.presentation.NewBillScreen
 import com.rentzy.design.component.RentzyEmptyState
 import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.home_impl.presentation.HomeScreen
@@ -26,6 +30,8 @@ import com.rentzy.property_impl.presentation.PropertyListScreen
 import com.rentzy.property_impl.presentation.UnitDetailScreen
 import com.rentzy.property_impl.presentation.UnitFormScreen
 import com.rentzy.shared.navigation.RentzyDestination
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
 /** Root composable shared by Android and iOS. */
@@ -37,7 +43,12 @@ fun RentzyApp() {
 }
 
 @Composable
-private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
+private fun RentzyRoot(
+    settingsStore: SettingsStore = koinInject(),
+    refreshBills: RefreshBillsUseCase = koinInject(),
+) {
+    LaunchedEffect(Unit) { withContext(Dispatchers.Default) { runCatching { refreshBills() } } }
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination
@@ -78,7 +89,7 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
                 HomeScreen(
                     onRecordPayment = { switchTab(RentzyDestination.TAGIHAN) },
                     onAddExpense = { switchTab(RentzyDestination.KEUANGAN) },
-                    onNewBill = { switchTab(RentzyDestination.TAGIHAN) },
+                    onNewBill = { navController.navigate("billForm?leaseId=0") },
                     onOpenBills = { switchTab(RentzyDestination.TAGIHAN) },
                     onAddProperty = { switchTab(RentzyDestination.PROPERTI) },
                 )
@@ -90,7 +101,9 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
                 )
             }
             composable(RentzyDestination.TAGIHAN.route) {
-                RentzyEmptyState(strings.bills, strings.comingSoon)
+                BillsListScreen(
+                    onNewBill = { navController.navigate("billForm?leaseId=0") },
+                )
             }
             composable(RentzyDestination.KEUANGAN.route) {
                 RentzyEmptyState(strings.finance, strings.comingSoon)
@@ -118,7 +131,11 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
                 arguments = listOf(navArgument("unitId") { type = NavType.LongType }),
             ) { entry ->
                 val unitId = entry.arguments?.read { getLong("unitId") } ?: 0L
-                UnitDetailScreen(unitId = unitId, onBack = { navController.popBackStack() })
+                UnitDetailScreen(
+                    unitId = unitId,
+                    onBack = { navController.popBackStack() },
+                    onNewBill = { leaseId -> navController.navigate("billForm?leaseId=$leaseId") },
+                )
             }
             composable(
                 route = "propertyForm?propertyId={propertyId}",
@@ -127,6 +144,17 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
                 val propertyId = entry.arguments?.read { getLong("propertyId") } ?: 0L
                 PropertyFormScreen(
                     propertyId = propertyId,
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = "billForm?leaseId={leaseId}",
+                arguments = listOf(navArgument("leaseId") { type = NavType.LongType; defaultValue = 0L }),
+            ) { entry ->
+                val leaseId = entry.arguments?.read { getLong("leaseId") } ?: 0L
+                NewBillScreen(
+                    leaseId = leaseId,
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
                 )

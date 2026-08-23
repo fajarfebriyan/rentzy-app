@@ -94,6 +94,7 @@ class PropertyRepositoryTest {
         assertEquals(22, detail.lease?.dueDayOfPeriod)
         assertEquals(1, detail.bills.size)
         assertEquals(BillStatus.UNPAID, detail.bills[0].status)
+        assertEquals(10L, detail.activeLeaseId)
     }
 
     @Test
@@ -106,6 +107,7 @@ class PropertyRepositoryTest {
         assertNull(detail.tenant)
         assertNull(detail.lease)
         assertTrue(detail.bills.isEmpty())
+        assertNull(detail.activeLeaseId)
     }
 
     @Test

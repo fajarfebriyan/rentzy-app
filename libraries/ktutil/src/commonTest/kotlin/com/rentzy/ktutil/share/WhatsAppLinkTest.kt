@@ -1,4 +1,4 @@
-package com.rentzy.property_impl.util
+package com.rentzy.ktutil.share
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
