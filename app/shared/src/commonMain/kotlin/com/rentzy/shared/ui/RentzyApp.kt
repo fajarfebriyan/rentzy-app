@@ -7,17 +7,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavType
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.savedstate.read
 import com.rentzy.design.component.RentzyEmptyState
 import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.home_impl.presentation.HomeScreen
 import com.rentzy.localstorage.SettingsStore
+import com.rentzy.property_impl.presentation.PropertyDetailScreen
+import com.rentzy.property_impl.presentation.PropertyFormScreen
 import com.rentzy.property_impl.presentation.PropertyListScreen
+import com.rentzy.property_impl.presentation.UnitDetailScreen
+import com.rentzy.property_impl.presentation.UnitFormScreen
 import com.rentzy.shared.navigation.RentzyDestination
 import org.koin.compose.koinInject
 
@@ -37,9 +44,9 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
     val language by settingsStore.language.collectAsStateWithLifecycle()
     val strings = ShellStrings(language)
 
-    // Single, consistent way to switch top-level tabs — used by the bottom bar
-    // AND by in-screen actions (e.g. Beranda quick actions). Mixing this with a
-    // plain navigate() for the same routes corrupts saved-state and breaks back.
+    val topLevelRoutes = RentzyDestination.topLevel.map { it.route }.toSet()
+    val showBottomBar = currentRoute?.hierarchy?.any { it.route in topLevelRoutes } == true
+
     val switchTab: (RentzyDestination) -> Unit = { destination ->
         navController.navigate(destination.route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -51,17 +58,17 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            RentzyBottomBar(
-                strings = strings,
-                isSelected = { destination ->
-                    currentRoute?.hierarchy?.any { it.route == destination.route } == true
-                },
-                onSelect = switchTab,
-            )
+            if (showBottomBar) {
+                RentzyBottomBar(
+                    strings = strings,
+                    isSelected = { destination ->
+                        currentRoute?.hierarchy?.any { it.route == destination.route } == true
+                    },
+                    onSelect = switchTab,
+                )
+            }
         },
     ) { padding ->
-        // Only consume the bottom inset from the Scaffold; screens draw their own
-        // gradient behind the status bar (edge-to-edge) and pad the top themselves.
         NavHost(
             navController = navController,
             startDestination = RentzyDestination.BERANDA.route,
@@ -76,7 +83,12 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
                     onAddProperty = { switchTab(RentzyDestination.PROPERTI) },
                 )
             }
-            composable(RentzyDestination.PROPERTI.route) { PropertyListScreen() }
+            composable(RentzyDestination.PROPERTI.route) {
+                PropertyListScreen(
+                    onOpenProperty = { id -> navController.navigate("propertyDetail/$id") },
+                    onAddProperty = { navController.navigate("propertyForm?propertyId=0") },
+                )
+            }
             composable(RentzyDestination.TAGIHAN.route) {
                 RentzyEmptyState(strings.bills, strings.comingSoon)
             }
@@ -85,6 +97,55 @@ private fun RentzyRoot(settingsStore: SettingsStore = koinInject()) {
             }
             composable(RentzyDestination.LAINNYA.route) {
                 MoreScreen(strings = strings)
+            }
+
+            // ---- Property detail / form (pushed, no bottom bar) ----
+            composable(
+                route = "propertyDetail/{propertyId}",
+                arguments = listOf(navArgument("propertyId") { type = NavType.LongType }),
+            ) { entry ->
+                val propertyId = entry.arguments?.read { getLong("propertyId") } ?: 0L
+                PropertyDetailScreen(
+                    propertyId = propertyId,
+                    onBack = { navController.popBackStack() },
+                    onEditProperty = { id -> navController.navigate("propertyForm?propertyId=$id") },
+                    onOpenUnit = { unitId -> navController.navigate("unitDetail/$unitId") },
+                    onAddUnit = { pid -> navController.navigate("unitForm/$pid?unitId=0") },
+                )
+            }
+            composable(
+                route = "unitDetail/{unitId}",
+                arguments = listOf(navArgument("unitId") { type = NavType.LongType }),
+            ) { entry ->
+                val unitId = entry.arguments?.read { getLong("unitId") } ?: 0L
+                UnitDetailScreen(unitId = unitId, onBack = { navController.popBackStack() })
+            }
+            composable(
+                route = "propertyForm?propertyId={propertyId}",
+                arguments = listOf(navArgument("propertyId") { type = NavType.LongType; defaultValue = 0L }),
+            ) { entry ->
+                val propertyId = entry.arguments?.read { getLong("propertyId") } ?: 0L
+                PropertyFormScreen(
+                    propertyId = propertyId,
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = "unitForm/{propertyId}?unitId={unitId}",
+                arguments = listOf(
+                    navArgument("propertyId") { type = NavType.LongType },
+                    navArgument("unitId") { type = NavType.LongType; defaultValue = 0L },
+                ),
+            ) { entry ->
+                val propertyId = entry.arguments?.read { getLong("propertyId") } ?: 0L
+                val unitId = entry.arguments?.read { getLong("unitId") } ?: 0L
+                UnitFormScreen(
+                    propertyId = propertyId,
+                    unitId = unitId,
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
             }
         }
     }
