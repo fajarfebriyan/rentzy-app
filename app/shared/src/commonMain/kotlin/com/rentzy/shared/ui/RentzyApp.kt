@@ -131,7 +131,11 @@ private fun RentzyRoot(
                 arguments = listOf(navArgument("unitId") { type = NavType.LongType }),
             ) { entry ->
                 val unitId = entry.arguments?.read { getLong("unitId") } ?: 0L
-                UnitDetailScreen(unitId = unitId, onBack = { navController.popBackStack() })
+                UnitDetailScreen(
+                    unitId = unitId,
+                    onBack = { navController.popBackStack() },
+                    onNewBill = { leaseId -> navController.navigate("billForm?leaseId=$leaseId") },
+                )
             }
             composable(
                 route = "propertyForm?propertyId={propertyId}",

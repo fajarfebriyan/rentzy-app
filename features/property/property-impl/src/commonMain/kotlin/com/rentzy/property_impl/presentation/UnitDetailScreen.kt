@@ -56,6 +56,7 @@ fun UnitDetailScreen(
     unitId: Long,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
+    onNewBill: (Long) -> Unit = {},
     settingsStore: SettingsStore = koinInject(),
     viewModel: UnitDetailViewModel = koinViewModel { parametersOf(unitId) },
 ) {
@@ -80,13 +81,13 @@ fun UnitDetailScreen(
         when (val detail = state.detail) {
             Resource.Uninitialized, Resource.Loading -> RentzyLoading(Modifier.fillMaxSize())
             is Resource.Error, Resource.Empty -> Box(Modifier.fillMaxSize())
-            is Resource.Success -> UnitDetailBody(detail.data, currency, strings, Modifier.weight(1f))
+            is Resource.Success -> UnitDetailBody(detail.data, currency, strings, onNewBill, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun UnitDetailBody(detail: UnitDetail, currencyCode: String, strings: PropertyStrings, modifier: Modifier) {
+private fun UnitDetailBody(detail: UnitDetail, currencyCode: String, strings: PropertyStrings, onNewBill: (Long) -> Unit, modifier: Modifier) {
     val tokens = RentzyTheme.tokens
     val occupied = detail.unit.status == UnitStatus.OCCUPIED
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -159,7 +160,12 @@ private fun UnitDetailBody(detail: UnitDetail, currencyCode: String, strings: Pr
             if (lease != null) {
                 RentzySecondaryButton(text = strings.endLease, onClick = {}, enabled = false, modifier = Modifier.weight(1f))
             }
-            RentzyButton(text = strings.addBill, onClick = {}, enabled = false, modifier = Modifier.weight(1f))
+            RentzyButton(
+                text = strings.addBill,
+                onClick = { detail.activeLeaseId?.let(onNewBill) },
+                enabled = detail.activeLeaseId != null,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
