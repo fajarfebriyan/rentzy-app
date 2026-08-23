@@ -102,15 +102,19 @@ class SampleDataSeeder(
             if (occupied) occupiedUnits += id to 2_500_000.0
         }
 
-        // Tenants + leases on the first 7 occupied units.
+        // Every occupied unit gets a tenant + active lease, so occupancy status and
+        // tenant presence stay consistent (an OCCUPIED unit always has a tenant).
         val tenantNames = listOf(
             "Siti Rahayu", "Budi Santoso", "Andi Wijaya", "Dewi Lestari",
-            "Rudi Hartono", "Maya Sari", "Joko Prasetyo",
+            "Rudi Hartono", "Maya Sari", "Joko Prasetyo", "Nur Aisyah",
+            "Agus Salim", "Rina Wati", "Hendra Gunawan", "Lestari Ningsih",
+            "Fajar Nugroho", "Sri Wahyuni", "Bambang Iryanto", "Wati Susanti",
+            "Eko Prasetyo", "Dian Puspita",
         )
-        val leases = tenantNames.mapIndexed { index, name ->
-            val (unitId, rent) = occupiedUnits[index]
+        val leases = occupiedUnits.mapIndexed { index, (unitId, rent) ->
+            val name = tenantNames.getOrElse(index) { "Penyewa ${index + 1}" }
             val tenantId = tenantDao.upsert(
-                TenantEntity(name = name, phone = "+62 812-0000-000$index"),
+                TenantEntity(name = name, phone = "+62 812-3456-${7890 + index}"),
             )
             leaseDao.upsert(
                 LeaseEntity(
