@@ -43,10 +43,10 @@ import com.rentzy.design.component.RentzyWhatsAppButton
 import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.design.theme.RentzyTokens
 import com.rentzy.ktutil.format.formatCurrency
+import com.rentzy.ktutil.share.WhatsAppLink
 import com.rentzy.localstorage.SettingsStore
 import com.rentzy.property_api.model.BillHistoryItem
 import com.rentzy.property_api.model.UnitDetail
-import com.rentzy.property_impl.util.WhatsAppLink
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
