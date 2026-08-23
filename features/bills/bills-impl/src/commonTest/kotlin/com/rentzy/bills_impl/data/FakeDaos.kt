@@ -9,8 +9,10 @@ import com.rentzy.database.dao.UpcomingBillRow
 import com.rentzy.database.entity.BillEntity
 import com.rentzy.database.entity.LeaseEntity
 import com.rentzy.database.entity.PaymentEntity
+import com.rentzy.baseclass.domain.BillStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.LocalDate
 
 /** Records upserts and lets tests read them back. Backing bills are mutable so status recompute is observable. */
 class FakeBillDao(
@@ -29,7 +31,12 @@ class FakeBillDao(
     }
     override suspend fun getById(id: Long): BillEntity? = bills[id]
     override suspend fun forLease(leaseId: Long): List<BillEntity> = bills.values.filter { it.leaseId == leaseId }
-    override suspend fun overdueUnpaid(today: String): List<BillEntity> = emptyList()
+    override suspend fun overdueUnpaid(today: String): List<BillEntity> {
+        val cutoff = LocalDate.parse(today)
+        return bills.values.filter {
+            it.status in setOf(BillStatus.UNPAID, BillStatus.PARTIAL) && it.dueDate < cutoff
+        }
+    }
     override fun observeBillListRows(): Flow<List<BillListRow>> = rowsFlow
 
     override fun observeAll(): Flow<List<BillEntity>> = notUsed()

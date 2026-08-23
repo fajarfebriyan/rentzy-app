@@ -15,6 +15,8 @@ import com.rentzy.database.entity.PaymentEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 
 class BillRepository(
@@ -105,7 +107,11 @@ class BillRepository(
 
     // ---- Auto engine ----
 
-    suspend fun refreshBills(today: LocalDate) {
+    /** Serializes concurrent refreshes (root + screen-load) so the check-then-insert
+     *  generation stays idempotent — a second caller sees the first's inserts. */
+    private val refreshMutex = Mutex()
+
+    suspend fun refreshBills(today: LocalDate) = refreshMutex.withLock {
         for (lease in leaseDao.activeLeases()) {
             val existing = billDao.forLease(lease.id).map { it.periodStart }.toSet()
             generator.billsToGenerate(lease, today, existing).forEach { billDao.upsert(it) }

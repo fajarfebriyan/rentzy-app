@@ -85,8 +85,21 @@ class BillRepositoryTest {
         val billDao = FakeBillDao()
         val repo = repo(billDao, leaseDao = FakeLeaseDao(active = listOf(lease)))
         repo.refreshBills(today = LocalDate(2026, 8, 15))
-        // Jun/Jul/Aug generated
-        assertEquals(3, billDao.upserts.count { it.source == BillSource.AUTO })
+        // Jun/Jul/Aug generated (fresh inserts carry id == 0L; a later LATE recompute re-saves
+        // them with real ids, so count only the generation inserts here).
+        assertEquals(3, billDao.upserts.count { it.id == 0L })
+    }
+
+    @Test
+    fun refresh_marks_overdue_unpaid_bill_as_late() = runTest {
+        // No active leases → generation is a no-op; only LATE recompute runs.
+        val overdue = BillEntity(id = 1, leaseId = 1, periodStart = LocalDate(2026, 6, 1),
+            periodEnd = LocalDate(2026, 6, 30), dueDate = LocalDate(2026, 6, 5), amount = 1_000_000.0,
+            status = BillStatus.UNPAID)
+        val billDao = FakeBillDao(initial = listOf(overdue))
+        val repo = repo(billDao)
+        repo.refreshBills(today = LocalDate(2026, 8, 15))
+        assertEquals(BillStatus.LATE, billDao.bills[1]!!.status)
     }
 
     @Test
@@ -99,7 +112,8 @@ class BillRepositoryTest {
         val billDao = FakeBillDao(initial = listOf(existing))
         val repo = repo(billDao, leaseDao = FakeLeaseDao(active = listOf(lease)))
         repo.refreshBills(today = LocalDate(2026, 8, 15))
-        assertTrue(billDao.upserts.none { it.source == BillSource.AUTO })
+        // No NEW bill generated for the already-covered period (fresh inserts carry id == 0L).
+        assertTrue(billDao.upserts.none { it.id == 0L })
     }
 
     @Test
