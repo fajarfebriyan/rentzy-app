@@ -35,7 +35,7 @@ import com.rentzy.database.entity.UnitEntity
         PaymentEntity::class,
         ExpenseEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(RentzyConverters::class)
@@ -69,4 +69,5 @@ fun buildRentzyDatabase(builder: RoomDatabase.Builder<RentzyDatabase>): RentzyDa
     builder
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(platformIoDispatcher)
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()

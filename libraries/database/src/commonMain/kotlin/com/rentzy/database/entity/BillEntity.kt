@@ -30,4 +30,5 @@ data class BillEntity(
     val amount: Double,
     val status: BillStatus = BillStatus.UNPAID,
     val source: BillSource = BillSource.AUTO,
+    val description: String? = null,
 )
