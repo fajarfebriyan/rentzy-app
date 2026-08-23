@@ -34,6 +34,20 @@ class ReportBuilderTest {
         assertEquals("Kebersihan", cats[0].customLabel)
     }
 
+    @Test fun preset_and_custom_categories_group_side_by_side() {
+        val rows = listOf(
+            CategoryTotalRow("MAINTENANCE", 3_000_000.0),
+            CategoryTotalRow("Kebersihan", 1_000_000.0),
+        )
+        val cats = builder.build(0.0, 4_000_000.0, rows).categories
+        assertEquals(2, cats.size)
+        assertEquals(ExpenseCategory.MAINTENANCE, cats[0].category)
+        assertEquals(null, cats[0].customLabel)
+        assertEquals(null, cats[1].category)
+        assertEquals("Kebersihan", cats[1].customLabel)
+        assertEquals(1_000_000.0 / 3_000_000.0, cats[1].pct.toDouble(), 0.001)
+    }
+
     @Test fun overflow_beyond_six_folds_into_a_remainder_bucket() {
         val rows = (1..8).map { CategoryTotalRow("C$it", it * 1_000.0) }  // 8 distinct customs
         val cats = builder.build(0.0, rows.sumOf { it.total }, rows).categories
