@@ -66,6 +66,30 @@ object RentzyIcons {
     val Bell: ImageVector by lazy {
         strokeIcon("bell", "M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9", "M13.7 21a2 2 0 0 1-3.4 0")
     }
+    val Search: ImageVector by lazy {
+        strokeIcon("search", "M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z", "M20 20l-3-3")
+    }
+    val ChevronLeft: ImageVector by lazy {
+        strokeIcon("chevronLeft", "m15 18-6-6 6-6")
+    }
+    val ChevronRight: ImageVector by lazy {
+        strokeIcon("chevronRight", "m9 6 6 6-6 6")
+    }
+    val Pencil: ImageVector by lazy {
+        strokeIcon("pencil", "M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z")
+    }
+    val Close: ImageVector by lazy {
+        strokeIcon("close", "M6 6 18 18", "M18 6 6 18")
+    }
+    val Check: ImageVector by lazy {
+        strokeIcon("check", "M20 6 9 17l-5-5")
+    }
+    val WhatsApp: ImageVector by lazy {
+        filledIcon(
+            "whatsapp",
+            "M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 .9-2.2.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.1.1.3 0 .5l-.4.5c-.2.2-.3.4-.1.6.2.4.9 1.4 1.9 2 .8.5 1.1.5 1.3.4.2-.1.5-.6.7-.8.2-.3.4-.2.6-.1l1.8.9c.2.1.4.2.5.3.1.2.1.7-.1 1.4Z",
+        )
+    }
 }
 
 private fun strokeIcon(name: String, vararg paths: String): ImageVector =
@@ -84,6 +108,23 @@ private fun strokeIcon(name: String, vararg paths: String): ImageVector =
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
+            )
+        }
+    }.build()
+
+private fun filledIcon(name: String, vararg paths: String): ImageVector =
+    ImageVector.Builder(
+        name = name,
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        paths.forEach { d ->
+            addPath(
+                pathData = PathParser().parsePathString(d).toNodes(),
+                fill = SolidColor(Color.Black),
+                stroke = null,
             )
         }
     }.build()
