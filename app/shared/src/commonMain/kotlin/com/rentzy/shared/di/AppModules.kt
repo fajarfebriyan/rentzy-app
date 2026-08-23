@@ -4,6 +4,7 @@ import com.rentzy.baseclass.di.baseClassModule
 import com.rentzy.bills_impl.di.billsModule
 import com.rentzy.database.di.databaseModule
 import com.rentzy.database.di.platformDatabaseModule
+import com.rentzy.finance_impl.di.financeModule
 import com.rentzy.home_impl.di.homeModule
 import com.rentzy.localstorage.di.localStorageModule
 import com.rentzy.localstorage.di.platformLocalStorageModule
@@ -24,4 +25,5 @@ val appModules: List<Module> = listOf(
     homeModule,
     propertyModule,
     billsModule,
+    financeModule,
 )
