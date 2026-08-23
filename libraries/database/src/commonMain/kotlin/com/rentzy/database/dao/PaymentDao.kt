@@ -28,6 +28,14 @@ interface PaymentDao {
     @Query("SELECT COALESCE(SUM(amount), 0.0) FROM payments WHERE date BETWEEN :start AND :end")
     suspend fun totalIncomeBetween(start: String, end: String): Double
 
+    @Query(
+        "SELECT COALESCE(SUM(p.amount), 0.0) FROM payments p " +
+            "JOIN leases l ON p.leaseId = l.id " +
+            "JOIN units u ON l.unitId = u.id " +
+            "WHERE u.propertyId = :propertyId AND p.date BETWEEN :start AND :end",
+    )
+    suspend fun totalIncomeBetweenForProperty(start: String, end: String, propertyId: Long): Double
+
     @Query("SELECT * FROM payments WHERE id = :id")
     suspend fun getById(id: Long): PaymentEntity?
 

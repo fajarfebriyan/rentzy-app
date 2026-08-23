@@ -25,6 +25,31 @@ interface ExpenseDao {
     @Query("SELECT COALESCE(SUM(amount), 0.0) FROM expenses WHERE date BETWEEN :start AND :end")
     suspend fun totalExpenseBetween(start: String, end: String): Double
 
+    @Query("SELECT * FROM expenses WHERE date BETWEEN :start AND :end ORDER BY date DESC")
+    fun observeBetween(start: String, end: String): Flow<List<ExpenseEntity>>
+
+    @Query(
+        "SELECT category AS category, COALESCE(SUM(amount), 0.0) AS total " +
+            "FROM expenses WHERE date BETWEEN :start AND :end GROUP BY category",
+    )
+    suspend fun categoryTotalsBetween(start: String, end: String): List<CategoryTotalRow>
+
+    @Query(
+        "SELECT COALESCE(SUM(amount), 0.0) FROM expenses " +
+            "WHERE date BETWEEN :start AND :end AND propertyId = :propertyId",
+    )
+    suspend fun totalExpenseBetweenForProperty(start: String, end: String, propertyId: Long): Double
+
+    @Query(
+        "SELECT category AS category, COALESCE(SUM(amount), 0.0) AS total FROM expenses " +
+            "WHERE date BETWEEN :start AND :end AND propertyId = :propertyId GROUP BY category",
+    )
+    suspend fun categoryTotalsBetweenForProperty(
+        start: String,
+        end: String,
+        propertyId: Long,
+    ): List<CategoryTotalRow>
+
     @Query("SELECT * FROM expenses WHERE id = :id")
     suspend fun getById(id: Long): ExpenseEntity?
 
