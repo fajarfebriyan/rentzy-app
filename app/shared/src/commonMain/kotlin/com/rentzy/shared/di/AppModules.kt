@@ -1,6 +1,7 @@
 package com.rentzy.shared.di
 
 import com.rentzy.baseclass.di.baseClassModule
+import com.rentzy.bills_impl.di.billsModule
 import com.rentzy.database.di.databaseModule
 import com.rentzy.database.di.platformDatabaseModule
 import com.rentzy.home_impl.di.homeModule
@@ -22,4 +23,5 @@ val appModules: List<Module> = listOf(
     // Features
     homeModule,
     propertyModule,
+    billsModule,
 )

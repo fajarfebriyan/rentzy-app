@@ -33,6 +33,7 @@ kotlin {
             // Features
             implementation(project(":features:home:home-impl"))
             implementation(project(":features:property:property-impl"))
+            implementation(project(":features:bills:bills-impl"))
             // Libraries
             implementation(project(":libraries:baseclass"))
             implementation(project(":libraries:database"))
