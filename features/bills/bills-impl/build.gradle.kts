@@ -23,7 +23,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(project(":features:bills:bills-api"))
             implementation(project(":libraries:baseclass"))
             implementation(project(":libraries:database"))
             implementation(project(":libraries:design"))
