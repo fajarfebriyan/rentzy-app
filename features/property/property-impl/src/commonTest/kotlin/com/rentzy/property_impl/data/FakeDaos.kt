@@ -1,0 +1,119 @@
+package com.rentzy.property_impl.data
+
+import com.rentzy.database.dao.BillDao
+import com.rentzy.database.dao.LeaseDao
+import com.rentzy.database.dao.PaymentDao
+import com.rentzy.database.dao.PropertyDao
+import com.rentzy.database.dao.RentalTypeDao
+import com.rentzy.database.dao.TenantDao
+import com.rentzy.database.dao.UnitDao
+import com.rentzy.database.entity.BillEntity
+import com.rentzy.database.entity.LeaseEntity
+import com.rentzy.database.entity.PaymentEntity
+import com.rentzy.database.entity.PropertyEntity
+import com.rentzy.database.entity.RentalTypeEntity
+import com.rentzy.database.entity.TenantEntity
+import com.rentzy.database.entity.UnitEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+
+class FakePropertyDao(
+    private val all: List<PropertyEntity> = emptyList(),
+    private val byId: Map<Long, PropertyEntity> = all.associateBy { it.id },
+) : PropertyDao {
+    var upserted: PropertyEntity? = null
+    var deleted: PropertyEntity? = null
+    override fun observeAll(): Flow<List<PropertyEntity>> = flowOf(all)
+    override suspend fun getById(id: Long): PropertyEntity? = byId[id]
+    override suspend fun upsert(property: PropertyEntity): Long { upserted = property; return property.id.takeIf { it != 0L } ?: 99L }
+    override suspend fun delete(property: PropertyEntity) { deleted = property }
+    override suspend fun count(): Int = all.size
+    override suspend fun deleteAll() = notUsed()
+}
+
+class FakeUnitDao(
+    private val all: List<UnitEntity> = emptyList(),
+    private val byProperty: Map<Long, List<UnitEntity>> = all.groupBy { it.propertyId },
+    private val byId: Map<Long, UnitEntity> = all.associateBy { it.id },
+) : UnitDao {
+    var upserted: UnitEntity? = null
+    var deleted: UnitEntity? = null
+    override fun observeAll(): Flow<List<UnitEntity>> = flowOf(all)
+    override fun observeByProperty(propertyId: Long): Flow<List<UnitEntity>> = flowOf(byProperty[propertyId].orEmpty())
+    override suspend fun getById(id: Long): UnitEntity? = byId[id]
+    override suspend fun upsert(unit: UnitEntity): Long { upserted = unit; return unit.id.takeIf { it != 0L } ?: 99L }
+    override suspend fun delete(unit: UnitEntity) { deleted = unit }
+    override suspend fun count(): Int = all.size
+    override suspend fun countOccupied(): Int = notUsed()
+    override suspend fun deleteAll() = notUsed()
+}
+
+class FakeRentalTypeDao(
+    private val all: List<RentalTypeEntity> = emptyList(),
+    private val byId: Map<Long, RentalTypeEntity> = all.associateBy { it.id },
+) : RentalTypeDao {
+    val upserts = mutableListOf<RentalTypeEntity>()
+    override fun observeAll(): Flow<List<RentalTypeEntity>> = flowOf(all)
+    override suspend fun getById(id: Long): RentalTypeEntity? = byId[id]
+    override suspend fun upsert(rentalType: RentalTypeEntity): Long { upserts += rentalType; return 1L }
+    override suspend fun delete(rentalType: RentalTypeEntity) = notUsed()
+    override suspend fun deleteAll() = notUsed()
+}
+
+class FakeLeaseDao(
+    private val all: List<LeaseEntity> = emptyList(),
+    private val byUnit: Map<Long, List<LeaseEntity>> = all.groupBy { it.unitId },
+) : LeaseDao {
+    override fun observeAll(): Flow<List<LeaseEntity>> = flowOf(all)
+    override fun observeByUnit(unitId: Long): Flow<List<LeaseEntity>> = flowOf(byUnit[unitId].orEmpty())
+    override fun observeByTenant(tenantId: Long): Flow<List<LeaseEntity>> = notUsed()
+    override fun observeExpiringBefore(until: String): Flow<List<LeaseEntity>> = notUsed()
+    override suspend fun getById(id: Long): LeaseEntity? = notUsed()
+    override suspend fun upsert(lease: LeaseEntity): Long = notUsed()
+    override suspend fun delete(lease: LeaseEntity) = notUsed()
+    override suspend fun deleteAll() = notUsed()
+}
+
+class FakeTenantDao(
+    private val all: List<TenantEntity> = emptyList(),
+    private val byId: Map<Long, TenantEntity> = all.associateBy { it.id },
+) : TenantDao {
+    override fun observeAll(): Flow<List<TenantEntity>> = flowOf(all)
+    override suspend fun getById(id: Long): TenantEntity? = byId[id]
+    override fun search(query: String): Flow<List<TenantEntity>> = notUsed()
+    override suspend fun upsert(tenant: TenantEntity): Long = notUsed()
+    override suspend fun delete(tenant: TenantEntity) = notUsed()
+    override suspend fun deleteAll() = notUsed()
+}
+
+class FakeBillDao(
+    private val byLease: Map<Long, List<BillEntity>> = emptyMap(),
+) : BillDao {
+    override fun observeByLease(leaseId: Long): Flow<List<BillEntity>> = flowOf(byLease[leaseId].orEmpty())
+    override fun observeAll(): Flow<List<BillEntity>> = notUsed()
+    override fun observeByStatus(status: String): Flow<List<BillEntity>> = notUsed()
+    override fun observeDueBefore(until: String): Flow<List<BillEntity>> = notUsed()
+    override suspend fun totalOutstanding(): Double = notUsed()
+    override suspend fun countOverdue(today: String): Int = notUsed()
+    override suspend fun overdueAmount(today: String): Double = notUsed()
+    override suspend fun upcomingWithTenantUnit(until: String, limit: Int): List<com.rentzy.database.dao.UpcomingBillRow> = notUsed()
+    override suspend fun getById(id: Long): BillEntity? = notUsed()
+    override suspend fun upsert(bill: BillEntity): Long = notUsed()
+    override suspend fun delete(bill: BillEntity) = notUsed()
+    override suspend fun deleteAll() = notUsed()
+}
+
+class FakePaymentDao(
+    private val byBill: Map<Long, List<PaymentEntity>> = emptyMap(),
+) : PaymentDao {
+    override fun observeByBill(billId: Long): Flow<List<PaymentEntity>> = flowOf(byBill[billId].orEmpty())
+    override fun observeAll(): Flow<List<PaymentEntity>> = notUsed()
+    override suspend fun totalIncomeBetween(start: String, end: String): Double = notUsed()
+    override suspend fun totalPaidForBill(billId: Long): Double = notUsed()
+    override suspend fun getById(id: Long): PaymentEntity? = notUsed()
+    override suspend fun upsert(payment: PaymentEntity): Long = notUsed()
+    override suspend fun delete(payment: PaymentEntity) = notUsed()
+    override suspend fun deleteAll() = notUsed()
+}
+
+private fun notUsed(): Nothing = throw NotImplementedError("not used in this test")
