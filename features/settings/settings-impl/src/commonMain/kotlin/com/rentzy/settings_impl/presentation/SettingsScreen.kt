@@ -1,0 +1,214 @@
+package com.rentzy.settings_impl.presentation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rentzy.baseclass.domain.AppLanguage
+import com.rentzy.design.component.RentzyButton
+import com.rentzy.design.component.RentzyGradientHeader
+import com.rentzy.design.component.RentzyLabeledField
+import com.rentzy.design.component.RentzySecondaryButton
+import com.rentzy.design.theme.RentzyTheme
+import org.koin.compose.viewmodel.koinViewModel
+
+private val CURRENCIES = listOf("IDR", "USD", "EUR", "SGD", "MYR")
+
+@Composable
+fun SettingsScreen(
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val s = SettingsStrings(state.language)
+    var showLangPicker by remember { mutableStateOf(false) }
+    var showCurrencyPicker by remember { mutableStateOf(false) }
+    var showProfileDialog by remember { mutableStateOf(false) }
+
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState())) {
+        RentzyGradientHeader {
+            Text(s.settingsTitle, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Color.White)
+        }
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+
+            Section(s.prefsSection) {
+                NavRow(s.languageRow, if (state.language == AppLanguage.ID) "Indonesia" else "English") { showLangPicker = true }
+                Divider()
+                NavRow(s.currencyRow, state.currencyCode) { showCurrencyPicker = true }
+            }
+
+            Section(s.dataSection) {
+                NavRow(s.profileTitle, state.ownerName.ifBlank { s.profileNotSet }) { showProfileDialog = true }
+                Divider()
+                DisabledRow(s.manageRentalTypes, s.comingSoon)
+                Divider()
+                DisabledRow(s.allTenants, s.comingSoon)
+            }
+
+            Section(s.remindersSection) {
+                Text(s.remindersComingSoon, style = MaterialTheme.typography.bodySmall, color = RentzyTheme.tokens.mutedText, modifier = Modifier.padding(4.dp))
+                ReminderRow(s.billDueReminder, s.billDueDetail)
+                ReminderRow(s.leaseEndReminder, s.leaseEndDetail)
+            }
+
+            Section(s.sampleDataSection) {
+                Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RentzyButton(text = s.fillSampleData, onClick = viewModel::seedSampleData, enabled = !state.busy)
+                    RentzySecondaryButton(text = s.clearAllData, onClick = viewModel::clearAllData, enabled = !state.busy)
+                }
+            }
+
+            Text(s.footer, style = MaterialTheme.typography.bodySmall, color = RentzyTheme.tokens.faintText, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), textAlign = TextAlign.Center)
+        }
+    }
+
+    if (showLangPicker) {
+        PickerDialog(
+            title = s.languageRow,
+            options = listOf("English" to AppLanguage.EN, "Indonesia" to AppLanguage.ID),
+            onDismiss = { showLangPicker = false },
+            onPick = { viewModel.selectLanguage(it); showLangPicker = false },
+        )
+    }
+    if (showCurrencyPicker) {
+        PickerDialog(
+            title = s.currencyRow,
+            options = CURRENCIES.map { it to it },
+            onDismiss = { showCurrencyPicker = false },
+            onPick = { viewModel.selectCurrency(it); showCurrencyPicker = false },
+        )
+    }
+    if (showProfileDialog) {
+        ProfileDialog(
+            strings = s,
+            name = state.ownerName,
+            phone = state.ownerPhone,
+            onName = viewModel::onName,
+            onPhone = viewModel::onPhone,
+            onSave = { viewModel.saveProfile(); showProfileDialog = false },
+            onDismiss = { showProfileDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun ProfileDialog(
+    strings: SettingsStrings,
+    name: String,
+    phone: String,
+    onName: (String) -> Unit,
+    onPhone: (String) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onClick = onSave) { Text(strings.saveProfile) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(strings.cancel) } },
+        title = { Text(strings.profileTitle, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                RentzyLabeledField(strings.ownerNameLabel, name, onName, placeholder = strings.ownerNamePlaceholder)
+                RentzyLabeledField(strings.whatsappLabel, phone, onPhone, placeholder = "0812 3456 7890", keyboardType = KeyboardType.Phone)
+            }
+        },
+    )
+}
+
+@Composable
+private fun Section(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = RentzyTheme.tokens.faintText)
+        Column(
+            Modifier.fillMaxWidth().clip(RentzyTheme.tokens.cardShape).background(RentzyTheme.tokens.surfaceElevated).padding(12.dp),
+        ) { content() }
+    }
+}
+
+@Composable
+private fun NavRow(label: String, value: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 12.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text("$value ›", color = RentzyTheme.tokens.mutedText, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun DisabledRow(label: String, badge: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, fontWeight = FontWeight.Bold, color = RentzyTheme.tokens.mutedText, modifier = Modifier.weight(1f))
+        Text(badge, style = MaterialTheme.typography.labelSmall, color = RentzyTheme.tokens.faintText)
+    }
+}
+
+@Composable
+private fun ReminderRow(title: String, detail: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontWeight = FontWeight.Bold, color = RentzyTheme.tokens.mutedText)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = RentzyTheme.tokens.faintText)
+        }
+        Box(Modifier.height(27.dp).clip(RentzyTheme.tokens.pillShape).background(RentzyTheme.tokens.hairline).padding(horizontal = 24.dp))
+    }
+}
+
+@Composable
+private fun Divider() {
+    Box(Modifier.fillMaxWidth().height(1.dp).background(RentzyTheme.tokens.hairline))
+}
+
+@Composable
+private fun <T> PickerDialog(title: String, options: List<Pair<String, T>>, onDismiss: () -> Unit, onPick: (T) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("×") } },
+        title = { Text(title, fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                options.forEach { (label, value) ->
+                    Text(
+                        label,
+                        modifier = Modifier.fillMaxWidth().clickable { onPick(value) }.padding(vertical = 14.dp),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        },
+    )
+}

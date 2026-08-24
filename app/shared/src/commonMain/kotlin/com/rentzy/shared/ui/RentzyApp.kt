@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -31,6 +30,9 @@ import com.rentzy.property_impl.presentation.PropertyFormScreen
 import com.rentzy.property_impl.presentation.PropertyListScreen
 import com.rentzy.property_impl.presentation.UnitDetailScreen
 import com.rentzy.property_impl.presentation.UnitFormScreen
+import com.rentzy.settings_impl.presentation.OnboardingScreen
+import com.rentzy.settings_impl.presentation.SettingsScreen
+import com.rentzy.settings_impl.presentation.SplashScreen
 import com.rentzy.shared.navigation.RentzyDestination
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -65,7 +67,12 @@ private fun RentzyRoot(
 
     val switchTab: (RentzyDestination) -> Unit = { destination ->
         navController.navigate(destination.route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            // Anchor to the home tab, not the NavHost start (which is the one-shot
+            // "splash" route and is popped off once the launch gate runs). Popping to
+            // BERANDA keeps the bottom-nav back stack collapsed to a single entry and
+            // lets saveState/restoreState preserve per-tab state, so Android back from
+            // Beranda exits the app instead of walking tab history.
+            popUpTo(RentzyDestination.BERANDA.route) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
@@ -87,7 +94,7 @@ private fun RentzyRoot(
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = RentzyDestination.BERANDA.route,
+            startDestination = "splash",
             modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
             // Android-style horizontal slide on push/pop, applied on both platforms for parity.
             enterTransition = { slideIntoContainer(SlideDirection.Left, animationSpec = tween(NAV_TRANSITION_MS)) },
@@ -95,6 +102,27 @@ private fun RentzyRoot(
             popEnterTransition = { slideIntoContainer(SlideDirection.Right, animationSpec = tween(NAV_TRANSITION_MS)) },
             popExitTransition = { slideOutOfContainer(SlideDirection.Right, animationSpec = tween(NAV_TRANSITION_MS)) },
         ) {
+            composable("splash") {
+                SplashScreen(
+                    onFinished = {
+                        val next = if (settingsStore.onboardingCompleted.value) RentzyDestination.BERANDA.route else "onboarding"
+                        navController.navigate(next) {
+                            popUpTo("splash") { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
+            composable("onboarding") {
+                OnboardingScreen(
+                    onFinished = {
+                        navController.navigate(RentzyDestination.BERANDA.route) {
+                            popUpTo("onboarding") { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
             composable(RentzyDestination.BERANDA.route) {
                 HomeScreen(
                     onRecordPayment = { switchTab(RentzyDestination.TAGIHAN) },
@@ -119,7 +147,7 @@ private fun RentzyRoot(
                 FinanceScreen()
             }
             composable(RentzyDestination.LAINNYA.route) {
-                MoreScreen(strings = strings)
+                SettingsScreen()
             }
 
             // ---- Property detail / form (pushed, no bottom bar) ----

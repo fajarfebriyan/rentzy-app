@@ -74,6 +74,7 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currency by settingsStore.currencyCode.collectAsStateWithLifecycle()
     val language by settingsStore.language.collectAsStateWithLifecycle()
+    val ownerName by settingsStore.ownerName.collectAsStateWithLifecycle()
     val strings = HomeStrings(language)
 
     // Re-load whenever Beranda (re)enters composition — e.g. after adding a
@@ -96,6 +97,7 @@ fun HomeScreen(
                     summary = summary.data,
                     upcoming = state.upcomingBills,
                     currencyCode = currency,
+                    ownerName = ownerName,
                     strings = strings,
                     onRecordPayment = onRecordPayment,
                     onAddExpense = onAddExpense,
@@ -112,6 +114,7 @@ private fun DashboardContent(
     summary: DashboardSummary,
     upcoming: Resource<List<UpcomingBill>>,
     currencyCode: String,
+    ownerName: String,
     strings: HomeStrings,
     onRecordPayment: () -> Unit,
     onAddExpense: () -> Unit,
@@ -130,9 +133,8 @@ private fun DashboardContent(
                 verticalAlignment = Alignment.Top,
             ) {
                 Column {
-                    // TODO: real landlord name from settings/profile.
                     Text(
-                        strings.greeting("Pak Hendra"),
+                        strings.greeting(ownerName.ifBlank { strings.ownerFallback }),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.9f),
                     )

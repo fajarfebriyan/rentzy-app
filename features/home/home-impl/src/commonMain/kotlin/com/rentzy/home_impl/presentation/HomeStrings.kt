@@ -31,6 +31,9 @@ class HomeStrings(private val lang: AppLanguage) {
 
     fun greeting(name: String) = t("Hi, $name 👋", "Halo, $name 👋")
 
+    /** Fallback greeting name when the owner hasn't set a profile name yet. */
+    val ownerFallback get() = t("Owner", "Pemilik")
+
     fun monthYear(year: Int, month1to12: Int): String {
         val names = if (lang == AppLanguage.ID) ID_MONTHS else EN_MONTHS
         return "${names[(month1to12 - 1).coerceIn(0, 11)]} $year"
