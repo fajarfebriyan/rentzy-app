@@ -5,8 +5,9 @@ import androidx.compose.ui.graphics.Color
 // Brand — pink/coral from the Rentzy prototype.
 internal val RentzyPink = Color(0xFFFF3D6A)
 internal val RentzyPinkDark = Color(0xFFE62E58)
-internal val RentzyGradientStart = Color(0xFFFF2E6E)
-internal val RentzyGradientEnd = Color(0xFFFF5A5C)
+// Brand gradient from the official Rentzy logo spec (Rentzy Logo.dc.html): pink → deep red.
+internal val RentzyGradientStart = Color(0xFFFF4E7A)
+internal val RentzyGradientEnd = Color(0xFFEC3350)
 internal val RentzyPinkContainer = Color(0xFFFFE4EC)
 internal val RentzyPinkTint = Color(0xFFFFF4F7)
 internal val RentzyPinkSoft = Color(0xFFFF9DB6)
