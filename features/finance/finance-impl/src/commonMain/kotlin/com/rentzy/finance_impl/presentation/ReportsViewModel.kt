@@ -8,7 +8,9 @@ import com.rentzy.finance_impl.data.FinanceDates
 import com.rentzy.finance_impl.domain.BuildReportUseCase
 import com.rentzy.finance_impl.domain.ObservePropertyOptionsUseCase
 import com.rentzy.finance_api.model.ReportRange
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 class ReportsViewModel(
     private val dispatchers: CoroutineDispatchers,
@@ -16,6 +18,8 @@ class ReportsViewModel(
     private val observePropertyOptions: ObservePropertyOptionsUseCase,
     initialMonth: ReportRange = FinanceDates.currentMonth(),
 ) : BaseViewModel<ReportsState>(ReportsState(range = initialMonth)) {
+
+    private var loadJob: Job? = null
 
     init {
         viewModelScope.launch(dispatchers.io) {
@@ -25,11 +29,15 @@ class ReportsViewModel(
     }
 
     private fun load() {
+        loadJob?.cancel()
         setState { copy(report = Resource.Loading) }
-        viewModelScope.launch(dispatchers.io) {
+        loadJob = viewModelScope.launch(dispatchers.io) {
             runCatching { buildReport(BuildReportUseCase.Params(currentState.range, currentState.propertyId)) }
                 .onSuccess { summary -> setState { copy(report = Resource.Success(summary)) } }
-                .onFailure { error -> setState { copy(report = Resource.Error(error)) } }
+                .onFailure { error ->
+                    if (error is CancellationException) return@onFailure
+                    setState { copy(report = Resource.Error(error)) }
+                }
         }
     }
 
