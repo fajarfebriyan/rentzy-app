@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -68,7 +67,12 @@ private fun RentzyRoot(
 
     val switchTab: (RentzyDestination) -> Unit = { destination ->
         navController.navigate(destination.route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            // Anchor to the home tab, not the NavHost start (which is the one-shot
+            // "splash" route and is popped off once the launch gate runs). Popping to
+            // BERANDA keeps the bottom-nav back stack collapsed to a single entry and
+            // lets saveState/restoreState preserve per-tab state, so Android back from
+            // Beranda exits the app instead of walking tab history.
+            popUpTo(RentzyDestination.BERANDA.route) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
