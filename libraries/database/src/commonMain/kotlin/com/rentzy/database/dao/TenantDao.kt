@@ -28,6 +28,9 @@ interface TenantDao {
     @Query("DELETE FROM tenants")
     suspend fun deleteAll()
 
+    // Keep this SELECT/JOIN body in sync with getTenantDetailRow below — only the WHERE
+    // clause and Flow-vs-suspend return type differ. Room can't share a query fragment
+    // between @Query methods, so both copies must be edited together.
     @Query(
         """
         SELECT t.id AS tenantId, t.name AS name, t.phone AS phone,
@@ -44,6 +47,9 @@ interface TenantDao {
     )
     fun observeTenantListRows(query: String): Flow<List<TenantListRow>>
 
+    // Keep this SELECT/JOIN body in sync with observeTenantListRows above — only the WHERE
+    // clause and Flow-vs-suspend return type differ. Room can't share a query fragment
+    // between @Query methods, so both copies must be edited together.
     @Query(
         """
         SELECT t.id AS tenantId, t.name AS name, t.phone AS phone,

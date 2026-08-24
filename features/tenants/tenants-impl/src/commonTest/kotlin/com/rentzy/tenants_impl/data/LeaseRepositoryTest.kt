@@ -62,4 +62,37 @@ class LeaseRepositoryTest {
         assertEquals(LeaseStatus.ENDED, leaseDao.leases[7]!!.status)
         assertEquals(UnitStatus.VACANT, unitDao.units[4]!!.status)
     }
+
+    @Test
+    fun create_lease_on_already_occupied_unit_does_not_double_upsert_status() = runTest {
+        val leaseDao = FakeLeaseDao()
+        val unitDao = FakeUnitDao(initial = listOf(vacantUnit(4).copy(status = UnitStatus.OCCUPIED)))
+        val repo = repo(leaseDao, unitDao)
+
+        repo.createLease(
+            NewLeaseInput(
+                unitId = 4, tenantId = 1, rentAmount = 850_000.0, billingPeriod = BillingPeriod.MONTHLY,
+                dueDayOfPeriod = 5, depositAmount = 850_000.0, startDate = LocalDate(2026, 9, 1), endDate = null,
+            ),
+        )
+
+        assertEquals(UnitStatus.OCCUPIED, unitDao.units[4]!!.status)
+        assertEquals(0, unitDao.upserts.count { it.id == 4L })
+    }
+
+    @Test
+    fun end_lease_on_already_vacant_unit_does_not_double_upsert_status() = runTest {
+        val lease = LeaseEntity(
+            id = 7, unitId = 4, tenantId = 1, startDate = LocalDate(2026, 2, 22),
+            rentAmount = 850_000.0, billingPeriod = BillingPeriod.MONTHLY, status = LeaseStatus.ACTIVE,
+        )
+        val leaseDao = FakeLeaseDao(initial = listOf(lease))
+        val unitDao = FakeUnitDao(initial = listOf(vacantUnit(4)))
+        val repo = repo(leaseDao, unitDao)
+
+        repo.endLease(7)
+
+        assertEquals(UnitStatus.VACANT, unitDao.units[4]!!.status)
+        assertEquals(0, unitDao.upserts.count { it.id == 4L })
+    }
 }
