@@ -2,6 +2,8 @@ package com.rentzy.bills_impl.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -114,7 +116,10 @@ fun RecordPaymentSheet(
             // Method chips
             Text(strings.methodLabel, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = tokens.faintText)
             Spacer(Modifier.height(7.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 PaymentMethod.entries.forEach { m ->
                     val selected = state.method == m
                     Box(
@@ -127,6 +132,8 @@ fun RecordPaymentSheet(
                             color = if (selected) Color.White else tokens.mutedText,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }
