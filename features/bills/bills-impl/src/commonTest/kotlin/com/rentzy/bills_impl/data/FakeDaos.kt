@@ -64,6 +64,7 @@ class FakePaymentDao(
     override fun observeByBill(billId: Long): Flow<List<PaymentEntity>> = notUsed()
     override fun observeAll(): Flow<List<PaymentEntity>> = notUsed()
     override suspend fun totalIncomeBetween(start: String, end: String): Double = notUsed()
+    override suspend fun totalIncomeBetweenForProperty(start: String, end: String, propertyId: Long): Double = notUsed()
     override suspend fun getById(id: Long): PaymentEntity? = notUsed()
     override suspend fun delete(payment: PaymentEntity) = notUsed()
     override suspend fun deleteAll() = notUsed()
