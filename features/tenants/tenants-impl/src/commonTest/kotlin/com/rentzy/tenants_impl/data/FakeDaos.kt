@@ -30,6 +30,10 @@ class FakeTenantDao(
     override suspend fun getById(id: Long): TenantEntity? = tenants[id]
     override fun observeTenantListRows(query: String): Flow<List<TenantListRow>> = rowsFlow
 
+    override suspend fun getTenantDetailRow(id: Long): TenantListRow? =
+        listRows.firstOrNull { it.tenantId == id }
+            ?: tenants[id]?.let { TenantListRow(it.id, it.name, it.phone, null, null, null) }
+
     override fun observeAll(): Flow<List<TenantEntity>> = MutableStateFlow(tenants.values.toList())
     override fun search(query: String): Flow<List<TenantEntity>> = notUsed()
     override suspend fun delete(tenant: TenantEntity) = notUsed()
