@@ -57,6 +57,8 @@ class SettingsStrings(private val lang: AppLanguage) {
     val currencyRow get() = t("Currency", "Mata uang")
     val dataSection get() = t("DATA", "DATA")
     val profileTitle get() = t("Profile", "Profil")
+    val profileNotSet get() = t("Not set", "Belum diatur")
+    val cancel get() = t("Cancel", "Batal")
     val ownerNameLabel get() = t("USER NAME", "NAMA PENGGUNA")
     val ownerNamePlaceholder get() = t("Your name", "Nama Anda")
     val whatsappLabel get() = t("WHATSAPP NUMBER", "NOMOR WHATSAPP")

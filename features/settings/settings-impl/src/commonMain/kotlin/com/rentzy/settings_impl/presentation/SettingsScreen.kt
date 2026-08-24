@@ -49,6 +49,7 @@ fun SettingsScreen(
     val s = SettingsStrings(state.language)
     var showLangPicker by remember { mutableStateOf(false) }
     var showCurrencyPicker by remember { mutableStateOf(false) }
+    var showProfileDialog by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState())) {
         RentzyGradientHeader {
@@ -63,12 +64,7 @@ fun SettingsScreen(
             }
 
             Section(s.dataSection) {
-                Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(s.profileTitle, fontWeight = FontWeight.Bold)
-                    RentzyLabeledField(s.ownerNameLabel, state.ownerName, viewModel::onName, placeholder = s.ownerNamePlaceholder)
-                    RentzyLabeledField(s.whatsappLabel, state.ownerPhone, viewModel::onPhone, placeholder = "0812 3456 7890", keyboardType = KeyboardType.Phone)
-                    RentzySecondaryButton(text = s.saveProfile, onClick = viewModel::saveProfile)
-                }
+                NavRow(s.profileTitle, state.ownerName.ifBlank { s.profileNotSet }) { showProfileDialog = true }
                 Divider()
                 DisabledRow(s.manageRentalTypes, s.comingSoon)
                 Divider()
@@ -108,6 +104,41 @@ fun SettingsScreen(
             onPick = { viewModel.selectCurrency(it); showCurrencyPicker = false },
         )
     }
+    if (showProfileDialog) {
+        ProfileDialog(
+            strings = s,
+            name = state.ownerName,
+            phone = state.ownerPhone,
+            onName = viewModel::onName,
+            onPhone = viewModel::onPhone,
+            onSave = { viewModel.saveProfile(); showProfileDialog = false },
+            onDismiss = { showProfileDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun ProfileDialog(
+    strings: SettingsStrings,
+    name: String,
+    phone: String,
+    onName: (String) -> Unit,
+    onPhone: (String) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onClick = onSave) { Text(strings.saveProfile) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(strings.cancel) } },
+        title = { Text(strings.profileTitle, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                RentzyLabeledField(strings.ownerNameLabel, name, onName, placeholder = strings.ownerNamePlaceholder)
+                RentzyLabeledField(strings.whatsappLabel, phone, onPhone, placeholder = "0812 3456 7890", keyboardType = KeyboardType.Phone)
+            }
+        },
+    )
 }
 
 @Composable
