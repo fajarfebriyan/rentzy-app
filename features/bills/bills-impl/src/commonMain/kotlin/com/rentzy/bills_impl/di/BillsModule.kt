@@ -1,6 +1,8 @@
 package com.rentzy.bills_impl.di
 
+import com.rentzy.bills_api.BillRefresher
 import com.rentzy.bills_impl.data.BillMapper
+import com.rentzy.bills_impl.data.BillRefresherImpl
 import com.rentzy.bills_impl.data.BillRepository
 import com.rentzy.bills_impl.domain.BillScheduleGenerator
 import com.rentzy.bills_impl.domain.CreateManualBillUseCase
@@ -35,6 +37,7 @@ val billsModule = module {
     single { RecordPaymentUseCase(get()) }
     single { CreateManualBillUseCase(get()) }
     single { RefreshBillsUseCase(get()) }
+    single<BillRefresher> { BillRefresherImpl(get()) }
 
     viewModelOf(::BillsListViewModel)
     viewModel { (billId: Long) -> RecordPaymentViewModel(get(), get(), get(), billId) }

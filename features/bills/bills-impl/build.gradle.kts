@@ -28,6 +28,7 @@ kotlin {
             implementation(project(":libraries:design"))
             implementation(project(":libraries:ktutil"))
             implementation(project(":libraries:localstorage"))
+            api(project(":features:bills:bills-api"))
 
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
