@@ -31,6 +31,9 @@ import com.rentzy.property_impl.presentation.PropertyFormScreen
 import com.rentzy.property_impl.presentation.PropertyListScreen
 import com.rentzy.property_impl.presentation.UnitDetailScreen
 import com.rentzy.property_impl.presentation.UnitFormScreen
+import com.rentzy.settings_impl.presentation.OnboardingScreen
+import com.rentzy.settings_impl.presentation.SettingsScreen
+import com.rentzy.settings_impl.presentation.SplashScreen
 import com.rentzy.shared.navigation.RentzyDestination
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -87,7 +90,7 @@ private fun RentzyRoot(
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = RentzyDestination.BERANDA.route,
+            startDestination = "splash",
             modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
             // Android-style horizontal slide on push/pop, applied on both platforms for parity.
             enterTransition = { slideIntoContainer(SlideDirection.Left, animationSpec = tween(NAV_TRANSITION_MS)) },
@@ -95,6 +98,27 @@ private fun RentzyRoot(
             popEnterTransition = { slideIntoContainer(SlideDirection.Right, animationSpec = tween(NAV_TRANSITION_MS)) },
             popExitTransition = { slideOutOfContainer(SlideDirection.Right, animationSpec = tween(NAV_TRANSITION_MS)) },
         ) {
+            composable("splash") {
+                SplashScreen(
+                    onFinished = {
+                        val next = if (settingsStore.onboardingCompleted.value) RentzyDestination.BERANDA.route else "onboarding"
+                        navController.navigate(next) {
+                            popUpTo("splash") { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
+            composable("onboarding") {
+                OnboardingScreen(
+                    onFinished = {
+                        navController.navigate(RentzyDestination.BERANDA.route) {
+                            popUpTo("onboarding") { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
             composable(RentzyDestination.BERANDA.route) {
                 HomeScreen(
                     onRecordPayment = { switchTab(RentzyDestination.TAGIHAN) },
@@ -119,7 +143,7 @@ private fun RentzyRoot(
                 FinanceScreen()
             }
             composable(RentzyDestination.LAINNYA.route) {
-                MoreScreen(strings = strings)
+                SettingsScreen()
             }
 
             // ---- Property detail / form (pushed, no bottom bar) ----
