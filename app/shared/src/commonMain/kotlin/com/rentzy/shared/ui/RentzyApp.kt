@@ -1,5 +1,7 @@
 package com.rentzy.shared.ui
 
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -33,6 +35,9 @@ import com.rentzy.shared.navigation.RentzyDestination
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
+
+/** Duration of the page push/pop slide animation, shared across platforms. */
+private const val NAV_TRANSITION_MS = 300
 
 /** Root composable shared by Android and iOS. */
 @Composable
@@ -84,6 +89,11 @@ private fun RentzyRoot(
             navController = navController,
             startDestination = RentzyDestination.BERANDA.route,
             modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
+            // Android-style horizontal slide on push/pop, applied on both platforms for parity.
+            enterTransition = { slideIntoContainer(SlideDirection.Left, animationSpec = tween(NAV_TRANSITION_MS)) },
+            exitTransition = { slideOutOfContainer(SlideDirection.Left, animationSpec = tween(NAV_TRANSITION_MS)) },
+            popEnterTransition = { slideIntoContainer(SlideDirection.Right, animationSpec = tween(NAV_TRANSITION_MS)) },
+            popExitTransition = { slideOutOfContainer(SlideDirection.Right, animationSpec = tween(NAV_TRANSITION_MS)) },
         ) {
             composable(RentzyDestination.BERANDA.route) {
                 HomeScreen(
