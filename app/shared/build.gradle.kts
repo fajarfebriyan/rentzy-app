@@ -35,6 +35,7 @@ kotlin {
             implementation(project(":features:property:property-impl"))
             implementation(project(":features:bills:bills-impl"))
             implementation(project(":features:finance:finance-impl"))
+            implementation(project(":features:settings:settings-impl"))
             // Libraries
             implementation(project(":libraries:baseclass"))
             implementation(project(":libraries:database"))
