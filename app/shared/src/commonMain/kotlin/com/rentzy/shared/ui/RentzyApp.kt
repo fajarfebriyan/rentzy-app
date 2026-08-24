@@ -20,8 +20,8 @@ import androidx.savedstate.read
 import com.rentzy.bills_impl.domain.RefreshBillsUseCase
 import com.rentzy.bills_impl.presentation.BillsListScreen
 import com.rentzy.bills_impl.presentation.NewBillScreen
-import com.rentzy.design.component.RentzyEmptyState
 import com.rentzy.design.theme.RentzyTheme
+import com.rentzy.finance_impl.presentation.FinanceScreen
 import com.rentzy.home_impl.presentation.HomeScreen
 import com.rentzy.localstorage.SettingsStore
 import com.rentzy.property_impl.presentation.PropertyDetailScreen
@@ -106,7 +106,7 @@ private fun RentzyRoot(
                 )
             }
             composable(RentzyDestination.KEUANGAN.route) {
-                RentzyEmptyState(strings.finance, strings.comingSoon)
+                FinanceScreen()
             }
             composable(RentzyDestination.LAINNYA.route) {
                 MoreScreen(strings = strings)
