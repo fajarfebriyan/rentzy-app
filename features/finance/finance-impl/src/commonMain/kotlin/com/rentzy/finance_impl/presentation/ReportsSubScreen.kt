@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -155,13 +156,17 @@ private fun StepperPill(glyph: String, onClick: () -> Unit) {
 private fun PropertyFilterRow(strings: FinanceStrings, state: ReportsState, onSelect: (Long?) -> Unit) {
     // Simple horizontal option: "All" + each property, selected one filled.
     val options = listOf<Pair<Long?, String>>(null to strings.allProperties) + state.propertyOptions.map { it.id to it.name }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         options.forEach { (id, name) ->
             val selected = state.propertyId == id
             val bg = if (selected) MaterialTheme.colorScheme.primary else RentzyTheme.tokens.surfaceElevated
             val fg = if (selected) Color.White else RentzyTheme.tokens.mutedText
             Text(
                 name, color = fg, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall,
+                maxLines = 1, softWrap = false,
                 modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(bg).clickable { onSelect(id) }.padding(horizontal = 12.dp, vertical = 7.dp),
             )
         }

@@ -10,6 +10,7 @@ import com.rentzy.finance_impl.domain.ObservePropertyOptionsUseCase
 import com.rentzy.finance_impl.presentation.AddExpenseViewModel
 import com.rentzy.finance_impl.presentation.ExpensesViewModel
 import com.rentzy.finance_impl.presentation.ReportsViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -33,5 +34,5 @@ val financeModule = module {
 
     viewModelOf(::ExpensesViewModel)
     viewModelOf(::AddExpenseViewModel)
-    viewModelOf(::ReportsViewModel)
+    viewModel { ReportsViewModel(get(), get(), get()) }
 }
