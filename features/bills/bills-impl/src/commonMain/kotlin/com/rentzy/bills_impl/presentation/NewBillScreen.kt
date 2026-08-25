@@ -25,6 +25,7 @@ import com.rentzy.design.component.RentzyDropdownField
 import com.rentzy.design.component.RentzyFieldLabel
 import com.rentzy.design.component.RentzyFormScaffold
 import com.rentzy.design.component.RentzyLabeledField
+import com.rentzy.design.component.ThousandsSeparatorTransformation
 import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.localstorage.SettingsStore
 import org.koin.compose.koinInject
@@ -76,6 +77,7 @@ fun NewBillScreen(
             onValueChange = viewModel::onAmountChange,
             placeholder = "0",
             keyboardType = KeyboardType.Number,
+            visualTransformation = ThousandsSeparatorTransformation(),
         )
 
         // Due date + period default in the VM (today / current month); shown read-only here.

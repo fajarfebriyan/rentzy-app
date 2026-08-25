@@ -13,6 +13,7 @@ import com.rentzy.baseclass.domain.BillingPeriod
 import com.rentzy.design.component.RentzyDropdownField
 import com.rentzy.design.component.RentzyFormScaffold
 import com.rentzy.design.component.RentzyLabeledField
+import com.rentzy.design.component.ThousandsSeparatorTransformation
 import com.rentzy.localstorage.SettingsStore
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -60,6 +61,7 @@ fun UnitFormScreen(
             onValueChange = viewModel::onRentChange,
             placeholder = "0",
             keyboardType = KeyboardType.Number,
+            visualTransformation = ThousandsSeparatorTransformation(),
         )
 
         val periods = listOf(BillingPeriod.MONTHLY, BillingPeriod.YEARLY, BillingPeriod.CUSTOM)

@@ -28,6 +28,7 @@ import com.rentzy.design.component.RentzyFieldLabel
 import com.rentzy.design.component.RentzyFormScaffold
 import com.rentzy.design.component.RentzyIcons
 import com.rentzy.design.component.RentzyLabeledField
+import com.rentzy.design.component.ThousandsSeparatorTransformation
 import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.localstorage.SettingsStore
 import kotlinx.datetime.LocalDate
@@ -90,7 +91,7 @@ fun LeaseFormScreen(
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            RentzyLabeledField(strings.fieldRent, state.rentText, viewModel::onRentChange, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
+            RentzyLabeledField(strings.fieldRent, state.rentText, viewModel::onRentChange, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number, visualTransformation = ThousandsSeparatorTransformation())
             RentzyDropdownField(
                 label = strings.fieldPeriod,
                 selectedText = strings.periodLabel(state.period),
@@ -102,7 +103,7 @@ fun LeaseFormScreen(
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             RentzyLabeledField(strings.fieldDueDay, state.dueDay.toString(), { v -> v.toIntOrNull()?.let(viewModel::onDueDayChange) }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
-            RentzyLabeledField(strings.fieldDeposit, state.depositText, viewModel::onDepositChange, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
+            RentzyLabeledField(strings.fieldDeposit, state.depositText, viewModel::onDepositChange, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number, visualTransformation = ThousandsSeparatorTransformation())
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

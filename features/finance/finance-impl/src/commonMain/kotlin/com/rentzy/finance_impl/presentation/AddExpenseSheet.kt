@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rentzy.design.component.RentzyButton
 import com.rentzy.design.component.RentzyDropdownField
 import com.rentzy.design.component.RentzyLabeledField
+import com.rentzy.design.component.ThousandsSeparatorTransformation
 import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.finance_api.model.ExpenseCategory
 import org.koin.compose.viewmodel.koinViewModel
@@ -67,6 +68,7 @@ fun AddExpenseSheet(
                 value = state.amountText,
                 onValueChange = viewModel::onAmountChange,
                 keyboardType = KeyboardType.Number,
+                visualTransformation = ThousandsSeparatorTransformation(),
             )
 
             // Category chips
