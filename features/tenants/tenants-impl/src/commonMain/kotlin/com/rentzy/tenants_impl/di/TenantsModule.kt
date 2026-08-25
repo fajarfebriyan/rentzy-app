@@ -12,14 +12,13 @@ import com.rentzy.tenants_impl.domain.ObserveTenantListUseCase
 import com.rentzy.tenants_impl.domain.ObserveTenantOptionsUseCase
 import com.rentzy.tenants_impl.domain.ObserveVacantUnitsUseCase
 import com.rentzy.tenants_impl.domain.SaveTenantUseCase
-// uncommented in Task 8:
-// import com.rentzy.tenants_impl.presentation.LeaseFormViewModel
-// import com.rentzy.tenants_impl.presentation.TenantDetailViewModel
-// import com.rentzy.tenants_impl.presentation.TenantFormViewModel
-// import com.rentzy.tenants_impl.presentation.TenantsListViewModel
+import com.rentzy.tenants_impl.presentation.LeaseFormViewModel
+import com.rentzy.tenants_impl.presentation.TenantDetailViewModel
+import com.rentzy.tenants_impl.presentation.TenantFormViewModel
+import com.rentzy.tenants_impl.presentation.TenantsListViewModel
 import org.koin.core.module.Module
-// import org.koin.core.module.dsl.viewModel
-// import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.module.dsl.viewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val tenantsModule: Module = module {
@@ -36,9 +35,8 @@ val tenantsModule: Module = module {
     single { ObserveVacantUnitsUseCase(get()) }
     single { CreateLeaseUseCase(get()) }
 
-    // uncommented in Task 8, once the ViewModels exist:
-    // viewModelOf(::TenantsListViewModel)
-    // viewModel { (tenantId: Long) -> TenantDetailViewModel(get(), get(), tenantId) }
-    // viewModel { (tenantId: Long) -> TenantFormViewModel(get(), get(), get(), tenantId) }
-    // viewModel { (unitId: Long) -> LeaseFormViewModel(get(), get(), get(), get(), unitId) }
+    viewModelOf(::TenantsListViewModel)
+    viewModel { (tenantId: Long) -> TenantDetailViewModel(get(), get(), tenantId) }
+    viewModel { (tenantId: Long) -> TenantFormViewModel(get(), get(), get(), tenantId) }
+    viewModel { (unitId: Long) -> LeaseFormViewModel(get(), get(), get(), get(), unitId) }
 }

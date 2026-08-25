@@ -17,7 +17,6 @@ class TenantsStrings(private val lang: AppLanguage) {
     val noActiveLease get() = t("No active lease", "Tidak ada sewa aktif")
 
     // Tenant detail (09)
-    val chatWhatsApp get() = t("Chat via WhatsApp", "Chat via WhatsApp")
     val phoneLabel get() = t("Phone", "Telepon")
     val emergencyLabel get() = t("Emergency contact", "Kontak darurat")
     val idLabel get() = t("ID number", "No. KTP")
@@ -50,6 +49,7 @@ class TenantsStrings(private val lang: AppLanguage) {
     val fieldStart get() = t("START", "MULAI")
     val fieldEnd get() = t("END", "BERAKHIR")
     val optional get() = t("Optional", "Opsional")
+    val dateConfirm get() = t("OK", "OK")
     val leaseInfo get() = t(
         "Monthly bills are generated automatically per the period & due day.",
         "Tagihan bulanan akan dibuat otomatis sesuai periode & hari jatuh tempo.",
