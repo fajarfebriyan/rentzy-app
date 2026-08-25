@@ -222,6 +222,7 @@ private fun RentzyRoot(
             // ---- Tenants / lease (pushed, no bottom bar) ----
             composable("tenants") {
                 TenantsListScreen(
+                    onBack = { navController.popBackStack() },
                     onOpenTenant = { id -> navController.navigate("tenantDetail/$id") },
                     onNewLease = { navController.navigate("leaseForm?unitId=0") },
                 )

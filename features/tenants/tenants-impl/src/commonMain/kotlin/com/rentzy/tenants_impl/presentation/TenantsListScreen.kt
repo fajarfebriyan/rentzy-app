@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun TenantsListScreen(
     modifier: Modifier = Modifier,
+    onBack: () -> Unit = {},
     onOpenTenant: (Long) -> Unit = {},
     onNewLease: () -> Unit = {},
     settingsStore: SettingsStore = koinInject(),
@@ -47,6 +49,9 @@ fun TenantsListScreen(
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         Column(Modifier.background(MaterialTheme.colorScheme.surface).windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 20.dp, vertical = 8.dp)) {
             Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) {
+                    Icon(RentzyIcons.ChevronLeft, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
+                }
                 Text(strings.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
                 Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(tokens.accent).clickable { onNewLease() }, contentAlignment = Alignment.Center) {
                     Icon(RentzyIcons.Plus, contentDescription = strings.newLeaseTitle, tint = Color.White, modifier = Modifier.size(22.dp))
