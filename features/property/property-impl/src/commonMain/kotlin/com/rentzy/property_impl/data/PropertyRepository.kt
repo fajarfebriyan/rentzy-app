@@ -119,6 +119,7 @@ class PropertyRepository(
             },
             bills = bills,
             activeLeaseId = activeLease?.id,
+            tenantId = activeLease?.tenantId,
         )
     }
 

@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rentzy.bills_api.model.PaymentMethod
 import com.rentzy.design.component.RentzyLabeledField
+import com.rentzy.design.component.ThousandsSeparatorTransformation
 import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.ktutil.format.formatCurrency
 import com.rentzy.localstorage.SettingsStore
@@ -110,6 +111,7 @@ fun RecordPaymentSheet(
                 onValueChange = viewModel::onAmountChange,
                 placeholder = "0",
                 keyboardType = KeyboardType.Number,
+                visualTransformation = ThousandsSeparatorTransformation(),
             )
             Spacer(Modifier.height(12.dp))
 

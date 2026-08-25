@@ -1,11 +1,15 @@
 package com.rentzy.home_impl.data
 
 import com.rentzy.database.dao.BillDao
+import com.rentzy.database.dao.BillListRow
+import com.rentzy.database.dao.CategoryTotalRow
 import com.rentzy.database.dao.ExpenseDao
 import com.rentzy.database.dao.LeaseDao
+import com.rentzy.database.dao.LeaseOptionRow
 import com.rentzy.database.dao.PaymentDao
 import com.rentzy.database.dao.PropertyDao
 import com.rentzy.database.dao.UnitDao
+import com.rentzy.database.dao.UnitOptionRow
 import com.rentzy.database.dao.UpcomingBillRow
 import com.rentzy.database.entity.BillEntity
 import com.rentzy.database.entity.ExpenseEntity
@@ -35,12 +39,17 @@ class FakePaymentDao(
     override fun observeAll(): Flow<List<PaymentEntity>> = notUsed()
     override fun observeByBill(billId: Long): Flow<List<PaymentEntity>> = notUsed()
     override suspend fun totalPaidForBill(billId: Long): Double = notUsed()
+    override suspend fun totalIncomeBetweenForProperty(start: String, end: String, propertyId: Long): Double = notUsed()
     override suspend fun getById(id: Long): PaymentEntity? = notUsed()
     override suspend fun deleteAll() = notUsed()
 }
 
 class FakeExpenseDao(private val expense: Double = 0.0) : ExpenseDao {
     override suspend fun totalExpenseBetween(start: String, end: String): Double = expense
+    override fun observeBetween(start: String, end: String): Flow<List<ExpenseEntity>> = notUsed()
+    override suspend fun categoryTotalsBetween(start: String, end: String): List<CategoryTotalRow> = notUsed()
+    override suspend fun categoryTotalsBetweenForProperty(start: String, end: String, propertyId: Long): List<CategoryTotalRow> = notUsed()
+    override suspend fun totalExpenseBetweenForProperty(start: String, end: String, propertyId: Long): Double = notUsed()
     override suspend fun upsert(expense: ExpenseEntity): Long = notUsed()
     override suspend fun delete(expense: ExpenseEntity) = notUsed()
     override fun observeAll(): Flow<List<ExpenseEntity>> = notUsed()
@@ -56,6 +65,7 @@ class FakeUnitDao(private val total: Int = 0, private val occupied: Int = 0) : U
     override suspend fun delete(unit: UnitEntity) = notUsed()
     override fun observeAll(): Flow<List<UnitEntity>> = notUsed()
     override fun observeByProperty(propertyId: Long): Flow<List<UnitEntity>> = notUsed()
+    override fun observeVacantOptions(): Flow<List<UnitOptionRow>> = notUsed()
     override suspend fun getById(id: Long): UnitEntity? = notUsed()
     override suspend fun deleteAll() = notUsed()
 }
@@ -76,6 +86,9 @@ class FakeBillDao(
     override fun observeAll(): Flow<List<BillEntity>> = notUsed()
     override fun observeByStatus(status: String): Flow<List<BillEntity>> = notUsed()
     override fun observeByLease(leaseId: Long): Flow<List<BillEntity>> = notUsed()
+    override fun observeBillListRows(): Flow<List<BillListRow>> = notUsed()
+    override suspend fun forLease(leaseId: Long): List<BillEntity> = notUsed()
+    override suspend fun overdueUnpaid(today: String): List<BillEntity> = notUsed()
     override suspend fun getById(id: Long): BillEntity? = notUsed()
     override suspend fun deleteAll() = notUsed()
 }
@@ -89,6 +102,8 @@ class FakeLeaseDao : LeaseDao {
     override fun observeByTenant(tenantId: Long): Flow<List<LeaseEntity>> = notUsed()
     override suspend fun getById(id: Long): LeaseEntity? = notUsed()
     override suspend fun deleteAll() = notUsed()
+    override suspend fun activeLeases(): List<LeaseEntity> = notUsed()
+    override fun observeActiveLeaseOptions(): Flow<List<LeaseOptionRow>> = notUsed()
 }
 
 private fun notUsed(): Nothing = throw NotImplementedError("not used in this test")

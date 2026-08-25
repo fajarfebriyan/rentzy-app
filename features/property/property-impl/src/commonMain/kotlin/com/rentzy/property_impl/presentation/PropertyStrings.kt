@@ -38,8 +38,10 @@ class PropertyStrings(private val lang: AppLanguage) {
     val billHistory get() = t("BILL HISTORY", "RIWAYAT TAGIHAN")
     val billsEmpty get() = t("No bills yet", "Belum ada tagihan")
     val endLease get() = t("End lease", "Akhiri sewa")
+    val endLeaseConfirmTitle get() = t("End this lease?", "Akhiri sewa ini?")
+    val endLeaseConfirmBody get() = t("The unit will become vacant.", "Unit akan menjadi kosong.")
     val addBill get() = t("+ Bill", "+ Tagihan")
-    val comingSoon get() = t("Coming soon", "Segera hadir")
+    val newLease get() = t("New lease", "Sewa baru")
 
     // Forms
     val newProperty get() = t("New property", "Properti baru")

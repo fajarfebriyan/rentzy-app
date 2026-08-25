@@ -11,6 +11,7 @@ import com.rentzy.localstorage.di.platformLocalStorageModule
 import com.rentzy.platform.di.platformModule
 import com.rentzy.property_impl.di.propertyModule
 import com.rentzy.settings_impl.di.settingsModule
+import com.rentzy.tenants_impl.di.tenantsModule
 import org.koin.core.module.Module
 
 /** The complete Koin graph for the app, assembled from every module. */
@@ -26,6 +27,7 @@ val appModules: List<Module> = listOf(
     homeModule,
     propertyModule,
     billsModule,
+    tenantsModule,
     financeModule,
     settingsModule,
 )

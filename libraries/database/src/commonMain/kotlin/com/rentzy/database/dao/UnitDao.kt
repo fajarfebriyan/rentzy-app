@@ -33,4 +33,16 @@ interface UnitDao {
 
     @Query("DELETE FROM units")
     suspend fun deleteAll()
+
+    @Query(
+        """
+        SELECT u.id AS unitId, u.label AS label, p.name AS propertyName,
+               u.baseRentAmount AS baseRentAmount, u.billingPeriod AS billingPeriod
+        FROM units u
+        JOIN properties p ON u.propertyId = p.id
+        WHERE u.status = 'VACANT'
+        ORDER BY p.name COLLATE NOCASE ASC, u.label COLLATE NOCASE ASC
+        """,
+    )
+    fun observeVacantOptions(): Flow<List<UnitOptionRow>>
 }

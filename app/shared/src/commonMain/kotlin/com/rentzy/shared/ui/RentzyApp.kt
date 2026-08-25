@@ -1,7 +1,8 @@
 package com.rentzy.shared.ui
 
-import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -34,11 +35,14 @@ import com.rentzy.settings_impl.presentation.OnboardingScreen
 import com.rentzy.settings_impl.presentation.SettingsScreen
 import com.rentzy.settings_impl.presentation.SplashScreen
 import com.rentzy.shared.navigation.RentzyDestination
+import com.rentzy.tenants_impl.presentation.LeaseFormScreen
+import com.rentzy.tenants_impl.presentation.TenantDetailScreen
+import com.rentzy.tenants_impl.presentation.TenantsListScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
-/** Duration of the page push/pop slide animation, shared across platforms. */
+/** Duration of the page push/pop fade animation, shared across platforms. */
 private const val NAV_TRANSITION_MS = 300
 
 /** Root composable shared by Android and iOS. */
@@ -96,11 +100,11 @@ private fun RentzyRoot(
             navController = navController,
             startDestination = "splash",
             modifier = Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()),
-            // Android-style horizontal slide on push/pop, applied on both platforms for parity.
-            enterTransition = { slideIntoContainer(SlideDirection.Left, animationSpec = tween(NAV_TRANSITION_MS)) },
-            exitTransition = { slideOutOfContainer(SlideDirection.Left, animationSpec = tween(NAV_TRANSITION_MS)) },
-            popEnterTransition = { slideIntoContainer(SlideDirection.Right, animationSpec = tween(NAV_TRANSITION_MS)) },
-            popExitTransition = { slideOutOfContainer(SlideDirection.Right, animationSpec = tween(NAV_TRANSITION_MS)) },
+            // Cross-fade on push/pop, applied on both platforms for parity.
+            enterTransition = { fadeIn(animationSpec = tween(NAV_TRANSITION_MS)) },
+            exitTransition = { fadeOut(animationSpec = tween(NAV_TRANSITION_MS)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(NAV_TRANSITION_MS)) },
+            popExitTransition = { fadeOut(animationSpec = tween(NAV_TRANSITION_MS)) },
         ) {
             composable("splash") {
                 SplashScreen(
@@ -147,7 +151,7 @@ private fun RentzyRoot(
                 FinanceScreen()
             }
             composable(RentzyDestination.LAINNYA.route) {
-                SettingsScreen()
+                SettingsScreen(onOpenTenants = { navController.navigate("tenants") })
             }
 
             // ---- Property detail / form (pushed, no bottom bar) ----
@@ -173,6 +177,8 @@ private fun RentzyRoot(
                     unitId = unitId,
                     onBack = { navController.popBackStack() },
                     onNewBill = { leaseId -> navController.navigate("billForm?leaseId=$leaseId") },
+                    onNewLease = { uId -> navController.navigate("leaseForm?unitId=$uId") },
+                    onOpenTenant = { tId -> navController.navigate("tenantDetail/$tId") },
                 )
             }
             composable(
@@ -208,6 +214,33 @@ private fun RentzyRoot(
                 val unitId = entry.arguments?.read { getLong("unitId") } ?: 0L
                 UnitFormScreen(
                     propertyId = propertyId,
+                    unitId = unitId,
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
+            }
+
+            // ---- Tenants / lease (pushed, no bottom bar) ----
+            composable("tenants") {
+                TenantsListScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTenant = { id -> navController.navigate("tenantDetail/$id") },
+                    onNewLease = { navController.navigate("leaseForm?unitId=0") },
+                )
+            }
+            composable(
+                route = "tenantDetail/{tenantId}",
+                arguments = listOf(navArgument("tenantId") { type = NavType.LongType }),
+            ) { entry ->
+                val tenantId = entry.arguments?.read { getLong("tenantId") } ?: 0L
+                TenantDetailScreen(tenantId = tenantId, onBack = { navController.popBackStack() })
+            }
+            composable(
+                route = "leaseForm?unitId={unitId}",
+                arguments = listOf(navArgument("unitId") { type = NavType.LongType; defaultValue = 0L }),
+            ) { entry ->
+                val unitId = entry.arguments?.read { getLong("unitId") } ?: 0L
+                LeaseFormScreen(
                     unitId = unitId,
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
