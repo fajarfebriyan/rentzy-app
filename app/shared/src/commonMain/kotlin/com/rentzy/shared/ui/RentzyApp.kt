@@ -34,6 +34,9 @@ import com.rentzy.settings_impl.presentation.OnboardingScreen
 import com.rentzy.settings_impl.presentation.SettingsScreen
 import com.rentzy.settings_impl.presentation.SplashScreen
 import com.rentzy.shared.navigation.RentzyDestination
+import com.rentzy.tenants_impl.presentation.LeaseFormScreen
+import com.rentzy.tenants_impl.presentation.TenantDetailScreen
+import com.rentzy.tenants_impl.presentation.TenantsListScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
@@ -147,7 +150,7 @@ private fun RentzyRoot(
                 FinanceScreen()
             }
             composable(RentzyDestination.LAINNYA.route) {
-                SettingsScreen()
+                SettingsScreen(onOpenTenants = { navController.navigate("tenants") })
             }
 
             // ---- Property detail / form (pushed, no bottom bar) ----
@@ -208,6 +211,32 @@ private fun RentzyRoot(
                 val unitId = entry.arguments?.read { getLong("unitId") } ?: 0L
                 UnitFormScreen(
                     propertyId = propertyId,
+                    unitId = unitId,
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
+            }
+
+            // ---- Tenants / lease (pushed, no bottom bar) ----
+            composable("tenants") {
+                TenantsListScreen(
+                    onOpenTenant = { id -> navController.navigate("tenantDetail/$id") },
+                    onNewLease = { navController.navigate("leaseForm?unitId=0") },
+                )
+            }
+            composable(
+                route = "tenantDetail/{tenantId}",
+                arguments = listOf(navArgument("tenantId") { type = NavType.LongType }),
+            ) { entry ->
+                val tenantId = entry.arguments?.read { getLong("tenantId") } ?: 0L
+                TenantDetailScreen(tenantId = tenantId, onBack = { navController.popBackStack() })
+            }
+            composable(
+                route = "leaseForm?unitId={unitId}",
+                arguments = listOf(navArgument("unitId") { type = NavType.LongType; defaultValue = 0L }),
+            ) { entry ->
+                val unitId = entry.arguments?.read { getLong("unitId") } ?: 0L
+                LeaseFormScreen(
                     unitId = unitId,
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },

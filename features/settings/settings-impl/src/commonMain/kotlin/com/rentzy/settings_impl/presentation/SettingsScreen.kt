@@ -43,6 +43,7 @@ private val CURRENCIES = listOf("IDR", "USD", "EUR", "SGD", "MYR")
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
+    onOpenTenants: () -> Unit = {},
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -68,7 +69,7 @@ fun SettingsScreen(
                 Divider()
                 DisabledRow(s.manageRentalTypes, s.comingSoon)
                 Divider()
-                DisabledRow(s.allTenants, s.comingSoon)
+                NavRow(s.allTenants, "") { onOpenTenants() }
             }
 
             Section(s.remindersSection) {
