@@ -176,6 +176,8 @@ private fun RentzyRoot(
                     unitId = unitId,
                     onBack = { navController.popBackStack() },
                     onNewBill = { leaseId -> navController.navigate("billForm?leaseId=$leaseId") },
+                    onNewLease = { uId -> navController.navigate("leaseForm?unitId=$uId") },
+                    onOpenTenant = { tId -> navController.navigate("tenantDetail/$tId") },
                 )
             }
             composable(

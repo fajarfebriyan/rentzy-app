@@ -53,4 +53,5 @@ data class UnitDetail(
     val lease: LeaseSummary?,
     val bills: List<BillHistoryItem>,
     val activeLeaseId: Long? = null,
+    val tenantId: Long? = null,
 )

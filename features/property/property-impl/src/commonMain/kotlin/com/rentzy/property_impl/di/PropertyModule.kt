@@ -53,7 +53,7 @@ val propertyModule = module {
 
     viewModelOf(::PropertyListViewModel)
     viewModel { (propertyId: Long) -> PropertyDetailViewModel(get(), get(), get(), propertyId) }
-    viewModel { (unitId: Long) -> UnitDetailViewModel(get(), get(), unitId) }
+    viewModel { (unitId: Long) -> UnitDetailViewModel(get(), get(), get(), unitId) }
     viewModel { (propertyId: Long) -> PropertyFormViewModel(get(), get(), get(), propertyId) }
     viewModel { (params: UnitFormViewModel.Args) ->
         UnitFormViewModel(get(), get(), get(), get(), get(), get(), params)

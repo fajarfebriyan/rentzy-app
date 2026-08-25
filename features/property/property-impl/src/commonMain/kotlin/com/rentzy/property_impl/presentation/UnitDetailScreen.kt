@@ -1,6 +1,7 @@
 package com.rentzy.property_impl.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,12 +18,17 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +63,8 @@ fun UnitDetailScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
     onNewBill: (Long) -> Unit = {},
+    onNewLease: (Long) -> Unit = {},
+    onOpenTenant: (Long) -> Unit = {},
     settingsStore: SettingsStore = koinInject(),
     viewModel: UnitDetailViewModel = koinViewModel { parametersOf(unitId) },
 ) {
@@ -81,15 +89,34 @@ fun UnitDetailScreen(
         when (val detail = state.detail) {
             Resource.Uninitialized, Resource.Loading -> RentzyLoading(Modifier.fillMaxSize())
             is Resource.Error, Resource.Empty -> Box(Modifier.fillMaxSize())
-            is Resource.Success -> UnitDetailBody(detail.data, currency, strings, onNewBill, Modifier.weight(1f))
+            is Resource.Success -> UnitDetailBody(
+                detail = detail.data,
+                currencyCode = currency,
+                strings = strings,
+                onNewBill = onNewBill,
+                onEndLease = viewModel::endLease,
+                onNewLease = onNewLease,
+                onOpenTenant = onOpenTenant,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
 
 @Composable
-private fun UnitDetailBody(detail: UnitDetail, currencyCode: String, strings: PropertyStrings, onNewBill: (Long) -> Unit, modifier: Modifier) {
+private fun UnitDetailBody(
+    detail: UnitDetail,
+    currencyCode: String,
+    strings: PropertyStrings,
+    onNewBill: (Long) -> Unit,
+    onEndLease: (Long) -> Unit,
+    onNewLease: (Long) -> Unit,
+    onOpenTenant: (Long) -> Unit,
+    modifier: Modifier,
+) {
     val tokens = RentzyTheme.tokens
     val occupied = detail.unit.status == UnitStatus.OCCUPIED
+    var showEndConfirm by remember { mutableStateOf(false) }
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
 
         // Rent card
@@ -116,7 +143,13 @@ private fun UnitDetailBody(detail: UnitDetail, currencyCode: String, strings: Pr
         val tenant = detail.tenant
         if (tenant != null) {
             val uriHandler = LocalUriHandler.current
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(tokens.surfaceElevated).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .background(tokens.surfaceElevated)
+                    .clickable { detail.tenantId?.let(onOpenTenant) }
+                    .padding(15.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(tokens.accentContainer), contentAlignment = Alignment.Center) {
                     Text(initials(tenant.name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = tokens.accent)
                 }
@@ -154,19 +187,35 @@ private fun UnitDetailBody(detail: UnitDetail, currencyCode: String, strings: Pr
             }
         }
 
-        // Deferred actions
-        Text(strings.comingSoon, style = MaterialTheme.typography.labelMedium, color = tokens.faintText, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
-        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Actions
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(top = 6.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (lease != null) {
-                RentzySecondaryButton(text = strings.endLease, onClick = {}, enabled = false, modifier = Modifier.weight(1f))
+                RentzySecondaryButton(text = strings.endLease, onClick = { showEndConfirm = true }, modifier = Modifier.weight(1f))
+                RentzyButton(
+                    text = strings.addBill,
+                    onClick = { detail.activeLeaseId?.let(onNewBill) },
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                RentzyButton(text = strings.newLease, onClick = { onNewLease(detail.unit.id) }, modifier = Modifier.weight(1f))
             }
-            RentzyButton(
-                text = strings.addBill,
-                onClick = { detail.activeLeaseId?.let(onNewBill) },
-                enabled = detail.activeLeaseId != null,
-                modifier = Modifier.weight(1f),
-            )
         }
+    }
+
+    if (showEndConfirm) {
+        val activeLeaseId = detail.activeLeaseId
+        AlertDialog(
+            onDismissRequest = { showEndConfirm = false },
+            title = { Text(strings.endLeaseConfirmTitle, fontWeight = FontWeight.Bold) },
+            text = { Text(strings.endLeaseConfirmBody) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showEndConfirm = false
+                    if (activeLeaseId != null) onEndLease(activeLeaseId)
+                }) { Text(strings.endLease) }
+            },
+            dismissButton = { TextButton(onClick = { showEndConfirm = false }) { Text(strings.cancel) } },
+        )
     }
 }
 

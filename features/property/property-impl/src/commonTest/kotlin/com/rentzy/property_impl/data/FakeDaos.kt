@@ -32,19 +32,26 @@ class FakePropertyDao(
 }
 
 class FakeUnitDao(
-    private val all: List<UnitEntity> = emptyList(),
-    private val byProperty: Map<Long, List<UnitEntity>> = all.groupBy { it.propertyId },
-    private val byId: Map<Long, UnitEntity> = all.associateBy { it.id },
+    all: List<UnitEntity> = emptyList(),
 ) : UnitDao {
+    // Mutable-backed so writes made via upsert() (e.g. by a test's fake LeaseEnder) are
+    // visible to subsequent reads — needed to exercise a real end-lease "reload" round trip.
+    private val units = all.associateBy { it.id }.toMutableMap()
     var upserted: UnitEntity? = null
     var deleted: UnitEntity? = null
-    override fun observeAll(): Flow<List<UnitEntity>> = flowOf(all)
-    override fun observeByProperty(propertyId: Long): Flow<List<UnitEntity>> = flowOf(byProperty[propertyId].orEmpty())
-    override suspend fun getById(id: Long): UnitEntity? = byId[id]
-    override suspend fun upsert(unit: UnitEntity): Long { upserted = unit; return unit.id.takeIf { it != 0L } ?: 99L }
-    override suspend fun delete(unit: UnitEntity) { deleted = unit }
-    override suspend fun count(): Int = all.size
+    override fun observeAll(): Flow<List<UnitEntity>> = flowOf(units.values.toList())
+    override fun observeByProperty(propertyId: Long): Flow<List<UnitEntity>> = flowOf(units.values.filter { it.propertyId == propertyId })
+    override suspend fun getById(id: Long): UnitEntity? = units[id]
+    override suspend fun upsert(unit: UnitEntity): Long {
+        upserted = unit
+        val id = unit.id.takeIf { it != 0L } ?: 99L
+        units[id] = unit.copy(id = id)
+        return id
+    }
+    override suspend fun delete(unit: UnitEntity) { deleted = unit; units.remove(unit.id) }
+    override suspend fun count(): Int = units.size
     override suspend fun countOccupied(): Int = notUsed()
+    override fun observeVacantOptions(): Flow<List<com.rentzy.database.dao.UnitOptionRow>> = notUsed()
     override suspend fun deleteAll() = notUsed()
 }
 
@@ -61,17 +68,22 @@ class FakeRentalTypeDao(
 }
 
 class FakeLeaseDao(
-    private val all: List<LeaseEntity> = emptyList(),
-    private val byUnit: Map<Long, List<LeaseEntity>> = all.groupBy { it.unitId },
+    all: List<LeaseEntity> = emptyList(),
 ) : LeaseDao {
-    override fun observeAll(): Flow<List<LeaseEntity>> = flowOf(all)
-    override fun observeByUnit(unitId: Long): Flow<List<LeaseEntity>> = flowOf(byUnit[unitId].orEmpty())
+    // Mutable-backed — see FakeUnitDao comment.
+    private val leases = all.associateBy { it.id }.toMutableMap()
+    override fun observeAll(): Flow<List<LeaseEntity>> = flowOf(leases.values.toList())
+    override fun observeByUnit(unitId: Long): Flow<List<LeaseEntity>> = flowOf(leases.values.filter { it.unitId == unitId })
     override fun observeByTenant(tenantId: Long): Flow<List<LeaseEntity>> = notUsed()
     override fun observeExpiringBefore(until: String): Flow<List<LeaseEntity>> = notUsed()
     override suspend fun activeLeases(): List<LeaseEntity> = notUsed()
     override fun observeActiveLeaseOptions(): Flow<List<com.rentzy.database.dao.LeaseOptionRow>> = notUsed()
-    override suspend fun getById(id: Long): LeaseEntity? = notUsed()
-    override suspend fun upsert(lease: LeaseEntity): Long = notUsed()
+    override suspend fun getById(id: Long): LeaseEntity? = leases[id]
+    override suspend fun upsert(lease: LeaseEntity): Long {
+        val id = lease.id.takeIf { it != 0L } ?: 99L
+        leases[id] = lease.copy(id = id)
+        return id
+    }
     override suspend fun delete(lease: LeaseEntity) = notUsed()
     override suspend fun deleteAll() = notUsed()
 }
@@ -83,6 +95,8 @@ class FakeTenantDao(
     override fun observeAll(): Flow<List<TenantEntity>> = flowOf(all)
     override suspend fun getById(id: Long): TenantEntity? = byId[id]
     override fun search(query: String): Flow<List<TenantEntity>> = notUsed()
+    override fun observeTenantListRows(query: String): Flow<List<com.rentzy.database.dao.TenantListRow>> = notUsed()
+    override suspend fun getTenantDetailRow(id: Long): com.rentzy.database.dao.TenantListRow? = notUsed()
     override suspend fun upsert(tenant: TenantEntity): Long = notUsed()
     override suspend fun delete(tenant: TenantEntity) = notUsed()
     override suspend fun deleteAll() = notUsed()
@@ -114,6 +128,7 @@ class FakePaymentDao(
     override fun observeByBill(billId: Long): Flow<List<PaymentEntity>> = flowOf(byBill[billId].orEmpty())
     override fun observeAll(): Flow<List<PaymentEntity>> = notUsed()
     override suspend fun totalIncomeBetween(start: String, end: String): Double = notUsed()
+    override suspend fun totalIncomeBetweenForProperty(start: String, end: String, propertyId: Long): Double = notUsed()
     override suspend fun totalPaidForBill(billId: Long): Double = notUsed()
     override suspend fun getById(id: Long): PaymentEntity? = notUsed()
     override suspend fun upsert(payment: PaymentEntity): Long = notUsed()
