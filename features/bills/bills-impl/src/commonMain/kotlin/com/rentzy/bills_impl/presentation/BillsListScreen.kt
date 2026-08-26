@@ -65,6 +65,7 @@ fun BillsListScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val language by settingsStore.language.collectAsStateWithLifecycle()
     val currency by settingsStore.currencyCode.collectAsStateWithLifecycle()
+    val ownerName by settingsStore.ownerName.collectAsStateWithLifecycle()
     val strings = BillsStrings(language)
     val tokens = RentzyTheme.tokens
     val uriHandler = LocalUriHandler.current
@@ -113,7 +114,12 @@ fun BillsListScreen(
                         currency = currency,
                         onRecord = { payingBill = bill },
                         onWhatsApp = {
-                            val msg = strings.dueOn(bill.dueDate) + " — " + formatCurrency(bill.remaining, currency)
+                            val msg = strings.billMessage(
+                                tenant = bill.tenant,
+                                period = bill.periodStart,
+                                amount = formatCurrency(bill.remaining, currency),
+                                owner = ownerName.ifBlank { strings.defaultOwner },
+                            )
                             uriHandler.openUri(WhatsAppLink.build(bill.phone, msg))
                         },
                     )
