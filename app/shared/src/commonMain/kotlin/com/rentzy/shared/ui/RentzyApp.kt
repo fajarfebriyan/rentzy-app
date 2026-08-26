@@ -3,9 +3,6 @@ package com.rentzy.shared.ui
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -13,11 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rentzy.design.component.dismissKeyboardOnTap
 import androidx.navigation.NavType
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.NavHost
@@ -67,9 +61,6 @@ private fun RentzyRoot(
 ) {
     LaunchedEffect(Unit) { withContext(Dispatchers.Default) { runCatching { refreshBills() } } }
 
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination
@@ -93,23 +84,14 @@ private fun RentzyRoot(
     }
 
     Scaffold(
-        // Tap empty space to dismiss the keyboard — the app-wide fallback for keypads with
-        // no "Done"/return key (e.g. the phone numeric pad). This watches the down on the
-        // Initial pass and the up on the Final pass WITHOUT consuming anything, so a tap that
-        // a child handled (a button, or a text field's own tap/long-press selection + paste
-        // toolbar) is left untouched; only a truly unhandled tap on empty space clears focus.
+        // Tap empty space anywhere in the app to dismiss the keyboard — the app-wide fallback
+        // for keypads with no "Done"/return key (e.g. the phone/numeric pad). See
+        // [dismissKeyboardOnTap]: non-consuming and reliable inside scrollable content, so it
+        // covers every main-window screen (lists, settings, onboarding, forms). Modal sheets
+        // live in their own window and get the same behaviour via [RentzyBottomSheet].
         modifier = Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    val up = waitForUpOrCancellation(pass = PointerEventPass.Final)
-                    if (up != null && !up.isConsumed) {
-                        focusManager.clearFocus()
-                        keyboardController?.hide()
-                    }
-                }
-            },
+            .dismissKeyboardOnTap(),
         bottomBar = {
             if (showBottomBar) {
                 RentzyBottomBar(
@@ -205,6 +187,7 @@ private fun RentzyRoot(
                     onNewBill = { leaseId -> navController.navigate("billForm?leaseId=$leaseId") },
                     onNewLease = { uId -> navController.navigate("leaseForm?unitId=$uId") },
                     onOpenTenant = { tId -> navController.navigate("tenantDetail/$tId") },
+                    onEditUnit = { uId, pId -> navController.navigate("unitForm/$pId?unitId=$uId") },
                 )
             }
             composable(
