@@ -1,6 +1,5 @@
 package com.rentzy.design.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -59,10 +58,16 @@ private fun darkTokens() = lightTokens().copy(
     mutedText = RentzyFaint,
 )
 
-/** Root theme for all Rentzy UI. Wrap the app content in this. */
+/**
+ * Root theme for all Rentzy UI. Wrap the app content in this.
+ *
+ * The app is light-only by design: [darkTheme] defaults to `false` so we never
+ * follow the OS dark-mode setting. The parameter is still accepted so previews
+ * and tests can opt into the dark palette explicitly.
+ */
 @Composable
 fun RentzyTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val tokens = if (darkTheme) darkTokens() else lightTokens()

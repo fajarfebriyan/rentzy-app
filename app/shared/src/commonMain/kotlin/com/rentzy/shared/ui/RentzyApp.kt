@@ -3,6 +3,7 @@ package com.rentzy.shared.ui
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -10,6 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -60,6 +64,9 @@ private fun RentzyRoot(
 ) {
     LaunchedEffect(Unit) { withContext(Dispatchers.Default) { runCatching { refreshBills() } } }
 
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination
@@ -83,7 +90,18 @@ private fun RentzyRoot(
     }
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        // Tap anywhere outside a focused field to dismiss the keyboard. This is the
+        // app-wide fallback for keypads that have no "Done"/return key (e.g. the phone
+        // numeric pad), where the field-level IME action can't help. Taps consumed by
+        // children (buttons, the bottom bar, the fields themselves) never reach here.
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = {
+                    focusManager.clearFocus()
+                    keyboardController?.hide()
+                })
+            },
         bottomBar = {
             if (showBottomBar) {
                 RentzyBottomBar(
