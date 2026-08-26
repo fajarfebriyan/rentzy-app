@@ -50,6 +50,8 @@ fun ExpensesSubScreen(
     val currency by settingsStore.currencyCode.collectAsStateWithLifecycle()
     val tokens = RentzyTheme.tokens
     var showSheet by remember { mutableStateOf(false) }
+    // Bumped on every "+ Tambah pengeluaran" tap so the sheet gets a fresh ViewModel each open.
+    var addNonce by remember { mutableStateOf(0) }
 
     Column(modifier.fillMaxSize()) {
         // Total card
@@ -82,7 +84,7 @@ fun ExpensesSubScreen(
         // + Tambah pengeluaran
         Box(
             Modifier.fillMaxWidth().padding(18.dp).height(52.dp).clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.primary).clickable { showSheet = true },
+                .background(MaterialTheme.colorScheme.primary).clickable { addNonce++; showSheet = true },
             contentAlignment = Alignment.Center,
         ) {
             Text(strings.addExpense, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
@@ -90,7 +92,7 @@ fun ExpensesSubScreen(
     }
 
     if (showSheet) {
-        AddExpenseSheet(strings = strings, onDismiss = { showSheet = false })
+        AddExpenseSheet(strings = strings, openKey = addNonce, onDismiss = { showSheet = false })
     }
 }
 

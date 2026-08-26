@@ -40,7 +40,10 @@ import org.koin.compose.viewmodel.koinViewModel
 fun AddExpenseSheet(
     strings: FinanceStrings,
     onDismiss: () -> Unit,
-    viewModel: AddExpenseViewModel = koinViewModel(),
+    // Bumped by the caller on every open so koinViewModel resolves a FRESH AddExpenseViewModel
+    // instead of reusing a cached one whose saved=true would auto-dismiss the sheet immediately.
+    openKey: Int = 0,
+    viewModel: AddExpenseViewModel = koinViewModel(key = "addExpense-$openKey"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val tokens = RentzyTheme.tokens
