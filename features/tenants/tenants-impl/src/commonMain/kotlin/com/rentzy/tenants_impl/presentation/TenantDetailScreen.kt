@@ -45,6 +45,10 @@ fun TenantDetailScreen(
     val language by settingsStore.language.collectAsStateWithLifecycle()
     val currency by settingsStore.currencyCode.collectAsStateWithLifecycle()
     val strings = TenantsStrings(language)
+
+    // Reload when this screen is revealed again so edits made elsewhere show on return.
+    LaunchedEffect(Unit) { viewModel.load() }
+
     var showEdit by remember { mutableStateOf(false) }
     // Bumped on every "edit" tap so TenantFormSheet's koinViewModel gets a fresh instance
     // instead of a Koin/ViewModelStore-cached one carrying a stale savedTenantId.

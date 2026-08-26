@@ -16,7 +16,8 @@ class TenantDetailViewModel(
     init { load() }
 
     fun load() {
-        setState { copy(detail = Resource.Loading) }
+        // Skip the spinner on a refresh so the existing detail stays visible while reloading.
+        if (currentState.detail !is Resource.Success) setState { copy(detail = Resource.Loading) }
         viewModelScope.launch(dispatchers.io) {
             runCatching { getTenantDetail(tenantId) }
                 .onSuccess { d -> setState { copy(detail = if (d == null) Resource.Empty else Resource.Success(d)) } }

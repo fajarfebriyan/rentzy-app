@@ -18,7 +18,9 @@ class UnitDetailViewModel(
     init { load() }
 
     fun load() {
-        setState { copy(detail = Resource.Loading) }
+        // Skip the spinner on a refresh (e.g. returning after adding a lease/bill) so the
+        // existing detail stays visible while the fresh data loads in.
+        if (currentState.detail !is Resource.Success) setState { copy(detail = Resource.Loading) }
         viewModelScope.launch(dispatchers.io) {
             runCatching { getUnitDetail(unitId) }
                 .onSuccess { d -> setState { copy(detail = if (d == null) Resource.Empty else Resource.Success(d)) } }

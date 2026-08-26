@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,6 +73,10 @@ fun UnitDetailScreen(
     val language by settingsStore.language.collectAsStateWithLifecycle()
     val currency by settingsStore.currencyCode.collectAsStateWithLifecycle()
     val strings = PropertyStrings(language)
+
+    // Reload when this screen is revealed again (e.g. popping back after adding a lease or
+    // bill) so the unit's tenant/bill state reflects the change instead of staying stale.
+    LaunchedEffect(Unit) { viewModel.load() }
 
     Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(
