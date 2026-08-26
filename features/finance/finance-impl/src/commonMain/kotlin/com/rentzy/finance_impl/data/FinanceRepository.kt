@@ -5,6 +5,7 @@ import com.rentzy.database.dao.PaymentDao
 import com.rentzy.database.dao.PropertyDao
 import com.rentzy.database.entity.ExpenseEntity
 import com.rentzy.finance_api.model.ExpenseCategory
+import com.rentzy.finance_api.model.ExpenseFormData
 import com.rentzy.finance_api.model.ExpenseListItem
 import com.rentzy.finance_api.model.FinancePropertyOption
 import com.rentzy.finance_api.model.ReportRange
@@ -38,9 +39,12 @@ class FinanceRepository(
     fun observePropertyOptions(): Flow<List<FinancePropertyOption>> =
         propertyDao.observeAll().map { list -> list.map { FinancePropertyOption(it.id, it.name) } }
 
-    // ---- Add expense (14b) ----
+    // ---- Add / edit / delete expense (14b) ----
 
-    suspend fun addExpense(
+    /** Insert ([id] 0) or update ([id] > 0) an expense. On update the row keeps its [id] and
+     *  original [date]; the caller passes that date back so an edit doesn't reset it. */
+    suspend fun saveExpense(
+        id: Long,
         amount: Double,
         category: ExpenseCategory?,
         customCategory: String?,
@@ -50,12 +54,31 @@ class FinanceRepository(
         val stored = category?.name ?: customCategory.orEmpty().trim()
         expenseDao.upsert(
             ExpenseEntity(
+                id = id,
                 propertyId = propertyId,
                 category = stored,
                 amount = amount,
                 date = date,
             ),
         )
+    }
+
+    /** Loads one expense back into the edit form, or null if it no longer exists. */
+    suspend fun getExpense(id: Long): ExpenseFormData? {
+        val e = expenseDao.getById(id) ?: return null
+        val preset = ExpenseCategory.entries.firstOrNull { it.name == e.category }
+        return ExpenseFormData(
+            id = e.id,
+            amount = e.amount,
+            category = preset,
+            customCategory = if (preset == null) e.category else null,
+            propertyId = e.propertyId,
+            date = e.date,
+        )
+    }
+
+    suspend fun deleteExpense(id: Long) {
+        expenseDao.getById(id)?.let { expenseDao.delete(it) }
     }
 
     // ---- Report (15) ----

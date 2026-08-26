@@ -3,6 +3,7 @@ package com.rentzy.finance_impl.domain
 import com.rentzy.baseclass.usecase.BaseUseCase
 import com.rentzy.baseclass.usecase.NoParamUseCase
 import com.rentzy.finance_api.model.ExpenseCategory
+import com.rentzy.finance_api.model.ExpenseFormData
 import com.rentzy.finance_api.model.ExpenseListItem
 import com.rentzy.finance_api.model.FinancePropertyOption
 import com.rentzy.finance_api.model.ReportRange
@@ -24,23 +25,38 @@ class ObservePropertyOptionsUseCase(private val repository: FinanceRepository) :
     override suspend fun execute(): Flow<List<FinancePropertyOption>> = repository.observePropertyOptions()
 }
 
-/** Records an expense (14b). [category] null + [customCategory] set = a custom category. */
-class AddExpenseUseCase(private val repository: FinanceRepository) :
-    BaseUseCase<AddExpenseUseCase.Params, Unit>() {
+/** Saves an expense (14b): inserts when [Params.id] is 0, updates in place otherwise.
+ *  [category] null + [customCategory] set = a custom category. */
+class SaveExpenseUseCase(private val repository: FinanceRepository) :
+    BaseUseCase<SaveExpenseUseCase.Params, Unit>() {
     data class Params(
+        val id: Long,
         val amount: Double,
         val category: ExpenseCategory?,
         val customCategory: String?,
         val propertyId: Long?,
         val date: LocalDate,
     )
-    override suspend fun execute(params: Params) = repository.addExpense(
+    override suspend fun execute(params: Params) = repository.saveExpense(
+        id = params.id,
         amount = params.amount,
         category = params.category,
         customCategory = params.customCategory,
         propertyId = params.propertyId,
         date = params.date,
     )
+}
+
+/** Loads an existing expense back into the add/edit form (null if it was deleted). */
+class GetExpenseUseCase(private val repository: FinanceRepository) :
+    BaseUseCase<Long, ExpenseFormData?>() {
+    override suspend fun execute(params: Long): ExpenseFormData? = repository.getExpense(params)
+}
+
+/** Permanently removes an expense — the fix for a mistyped entry. */
+class DeleteExpenseUseCase(private val repository: FinanceRepository) :
+    BaseUseCase<Long, Unit>() {
+    override suspend fun execute(params: Long) = repository.deleteExpense(params)
 }
 
 /** Builds the income/expense/net + category report for a month & optional property (15). */

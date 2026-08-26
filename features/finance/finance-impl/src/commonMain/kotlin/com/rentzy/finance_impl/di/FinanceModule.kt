@@ -3,10 +3,12 @@ package com.rentzy.finance_impl.di
 import com.rentzy.finance_impl.data.ExpenseMapper
 import com.rentzy.finance_impl.data.FinanceRepository
 import com.rentzy.finance_impl.data.ReportBuilder
-import com.rentzy.finance_impl.domain.AddExpenseUseCase
 import com.rentzy.finance_impl.domain.BuildReportUseCase
+import com.rentzy.finance_impl.domain.DeleteExpenseUseCase
+import com.rentzy.finance_impl.domain.GetExpenseUseCase
 import com.rentzy.finance_impl.domain.ObserveMonthExpensesUseCase
 import com.rentzy.finance_impl.domain.ObservePropertyOptionsUseCase
+import com.rentzy.finance_impl.domain.SaveExpenseUseCase
 import com.rentzy.finance_impl.presentation.AddExpenseViewModel
 import com.rentzy.finance_impl.presentation.ExpensesViewModel
 import com.rentzy.finance_impl.presentation.ReportsViewModel
@@ -29,10 +31,14 @@ val financeModule = module {
 
     single { ObserveMonthExpensesUseCase(get()) }
     single { ObservePropertyOptionsUseCase(get()) }
-    single { AddExpenseUseCase(get()) }
+    single { SaveExpenseUseCase(get()) }
+    single { GetExpenseUseCase(get()) }
+    single { DeleteExpenseUseCase(get()) }
     single { BuildReportUseCase(get()) }
 
     viewModelOf(::ExpensesViewModel)
-    viewModelOf(::AddExpenseViewModel)
+    viewModel { (expenseId: Long) ->
+        AddExpenseViewModel(get(), get(), get(), get(), get(), expenseId)
+    }
     viewModel { ReportsViewModel(get(), get(), get()) }
 }

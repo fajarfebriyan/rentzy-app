@@ -16,6 +16,17 @@ data class ExpenseListItem(
     val date: LocalDate,
 )
 
+/** An existing expense loaded back into the add/edit form. [category] null = custom
+ *  ([customCategory] set). [date] is the original entry date, preserved across an edit. */
+data class ExpenseFormData(
+    val id: Long,
+    val amount: Double,
+    val category: ExpenseCategory?,
+    val customCategory: String?,
+    val propertyId: Long?,
+    val date: LocalDate,
+)
+
 /** One bar in "Pengeluaran per kategori" (15). [isRemainder] = folded "Other" overflow bucket. */
 data class CategoryBreakdown(
     val category: ExpenseCategory?,

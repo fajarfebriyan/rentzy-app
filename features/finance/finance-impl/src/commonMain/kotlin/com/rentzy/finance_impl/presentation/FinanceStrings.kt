@@ -21,9 +21,20 @@ class FinanceStrings(private val lang: AppLanguage) {
     val errorTitle get() = t("Couldn't load expenses", "Gagal memuat pengeluaran")
     fun totalThisMonth(month: ReportRange) = t("Total expenses · ", "Total pengeluaran · ") + monthName(month.month)
 
-    // Add expense sheet (14b)
+    // Add / edit expense sheet (14b)
     val addExpenseTitle get() = t("Add expense", "Tambah pengeluaran")
+    val editExpenseTitle get() = t("Edit expense", "Ubah pengeluaran")
     val addExpenseSubtitle get() = t("Record your property's operating costs", "Catat biaya operasional properti Anda")
+    val editExpenseSubtitle get() = t("Fix or remove a mistyped entry", "Perbaiki atau hapus data yang salah")
+    val saveChanges get() = t("Save changes", "Simpan perubahan")
+    val deleteExpense get() = t("Delete expense", "Hapus pengeluaran")
+    val deleteExpenseConfirmTitle get() = t("Delete this expense?", "Hapus pengeluaran ini?")
+    val deleteExpenseConfirmBody get() = t(
+        "This can't be undone.",
+        "Tindakan ini tidak bisa dibatalkan.",
+    )
+    val delete get() = t("Delete", "Hapus")
+    val cancel get() = t("Cancel", "Batal")
     val amountLabel get() = t("AMOUNT", "JUMLAH")
     val categoryLabel get() = t("CATEGORY", "KATEGORI")
     val propertyLabel get() = t("PROPERTY", "PROPERTI")

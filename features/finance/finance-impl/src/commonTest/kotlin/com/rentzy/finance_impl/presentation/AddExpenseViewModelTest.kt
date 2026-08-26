@@ -8,9 +8,13 @@ import com.rentzy.finance_impl.data.FakePaymentDao
 import com.rentzy.finance_impl.data.FakePropertyDao
 import com.rentzy.finance_impl.data.FinanceRepository
 import com.rentzy.finance_impl.data.ReportBuilder
+import com.rentzy.database.entity.ExpenseEntity
 import com.rentzy.finance_api.model.ExpenseCategory
-import com.rentzy.finance_impl.domain.AddExpenseUseCase
+import com.rentzy.finance_impl.domain.DeleteExpenseUseCase
+import com.rentzy.finance_impl.domain.GetExpenseUseCase
 import com.rentzy.finance_impl.domain.ObservePropertyOptionsUseCase
+import com.rentzy.finance_impl.domain.SaveExpenseUseCase
+import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -28,14 +32,24 @@ class AddExpenseViewModelTest {
         override val default = testDispatcher; override val unconfined = Dispatchers.Unconfined
     }
 
-    private fun vm(): Pair<AddExpenseViewModel, FakeExpenseDao> {
-        val expenseDao = FakeExpenseDao()
+    private fun vm(
+        expenseId: Long = 0,
+        stored: List<ExpenseEntity> = emptyList(),
+    ): Pair<AddExpenseViewModel, FakeExpenseDao> {
+        val expenseDao = FakeExpenseDao(stored = stored)
         val repo = FinanceRepository(
             expenseDao, FakePaymentDao(),
             FakePropertyDao(listOf(PropertyEntity(id = 5, name = "Kos Melati"))),
             ExpenseMapper(), ReportBuilder(),
         )
-        return AddExpenseViewModel(dispatchers, AddExpenseUseCase(repo), ObservePropertyOptionsUseCase(repo)) to expenseDao
+        return AddExpenseViewModel(
+            dispatchers,
+            SaveExpenseUseCase(repo),
+            ObservePropertyOptionsUseCase(repo),
+            GetExpenseUseCase(repo),
+            DeleteExpenseUseCase(repo),
+            expenseId,
+        ) to expenseDao
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -69,5 +83,48 @@ class AddExpenseViewModelTest {
         vm.onSave()
         advanceUntilIdle()
         assertEquals("Kebersihan", dao.upserts.single().category)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun loads_an_existing_expense_into_the_form() = runTest(testDispatcher) {
+        val existing = ExpenseEntity(id = 7, propertyId = 5, category = "UTILITIES",
+            amount = 120_000.0, date = LocalDate(2026, 3, 4))
+        val (vm, _) = vm(expenseId = 7, stored = listOf(existing))
+        advanceUntilIdle()
+        val s = vm.state.value
+        assertTrue(s.isEditing)
+        assertEquals("120000", s.amountText)
+        assertEquals(ExpenseCategory.UTILITIES, s.category)
+        assertEquals(5L, s.propertyId)
+        assertEquals(LocalDate(2026, 3, 4), s.date)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun editing_updates_in_place_keeping_id_and_date() = runTest(testDispatcher) {
+        val existing = ExpenseEntity(id = 7, propertyId = 5, category = "UTILITIES",
+            amount = 120_000.0, date = LocalDate(2026, 3, 4))
+        val (vm, dao) = vm(expenseId = 7, stored = listOf(existing))
+        advanceUntilIdle()
+        vm.onAmountChange("150000")
+        vm.onSave()
+        advanceUntilIdle()
+        val saved = dao.upserts.single()
+        assertEquals(7L, saved.id)                       // updates the same row
+        assertEquals(150_000.0, saved.amount)
+        assertEquals(LocalDate(2026, 3, 4), saved.date)  // original date preserved
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun deleting_removes_the_expense_and_dismisses() = runTest(testDispatcher) {
+        val existing = ExpenseEntity(id = 7, propertyId = 5, category = "UTILITIES",
+            amount = 120_000.0, date = LocalDate(2026, 3, 4))
+        val (vm, dao) = vm(expenseId = 7, stored = listOf(existing))
+        advanceUntilIdle()
+        vm.onDeleteClick()
+        assertTrue(vm.state.value.showDeleteConfirm)
+        vm.onConfirmDelete()
+        advanceUntilIdle()
+        assertEquals(7L, dao.deletes.single().id)
+        assertTrue(vm.state.value.deleted)
     }
 }

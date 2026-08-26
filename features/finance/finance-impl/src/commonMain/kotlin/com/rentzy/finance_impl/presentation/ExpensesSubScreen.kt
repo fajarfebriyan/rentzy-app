@@ -50,7 +50,9 @@ fun ExpensesSubScreen(
     val currency by settingsStore.currencyCode.collectAsStateWithLifecycle()
     val tokens = RentzyTheme.tokens
     var showSheet by remember { mutableStateOf(false) }
-    // Bumped on every "+ Tambah pengeluaran" tap so the sheet gets a fresh ViewModel each open.
+    // The expense being edited (0 = adding a new one).
+    var editingId by remember { mutableStateOf(0L) }
+    // Bumped on every open so the sheet gets a fresh ViewModel each time.
     var addNonce by remember { mutableStateOf(0) }
 
     Column(modifier.fillMaxSize()) {
@@ -76,7 +78,11 @@ fun ExpensesSubScreen(
                     contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    items(items.data, key = { it.id }) { e -> ExpenseRow(e, strings, currency) }
+                    items(items.data, key = { it.id }) { e ->
+                        ExpenseRow(e, strings, currency, onClick = {
+                            editingId = e.id; addNonce++; showSheet = true
+                        })
+                    }
                 }
             }
         }
@@ -84,7 +90,8 @@ fun ExpensesSubScreen(
         // + Tambah pengeluaran
         Box(
             Modifier.fillMaxWidth().padding(18.dp).height(52.dp).clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.primary).clickable { addNonce++; showSheet = true },
+                .background(MaterialTheme.colorScheme.primary)
+                .clickable { editingId = 0L; addNonce++; showSheet = true },
             contentAlignment = Alignment.Center,
         ) {
             Text(strings.addExpense, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
@@ -92,16 +99,22 @@ fun ExpensesSubScreen(
     }
 
     if (showSheet) {
-        AddExpenseSheet(strings = strings, openKey = addNonce, onDismiss = { showSheet = false })
+        AddExpenseSheet(
+            strings = strings,
+            expenseId = editingId,
+            openKey = addNonce,
+            onDismiss = { showSheet = false },
+        )
     }
 }
 
 @Composable
-private fun ExpenseRow(item: ExpenseListItem, strings: FinanceStrings, currency: String) {
+private fun ExpenseRow(item: ExpenseListItem, strings: FinanceStrings, currency: String, onClick: () -> Unit) {
     val tokens = RentzyTheme.tokens
     val label = strings.categoryLabel(item)
     Row(
-        Modifier.fillMaxWidth().clip(tokens.cardShape).background(tokens.surfaceElevated).padding(14.dp),
+        Modifier.fillMaxWidth().clip(tokens.cardShape).background(tokens.surfaceElevated)
+            .clickable(onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(13.dp),
     ) {

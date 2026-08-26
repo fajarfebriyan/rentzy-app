@@ -14,12 +14,15 @@ private fun notUsed(): Nothing = throw UnsupportedOperationException("not used i
 
 class FakeExpenseDao(
     monthExpenses: List<ExpenseEntity> = emptyList(),
+    stored: List<ExpenseEntity> = emptyList(),
     private val expenseTotal: Double = 0.0,
     private val propertyExpenseTotal: Double = 0.0,
     private val categoryTotals: List<CategoryTotalRow> = emptyList(),
     private val propertyCategoryTotals: List<CategoryTotalRow> = emptyList(),
 ) : ExpenseDao {
     val upserts = mutableListOf<ExpenseEntity>()
+    val deletes = mutableListOf<ExpenseEntity>()
+    private val byId = stored.associateBy { it.id }.toMutableMap()
     private val betweenFlow = MutableStateFlow(monthExpenses)
 
     override suspend fun upsert(expense: ExpenseEntity): Long {
@@ -35,10 +38,11 @@ class FakeExpenseDao(
         start: String, end: String, propertyId: Long,
     ): List<CategoryTotalRow> = propertyCategoryTotals
 
+    override suspend fun getById(id: Long): ExpenseEntity? = byId[id]
+    override suspend fun delete(expense: ExpenseEntity) { deletes += expense; byId.remove(expense.id) }
+
     override fun observeAll(): Flow<List<ExpenseEntity>> = notUsed()
     override fun observeByProperty(propertyId: Long): Flow<List<ExpenseEntity>> = notUsed()
-    override suspend fun getById(id: Long): ExpenseEntity? = notUsed()
-    override suspend fun delete(expense: ExpenseEntity) = notUsed()
     override suspend fun deleteAll() = notUsed()
 }
 
