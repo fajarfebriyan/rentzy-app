@@ -28,9 +28,13 @@ class ReportsViewModel(
         load()
     }
 
+    /** Recompute the report — e.g. when the Report tab is reopened after an expense was added. */
+    fun refresh() = load()
+
     private fun load() {
         loadJob?.cancel()
-        setState { copy(report = Resource.Loading) }
+        // Only flash the spinner on the first load; a refresh keeps the current figures visible.
+        if (currentState.report !is Resource.Success) setState { copy(report = Resource.Loading) }
         loadJob = viewModelScope.launch(dispatchers.io) {
             runCatching { buildReport(BuildReportUseCase.Params(currentState.range, currentState.propertyId)) }
                 .onSuccess { summary -> setState { copy(report = Resource.Success(summary)) } }

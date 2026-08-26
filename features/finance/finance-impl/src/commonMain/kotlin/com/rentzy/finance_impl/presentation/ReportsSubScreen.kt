@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +48,10 @@ fun ReportsSubScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currency by settingsStore.currencyCode.collectAsStateWithLifecycle()
     val tokens = RentzyTheme.tokens
+
+    // The Report VM is retained across Expenses<->Report tab switches, so recompute each time
+    // this tab is reopened to pick up expenses added while it was hidden.
+    LaunchedEffect(Unit) { viewModel.refresh() }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // Filters: month stepper + property dropdown
