@@ -3,7 +3,9 @@ package com.rentzy.shared.ui
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -11,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -90,17 +93,22 @@ private fun RentzyRoot(
     }
 
     Scaffold(
-        // Tap anywhere outside a focused field to dismiss the keyboard. This is the
-        // app-wide fallback for keypads that have no "Done"/return key (e.g. the phone
-        // numeric pad), where the field-level IME action can't help. Taps consumed by
-        // children (buttons, the bottom bar, the fields themselves) never reach here.
+        // Tap empty space to dismiss the keyboard — the app-wide fallback for keypads with
+        // no "Done"/return key (e.g. the phone numeric pad). This watches the down on the
+        // Initial pass and the up on the Final pass WITHOUT consuming anything, so a tap that
+        // a child handled (a button, or a text field's own tap/long-press selection + paste
+        // toolbar) is left untouched; only a truly unhandled tap on empty space clears focus.
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(Unit) {
-                detectTapGestures(onTap = {
-                    focusManager.clearFocus()
-                    keyboardController?.hide()
-                })
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    val up = waitForUpOrCancellation(pass = PointerEventPass.Final)
+                    if (up != null && !up.isConsumed) {
+                        focusManager.clearFocus()
+                        keyboardController?.hide()
+                    }
+                }
             },
         bottomBar = {
             if (showBottomBar) {
