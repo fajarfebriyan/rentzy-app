@@ -102,7 +102,7 @@ fun LeaseFormScreen(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            RentzyLabeledField(strings.fieldDueDay, state.dueDay.toString(), { v -> v.toIntOrNull()?.let(viewModel::onDueDayChange) }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
+            RentzyLabeledField(strings.fieldDueDay, state.dueDayText, viewModel::onDueDayChange, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
             RentzyLabeledField(strings.fieldDeposit, state.depositText, viewModel::onDepositChange, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number, visualTransformation = ThousandsSeparatorTransformation())
         }
 

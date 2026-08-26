@@ -24,7 +24,7 @@ class LeaseFormViewModel(
 
     init {
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-        setState { copy(startDate = today, dueDay = today.dayOfMonth) }
+        setState { copy(startDate = today, dueDayText = today.dayOfMonth.toString()) }
 
         viewModelScope.launch(dispatchers.io) {
             observeVacantUnits().collect { units ->
@@ -56,7 +56,8 @@ class LeaseFormViewModel(
     fun onTenantSelected(id: Long) = setState { copy(tenantId = id) }
     fun onRentChange(v: String) = setState { copy(rentText = v.filter { it.isDigit() }) }
     fun onPeriodChange(p: BillingPeriod) = setState { copy(period = p) }
-    fun onDueDayChange(day: Int) = setState { copy(dueDay = day.coerceIn(1, 31)) }
+    // Keep only digits (max 2) so pasted/typed input stays a valid day; allow empty while editing.
+    fun onDueDayChange(v: String) = setState { copy(dueDayText = v.filter { it.isDigit() }.take(2)) }
     fun onDepositChange(v: String) = setState { copy(depositText = v.filter { it.isDigit() }) }
     fun onStartChange(d: LocalDate) = setState { copy(startDate = d) }
     fun onEndChange(d: LocalDate?) = setState { copy(endDate = d) }
