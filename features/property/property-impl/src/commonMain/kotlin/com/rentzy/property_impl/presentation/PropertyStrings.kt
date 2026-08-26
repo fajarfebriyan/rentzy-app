@@ -54,6 +54,10 @@ class PropertyStrings(private val lang: AppLanguage) {
     val fieldUnitLabel get() = t("UNIT LABEL", "LABEL UNIT")
     val fieldRentalType get() = t("RENTAL TYPE", "TIPE SEWA")
     val fieldBaseRent get() = t("RENT AMOUNT", "NILAI SEWA")
+    val editRentNote get() = t(
+        "Changing the rent only applies to new leases. Existing leases and their bills stay the same.",
+        "Perubahan nilai sewa hanya berlaku untuk sewa baru. Sewa berjalan dan tagihannya tidak berubah.",
+    )
     val fieldBillingPeriod get() = t("PERIOD", "PERIODE")
     val selectType get() = t("Select type", "Pilih tipe")
     val addType get() = t("+ Add type", "+ Tambah tipe")

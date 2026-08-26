@@ -1,6 +1,7 @@
 package com.rentzy.property_impl.presentation
 
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,6 +15,7 @@ import com.rentzy.design.component.RentzyDropdownField
 import com.rentzy.design.component.RentzyFormScaffold
 import com.rentzy.design.component.RentzyLabeledField
 import com.rentzy.design.component.ThousandsSeparatorTransformation
+import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.localstorage.SettingsStore
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -63,6 +65,14 @@ fun UnitFormScreen(
             keyboardType = KeyboardType.Number,
             visualTransformation = ThousandsSeparatorTransformation(),
         )
+
+        if (state.isEditing) {
+            Text(
+                strings.editRentNote,
+                style = MaterialTheme.typography.bodySmall,
+                color = RentzyTheme.tokens.mutedText,
+            )
+        }
 
         val periods = listOf(BillingPeriod.MONTHLY, BillingPeriod.YEARLY, BillingPeriod.CUSTOM)
         RentzyDropdownField(

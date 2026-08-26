@@ -66,6 +66,7 @@ fun UnitDetailScreen(
     onNewBill: (Long) -> Unit = {},
     onNewLease: (Long) -> Unit = {},
     onOpenTenant: (Long) -> Unit = {},
+    onEditUnit: (unitId: Long, propertyId: Long) -> Unit = { _, _ -> },
     settingsStore: SettingsStore = koinInject(),
     viewModel: UnitDetailViewModel = koinViewModel { parametersOf(unitId) },
 ) {
@@ -87,8 +88,18 @@ fun UnitDetailScreen(
             IconButton(onClick = onBack) {
                 Icon(RentzyIcons.ChevronLeft, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
             }
-            val label = (state.detail as? Resource.Success)?.data?.unit?.label.orEmpty()
-            Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 4.dp))
+            val unit = (state.detail as? Resource.Success)?.data?.unit
+            Text(
+                unit?.label.orEmpty(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.weight(1f).padding(start = 4.dp),
+            )
+            if (unit != null) {
+                IconButton(onClick = { onEditUnit(unit.id, unit.propertyId) }) {
+                    Icon(RentzyIcons.Pencil, contentDescription = strings.editUnit, tint = MaterialTheme.colorScheme.onSurface)
+                }
+            }
         }
 
         when (val detail = state.detail) {
