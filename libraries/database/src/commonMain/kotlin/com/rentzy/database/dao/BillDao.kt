@@ -58,22 +58,30 @@ interface BillDao {
     @Query("DELETE FROM bills")
     suspend fun deleteAll()
 
+    /**
+     * Bills list: unpaid/partial/late always shown; PAID bills only within the recent
+     * window (dueDate >= :paidSince). Sorted with outstanding first, then newest first
+     * within each group. Pass a very old [paidSince] to fetch every bill unwindowed.
+     */
     @Query(
         """
         SELECT b.id AS billId, b.leaseId AS leaseId, t.name AS tenantName, u.label AS unitLabel,
-               t.phone AS phone, b.amount AS amount, COALESCE(SUM(p.amount), 0.0) AS paid,
+               prop.name AS propertyName, t.phone AS phone, b.amount AS amount,
+               COALESCE(SUM(pay.amount), 0.0) AS paid,
                b.status AS status, b.periodStart AS periodStart, b.dueDate AS dueDate,
                b.description AS description
         FROM bills b
         JOIN leases l ON b.leaseId = l.id
         JOIN units u ON l.unitId = u.id
+        JOIN properties prop ON u.propertyId = prop.id
         JOIN tenants t ON l.tenantId = t.id
-        LEFT JOIN payments p ON p.billId = b.id
+        LEFT JOIN payments pay ON pay.billId = b.id
+        WHERE b.status != 'PAID' OR b.dueDate >= :paidSince
         GROUP BY b.id
-        ORDER BY b.dueDate ASC
+        ORDER BY (b.status = 'PAID') ASC, b.periodStart DESC, b.dueDate DESC
         """,
     )
-    fun observeBillListRows(): Flow<List<BillListRow>>
+    fun observeBillListRows(paidSince: String): Flow<List<BillListRow>>
 
     @Query("SELECT * FROM bills WHERE leaseId = :leaseId")
     suspend fun forLease(leaseId: Long): List<BillEntity>

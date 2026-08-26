@@ -16,7 +16,8 @@ import kotlin.time.Clock
 /** Streams all bills joined to tenant/unit for the list (11). */
 class ObserveBillsUseCase(private val repository: BillRepository) :
     NoParamUseCase<Flow<List<BillListItem>>>() {
-    override suspend fun execute(): Flow<List<BillListItem>> = repository.observeBills()
+    override suspend fun execute(): Flow<List<BillListItem>> =
+        repository.observeBills(Clock.System.todayIn(TimeZone.currentSystemDefault()))
 }
 
 /** Streams active leases for the manual-bill dropdown (13). */

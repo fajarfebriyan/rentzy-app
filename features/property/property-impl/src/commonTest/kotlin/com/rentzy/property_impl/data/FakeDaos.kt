@@ -113,7 +113,7 @@ class FakeBillDao(
     override suspend fun countOverdue(today: String): Int = notUsed()
     override suspend fun overdueAmount(today: String): Double = notUsed()
     override suspend fun upcomingWithTenantUnit(until: String, limit: Int): List<com.rentzy.database.dao.UpcomingBillRow> = notUsed()
-    override fun observeBillListRows(): Flow<List<com.rentzy.database.dao.BillListRow>> = notUsed()
+    override fun observeBillListRows(paidSince: String): Flow<List<com.rentzy.database.dao.BillListRow>> = notUsed()
     override suspend fun forLease(leaseId: Long): List<BillEntity> = notUsed()
     override suspend fun overdueUnpaid(today: String): List<BillEntity> = notUsed()
     override suspend fun getById(id: Long): BillEntity? = notUsed()

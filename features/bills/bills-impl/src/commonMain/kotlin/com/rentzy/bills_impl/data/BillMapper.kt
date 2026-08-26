@@ -10,6 +10,7 @@ class BillMapper {
         leaseId = row.leaseId,
         tenant = row.tenantName,
         unit = row.unitLabel,
+        propertyName = row.propertyName,
         phone = row.phone,
         amount = row.amount,
         paid = row.paid,

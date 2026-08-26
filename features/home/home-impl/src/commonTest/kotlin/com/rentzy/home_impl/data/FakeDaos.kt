@@ -86,7 +86,7 @@ class FakeBillDao(
     override fun observeAll(): Flow<List<BillEntity>> = notUsed()
     override fun observeByStatus(status: String): Flow<List<BillEntity>> = notUsed()
     override fun observeByLease(leaseId: Long): Flow<List<BillEntity>> = notUsed()
-    override fun observeBillListRows(): Flow<List<BillListRow>> = notUsed()
+    override fun observeBillListRows(paidSince: String): Flow<List<BillListRow>> = notUsed()
     override suspend fun forLease(leaseId: Long): List<BillEntity> = notUsed()
     override suspend fun overdueUnpaid(today: String): List<BillEntity> = notUsed()
     override suspend fun getById(id: Long): BillEntity? = notUsed()

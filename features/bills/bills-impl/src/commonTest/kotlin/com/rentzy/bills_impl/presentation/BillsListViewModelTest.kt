@@ -33,7 +33,7 @@ class BillsListViewModelTest {
     }
 
     private fun row(id: Long, status: BillStatus) = BillListRow(
-        billId = id, leaseId = 1, tenantName = "T$id", unitLabel = "A$id", phone = "0812",
+        billId = id, leaseId = 1, tenantName = "T$id", unitLabel = "A$id", propertyName = "P$id", phone = "0812",
         amount = 100.0, paid = 0.0, status = status,
         periodStart = LocalDate(2026, 8, 1), dueDate = LocalDate(2026, 8, 5), description = null,
     )

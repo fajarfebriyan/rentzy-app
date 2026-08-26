@@ -28,12 +28,12 @@ class BillRepositoryTest {
     @Test
     fun maps_list_rows_to_items_with_remaining_and_actionable() = runTest {
         val row = BillListRow(
-            billId = 7, leaseId = 1, tenantName = "Rudi", unitLabel = "A1", phone = "0812",
+            billId = 7, leaseId = 1, tenantName = "Rudi", unitLabel = "A1", propertyName = "Kos Melati", phone = "0812",
             amount = 850_000.0, paid = 450_000.0, status = BillStatus.PARTIAL,
             periodStart = LocalDate(2026, 8, 1), dueDate = LocalDate(2026, 8, 5), description = null,
         )
         val repo = repo(billDao = FakeBillDao(listRows = listOf(row)))
-        val item = repo.observeBills().first().single()
+        val item = repo.observeBills(LocalDate(2026, 8, 26)).first().single()
         assertEquals(400_000.0, item.remaining)
         assertTrue(item.actionable)
         assertEquals("Rudi", item.tenant)

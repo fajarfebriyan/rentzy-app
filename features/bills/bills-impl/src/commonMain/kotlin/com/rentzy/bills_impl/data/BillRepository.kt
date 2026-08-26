@@ -17,7 +17,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 
 class BillRepository(
     private val billDao: BillDao,
@@ -28,8 +30,14 @@ class BillRepository(
 ) {
     // ---- List (11) ----
 
-    fun observeBills(): Flow<List<BillListItem>> =
-        billDao.observeBillListRows().map { rows -> rows.map(mapper::toListItem) }
+    /**
+     * Bills list keyed off [today]: outstanding bills always shown, PAID bills only from
+     * the last [PAID_HISTORY_MONTHS] months so the archive doesn't grow without bound.
+     */
+    fun observeBills(today: LocalDate): Flow<List<BillListItem>> {
+        val paidSince = today.minus(DatePeriod(months = PAID_HISTORY_MONTHS)).toString()
+        return billDao.observeBillListRows(paidSince).map { rows -> rows.map(mapper::toListItem) }
+    }
 
     fun observeLeaseOptions(): Flow<List<LeaseOption>> =
         leaseDao.observeActiveLeaseOptions().map { rows ->
@@ -41,7 +49,7 @@ class BillRepository(
     suspend fun getPaymentTarget(billId: Long): PaymentTarget? {
         val bill = billDao.getById(billId) ?: return null
         val paid = paymentDao.totalPaidForBill(billId)
-        val row = billDao.observeBillListRows().first().firstOrNull { it.billId == billId }
+        val row = billDao.observeBillListRows(ALL_HISTORY).first().firstOrNull { it.billId == billId }
         return PaymentTarget(
             billId = bill.id,
             leaseId = bill.leaseId,
@@ -119,5 +127,13 @@ class BillRepository(
         billDao.overdueUnpaid(today.toString()).forEach { bill ->
             billDao.upsert(bill.copy(status = BillStatus.LATE))
         }
+    }
+
+    private companion object {
+        /** How many months of PAID bills stay visible in the list. */
+        const val PAID_HISTORY_MONTHS = 3
+
+        /** Cutoff old enough to disable the paid-history window (fetch every bill). */
+        const val ALL_HISTORY = "0001-01-01"
     }
 }

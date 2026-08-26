@@ -119,6 +119,7 @@ fun BillsListScreen(
                                 period = bill.periodStart,
                                 amount = formatCurrency(bill.remaining, currency),
                                 owner = ownerName.ifBlank { strings.defaultOwner },
+                                property = bill.propertyName,
                             )
                             uriHandler.openUri(WhatsAppLink.build(bill.phone, msg))
                         },

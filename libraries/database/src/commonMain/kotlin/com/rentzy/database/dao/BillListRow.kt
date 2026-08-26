@@ -9,6 +9,7 @@ data class BillListRow(
     val leaseId: Long,
     val tenantName: String,
     val unitLabel: String,
+    val propertyName: String,
     val phone: String,
     val amount: Double,
     val paid: Double,

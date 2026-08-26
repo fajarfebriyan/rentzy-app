@@ -15,6 +15,7 @@ data class BillListItem(
     val leaseId: Long,
     val tenant: String,
     val unit: String,
+    val propertyName: String,
     val phone: String,
     val amount: Double,
     val paid: Double,

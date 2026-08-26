@@ -37,7 +37,7 @@ class FakeBillDao(
             it.status in setOf(BillStatus.UNPAID, BillStatus.PARTIAL) && it.dueDate < cutoff
         }
     }
-    override fun observeBillListRows(): Flow<List<BillListRow>> = rowsFlow
+    override fun observeBillListRows(paidSince: String): Flow<List<BillListRow>> = rowsFlow
 
     override fun observeAll(): Flow<List<BillEntity>> = notUsed()
     override fun observeByStatus(status: String): Flow<List<BillEntity>> = notUsed()
