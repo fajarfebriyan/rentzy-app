@@ -15,12 +15,18 @@ interface AppSettings {
     val ownerName: StateFlow<String>
     val ownerPhone: StateFlow<String>
     val onboardingCompleted: StateFlow<Boolean>
+    val reminderOffsetDays: StateFlow<Int>
+    val billReminderEnabled: StateFlow<Boolean>
+    val leaseReminderEnabled: StateFlow<Boolean>
 
     fun setLanguage(language: AppLanguage)
     fun setCurrencyCode(code: String)
     fun setOwnerName(name: String)
     fun setOwnerPhone(phone: String)
     fun setOnboardingCompleted(completed: Boolean)
+    fun setReminderOffsetDays(days: Int)
+    fun setBillReminderEnabled(enabled: Boolean)
+    fun setLeaseReminderEnabled(enabled: Boolean)
 }
 
 /**
@@ -37,7 +43,13 @@ class SettingsStore(private val prefs: AppPreference) : AppSettings {
     override val currencyCode: StateFlow<String> = _currencyCode.asStateFlow()
 
     private val _reminderOffsetDays = MutableStateFlow(prefs.getInt(KEY_REMINDER_OFFSET, DEFAULT_REMINDER_OFFSET))
-    val reminderOffsetDays: StateFlow<Int> = _reminderOffsetDays.asStateFlow()
+    override val reminderOffsetDays: StateFlow<Int> = _reminderOffsetDays.asStateFlow()
+
+    private val _billReminderEnabled = MutableStateFlow(prefs.getBoolean(KEY_BILL_REMINDER, false))
+    override val billReminderEnabled: StateFlow<Boolean> = _billReminderEnabled.asStateFlow()
+
+    private val _leaseReminderEnabled = MutableStateFlow(prefs.getBoolean(KEY_LEASE_REMINDER, false))
+    override val leaseReminderEnabled: StateFlow<Boolean> = _leaseReminderEnabled.asStateFlow()
 
     private val _ownerName = MutableStateFlow(prefs.getString(KEY_OWNER_NAME, ""))
     override val ownerName: StateFlow<String> = _ownerName.asStateFlow()
@@ -58,9 +70,19 @@ class SettingsStore(private val prefs: AppPreference) : AppSettings {
         _currencyCode.value = code
     }
 
-    fun setReminderOffsetDays(days: Int) {
+    override fun setReminderOffsetDays(days: Int) {
         prefs.putInt(KEY_REMINDER_OFFSET, days)
         _reminderOffsetDays.value = days
+    }
+
+    override fun setBillReminderEnabled(enabled: Boolean) {
+        prefs.putBoolean(KEY_BILL_REMINDER, enabled)
+        _billReminderEnabled.value = enabled
+    }
+
+    override fun setLeaseReminderEnabled(enabled: Boolean) {
+        prefs.putBoolean(KEY_LEASE_REMINDER, enabled)
+        _leaseReminderEnabled.value = enabled
     }
 
     override fun setOwnerName(name: String) {
@@ -86,6 +108,8 @@ class SettingsStore(private val prefs: AppPreference) : AppSettings {
         const val KEY_LANGUAGE = "settings.language"
         const val KEY_CURRENCY = "settings.currency"
         const val KEY_REMINDER_OFFSET = "settings.reminder_offset_days"
+        const val KEY_BILL_REMINDER = "settings.bill_reminder_enabled"
+        const val KEY_LEASE_REMINDER = "settings.lease_reminder_enabled"
         const val KEY_OWNER_NAME = "settings.owner_name"
         const val KEY_OWNER_PHONE = "settings.owner_phone"
         const val KEY_ONBOARDING_DONE = "settings.onboarding_completed"
