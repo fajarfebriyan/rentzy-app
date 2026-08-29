@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,6 +52,7 @@ fun SettingsScreen(
     var showLangPicker by remember { mutableStateOf(false) }
     var showCurrencyPicker by remember { mutableStateOf(false) }
     var showProfileDialog by remember { mutableStateOf(false) }
+    var showOffsetPicker by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState())) {
         RentzyGradientHeader {
@@ -73,9 +75,27 @@ fun SettingsScreen(
             }
 
             Section(s.remindersSection) {
-                Text(s.remindersComingSoon, style = MaterialTheme.typography.bodySmall, color = RentzyTheme.tokens.mutedText, modifier = Modifier.padding(4.dp))
-                ReminderRow(s.billDueReminder, s.billDueDetail)
-                ReminderRow(s.leaseEndReminder, s.leaseEndDetail)
+                Text(s.remindersHint, style = MaterialTheme.typography.bodySmall, color = RentzyTheme.tokens.mutedText, modifier = Modifier.padding(4.dp))
+                ReminderToggleRow(
+                    title = s.billDueReminder,
+                    detail = s.billDueReminderDetail,
+                    checked = state.billReminderEnabled,
+                    onCheckedChange = viewModel::onToggleBillReminder,
+                )
+                if (state.billReminderEnabled) {
+                    Divider()
+                    NavRow(s.reminderOffsetRow, s.reminderOffsetValue(state.reminderOffsetDays)) { showOffsetPicker = true }
+                }
+                Divider()
+                ReminderToggleRow(
+                    title = s.leaseEndReminder,
+                    detail = s.leaseEndDetail2,
+                    checked = state.leaseReminderEnabled,
+                    onCheckedChange = viewModel::onToggleLeaseReminder,
+                )
+                if (state.permissionDenied) {
+                    Text(s.permissionDeniedHint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(4.dp))
+                }
             }
 
             Section(s.sampleDataSection) {
@@ -114,6 +134,14 @@ fun SettingsScreen(
             onPhone = viewModel::onPhone,
             onSave = { viewModel.saveProfile(); showProfileDialog = false },
             onDismiss = { showProfileDialog = false },
+        )
+    }
+    if (showOffsetPicker) {
+        PickerDialog(
+            title = s.reminderOffsetRow,
+            options = listOf(1, 2, 3, 5, 7).map { s.reminderOffsetValue(it) to it },
+            onDismiss = { showOffsetPicker = false },
+            onPick = { viewModel.selectReminderOffset(it); showOffsetPicker = false },
         )
     }
 }
@@ -175,7 +203,12 @@ private fun DisabledRow(label: String, badge: String) {
 }
 
 @Composable
-private fun ReminderRow(title: String, detail: String) {
+private fun ReminderToggleRow(
+    title: String,
+    detail: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -184,7 +217,7 @@ private fun ReminderRow(title: String, detail: String) {
             Text(title, fontWeight = FontWeight.Bold, color = RentzyTheme.tokens.mutedText)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = RentzyTheme.tokens.faintText)
         }
-        Box(Modifier.height(27.dp).clip(RentzyTheme.tokens.pillShape).background(RentzyTheme.tokens.hairline).padding(horizontal = 24.dp))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
