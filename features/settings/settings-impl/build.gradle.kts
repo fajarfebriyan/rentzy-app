@@ -28,6 +28,7 @@ kotlin {
             implementation(project(":libraries:design"))
             implementation(project(":libraries:ktutil"))
             implementation(project(":libraries:localstorage"))
+            implementation(project(":libraries:platform"))
 
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
