@@ -50,6 +50,8 @@ class SyncRemindersUseCase(
             emptyList()
         }
 
+        // Lease reminders use a fixed 30-day lead time (LEASE_OFFSET_DAYS), independent
+        // of the user's bill offset — by product design.
         val leases = if (leaseEnabled) {
             val until = today.plus(
                 ReminderPlanner.FIRE_HORIZON_DAYS + ReminderPlanner.LEASE_OFFSET_DAYS, DateTimeUnit.DAY,

@@ -73,6 +73,15 @@ class SyncRemindersUseCaseTest {
         assertEquals("bill-42", notifier.synced!![0].id)
     }
 
+    @Test fun schedules_lease_reminders_when_enabled_and_granted() = runTest {
+        val notifier = FakeNotifier(ReminderPermission.GRANTED)
+        val settings = FakeAppSettings().apply { setLeaseReminderEnabled(true) }
+        val data = FakeDataSource(leases = listOf(ReminderPlanner.LeaseInput(7, LocalDate(2026, 9, 30), "Sara", "Unit A")))
+        useCase(settings, notifier, data).invoke()
+        assertEquals(1, notifier.synced?.size)
+        assertEquals("lease-7", notifier.synced!![0].id)
+    }
+
     @Test fun ignores_disabled_type_data() = runTest {
         val notifier = FakeNotifier(ReminderPermission.GRANTED)
         val settings = FakeAppSettings().apply { setBillReminderEnabled(true) }
