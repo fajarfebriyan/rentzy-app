@@ -76,6 +76,11 @@ class ReminderPlannerTest {
         val out = ReminderPlanner.plan(now, zone, config(), bills, emptyList())
         assertEquals(ReminderPlanner.MAX_PENDING, out.size)
         assertTrue(out.zipWithNext().all { (a, b) -> a.atEpochSeconds <= b.atEpochSeconds })
+        // Fire date increases monotonically with bill id here, so the 60 kept must be
+        // the earliest ids (1..60), not the latest — guards against a take()/takeLast() flip.
+        assertEquals("bill-1", out.first().id)
+        assertEquals("bill-60", out.last().id)
+        assertTrue(out.none { it.id == "bill-61" || it.id == "bill-80" })
     }
 
     private fun LocalDate.plusDays(d: Int) =
