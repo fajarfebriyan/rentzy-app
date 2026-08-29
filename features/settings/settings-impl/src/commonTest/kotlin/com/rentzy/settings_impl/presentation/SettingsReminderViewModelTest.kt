@@ -7,9 +7,11 @@ import com.rentzy.platform.ScheduledReminder
 import com.rentzy.settings_impl.FakeAppSettings
 import com.rentzy.settings_impl.reminders.FakeReminderDataSource
 import com.rentzy.settings_impl.reminders.SyncRemindersUseCase
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -86,5 +88,29 @@ class SettingsReminderViewModelTest {
         vm.selectReminderOffset(5)
         assertEquals(5, settings.reminderOffsetDays.value)
         assertEquals(5, vm.state.value.reminderOffsetDays)
+    }
+
+    private class GatedNotifier(
+        private val gate: CompletableDeferred<Unit>,
+        private val status: ReminderPermission,
+    ) : Notifier {
+        override suspend fun authorizationStatus(): ReminderPermission { gate.await(); return status }
+        override suspend fun requestAuthorization() = status
+        override suspend fun sync(reminders: List<ScheduledReminder>) = Unit
+    }
+
+    @Test fun disable_during_pending_enable_wins_no_stale_reenable() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val settings = FakeAppSettings()
+        val notifier = GatedNotifier(gate, ReminderPermission.GRANTED)
+        val sync = SyncRemindersUseCase(settings, FakeReminderDataSource(), notifier, dispatchers)
+        val vm = SettingsViewModel(settings, dispatchers, seeder = null, notifier = notifier, syncReminders = sync)
+
+        vm.onToggleBillReminder(true)   // launches, suspends on gate.await()
+        vm.onToggleBillReminder(false)  // synchronous: cancels the pending enable, persists OFF
+        gate.complete(Unit)             // cancelled enable must NOT resume its body
+
+        assertFalse(settings.billReminderEnabled.value)
+        assertFalse(vm.state.value.billReminderEnabled)
     }
 }

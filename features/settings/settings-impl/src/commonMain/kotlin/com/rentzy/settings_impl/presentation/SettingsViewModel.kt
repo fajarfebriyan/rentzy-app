@@ -9,6 +9,7 @@ import com.rentzy.localstorage.AppSettings
 import com.rentzy.platform.Notifier
 import com.rentzy.platform.ReminderPermission
 import com.rentzy.settings_impl.reminders.SyncRemindersUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -70,15 +71,25 @@ class SettingsViewModel(
 
     fun dismissPermissionHint() = setState { copy(permissionDenied = false) }
 
+    private var billToggleJob: Job? = null
+    private var leaseToggleJob: Job? = null
+
     private fun toggleReminder(enabled: Boolean, isBill: Boolean) {
+        // Cancel any in-flight toggle for THIS type so a slow permission check can't
+        // resume and overwrite a newer user action (rapid ON->OFF or ON->ON).
+        (if (isBill) billToggleJob else leaseToggleJob)?.cancel()
+
         if (!enabled) {
             persistEnabled(isBill, false)
-            setState { if (isBill) copy(billReminderEnabled = false) else copy(leaseReminderEnabled = false) }
+            setState {
+                if (isBill) copy(billReminderEnabled = false, permissionDenied = false)
+                else copy(leaseReminderEnabled = false, permissionDenied = false)
+            }
             resync()
             return
         }
         val n = notifier ?: return
-        viewModelScope.launch {
+        val job = viewModelScope.launch {
             val status = n.authorizationStatus()
             val granted = when (status) {
                 ReminderPermission.GRANTED -> true
@@ -96,6 +107,7 @@ class SettingsViewModel(
             }
             resync()
         }
+        if (isBill) billToggleJob = job else leaseToggleJob = job
     }
 
     private fun persistEnabled(isBill: Boolean, enabled: Boolean) {
