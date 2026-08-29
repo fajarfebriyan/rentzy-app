@@ -35,6 +35,7 @@ import com.rentzy.property_impl.presentation.UnitFormScreen
 import com.rentzy.settings_impl.presentation.OnboardingScreen
 import com.rentzy.settings_impl.presentation.SettingsScreen
 import com.rentzy.settings_impl.presentation.SplashScreen
+import com.rentzy.settings_impl.reminders.SyncRemindersUseCase
 import com.rentzy.shared.navigation.RentzyDestination
 import com.rentzy.tenants_impl.presentation.LeaseFormScreen
 import com.rentzy.tenants_impl.presentation.TenantDetailScreen
@@ -58,8 +59,14 @@ fun RentzyApp() {
 private fun RentzyRoot(
     settingsStore: SettingsStore = koinInject(),
     refreshBills: RefreshBillsUseCase = koinInject(),
+    syncReminders: SyncRemindersUseCase = koinInject(),
 ) {
-    LaunchedEffect(Unit) { withContext(Dispatchers.Default) { runCatching { refreshBills() } } }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.Default) {
+            runCatching { refreshBills() }
+            runCatching { syncReminders() }
+        }
+    }
 
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
