@@ -145,15 +145,6 @@ private fun DashboardContent(
                         color = Color.White,
                     )
                 }
-                Box(
-                    Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(Color.White.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(RentzyIcons.Bell, contentDescription = null, tint = Color.White)
-                }
             }
             Spacer(Modifier.height(36.dp))
         }
