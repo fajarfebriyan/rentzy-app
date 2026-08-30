@@ -1,17 +1,21 @@
 package com.rentzy.platform
 
 /**
- * Placeholder platform bridges. Real implementations (WorkManager notifications,
- * PdfDocument / OOXML export) land during feature development.
+ * Placeholder platform bridges. Real implementations (PdfDocument / OOXML export)
+ * land during feature development.
+ */
+
+/**
+ * No-op reminder sink for Android. The scheduling logic is shared in
+ * `settings_impl.reminders.ReminderPlanner` (commonMain); to finish Android,
+ * implement these three methods with WorkManager + NotificationManager and the
+ * POST_NOTIFICATIONS runtime permission. Do NOT throw here — SyncRemindersUseCase
+ * runs at app launch on Android, and throwing would crash startup.
  */
 class AndroidNotifier : Notifier {
-    override fun schedule(id: Int, title: String, body: String, atEpochSeconds: Long) {
-        throw NotImplementedError("Notifier is implemented during feature development")
-    }
-
-    override fun cancel(id: Int) {
-        throw NotImplementedError("Notifier is implemented during feature development")
-    }
+    override suspend fun authorizationStatus(): ReminderPermission = ReminderPermission.DENIED
+    override suspend fun requestAuthorization(): ReminderPermission = ReminderPermission.DENIED
+    override suspend fun sync(reminders: List<ScheduledReminder>) = Unit
 }
 
 class AndroidReportExporter : ReportExporter {

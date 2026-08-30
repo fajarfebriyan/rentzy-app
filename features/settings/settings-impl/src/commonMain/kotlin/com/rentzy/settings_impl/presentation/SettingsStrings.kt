@@ -67,14 +67,20 @@ class SettingsStrings(private val lang: AppLanguage) {
     val allTenants get() = t("All tenants", "Semua penyewa")
     val comingSoon get() = t("Soon", "Segera")
     val remindersSection get() = t("REMINDERS", "PENGINGAT")
-    val remindersComingSoon get() = t(
-        "Coming soon — activates when reminder notifications are ready.",
-        "Segera hadir — aktif saat pengingat notifikasi siap.",
+    val remindersHint get() = t(
+        "Get a heads-up before bills are due and leases end.",
+        "Dapat peringatan sebelum tagihan jatuh tempo dan kontrak berakhir.",
     )
     val billDueReminder get() = t("Bill due", "Tagihan jatuh tempo")
-    val billDueDetail get() = t("D-3 and on the due date", "H-3 dan pada hari-H")
+    val billDueReminderDetail get() = t("Before the due date", "Sebelum jatuh tempo")
     val leaseEndReminder get() = t("Lease ending", "Kontrak berakhir")
-    val leaseEndDetail get() = t("D-30 before it ends", "H-30 sebelum berakhir")
+    val leaseEndDetail2 get() = t("30 days before it ends", "30 hari sebelum berakhir")
+    val reminderOffsetRow get() = t("Remind me", "Ingatkan saya")
+    fun reminderOffsetValue(days: Int) = t("$days days before", "$days hari sebelum")
+    val permissionDeniedHint get() = t(
+        "Notifications are off. Enable them for Rentzy in iOS Settings.",
+        "Notifikasi mati. Aktifkan untuk Rentzy di Pengaturan iOS.",
+    )
     val sampleDataSection get() = t("SAMPLE DATA (DEV)", "DATA CONTOH (DEV)")
     val fillSampleData get() = t("Fill sample data", "Isi data contoh")
     val clearAllData get() = t("Clear all data", "Hapus semua data")
