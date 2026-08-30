@@ -16,5 +16,5 @@ val settingsModule: Module = module {
     single<ReminderDataSource> { DaoReminderDataSource(get(), get()) }
     single { SyncRemindersUseCase(get(), get(), get(), get()) }
     viewModel { OnboardingViewModel(get(), get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get()) }
 }

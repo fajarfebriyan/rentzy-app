@@ -63,9 +63,7 @@ class SettingsStrings(private val lang: AppLanguage) {
     val ownerNamePlaceholder get() = t("Your name", "Nama Anda")
     val whatsappLabel get() = t("WHATSAPP NUMBER", "NOMOR WHATSAPP")
     val saveProfile get() = t("Save profile", "Simpan profil")
-    val manageRentalTypes get() = t("Manage rental types", "Kelola tipe sewa")
     val allTenants get() = t("All tenants", "Semua penyewa")
-    val comingSoon get() = t("Soon", "Segera")
     val remindersSection get() = t("REMINDERS", "PENGINGAT")
     val remindersHint get() = t(
         "Get a heads-up before bills are due and leases end.",
@@ -81,9 +79,6 @@ class SettingsStrings(private val lang: AppLanguage) {
         "Notifications are off. Enable them for Rentzy in iOS Settings.",
         "Notifikasi mati. Aktifkan untuk Rentzy di Pengaturan iOS.",
     )
-    val sampleDataSection get() = t("SAMPLE DATA (DEV)", "DATA CONTOH (DEV)")
-    val fillSampleData get() = t("Fill sample data", "Isi data contoh")
-    val clearAllData get() = t("Clear all data", "Hapus semua data")
     val footer get() = t("Rentzy v0.1 · Data stored on this device", "Rentzy v0.1 · Data tersimpan di perangkat ini")
 
     private fun t(en: String, id: String) = if (lang == AppLanguage.ID) id else en

@@ -41,7 +41,7 @@ class SettingsReminderViewModelTest {
 
     private fun vm(settings: FakeAppSettings, notifier: FakeNotifier): SettingsViewModel {
         val sync = SyncRemindersUseCase(settings, FakeReminderDataSource(), notifier, dispatchers)
-        return SettingsViewModel(settings, dispatchers, seeder = null, notifier = notifier, syncReminders = sync)
+        return SettingsViewModel(settings, notifier = notifier, syncReminders = sync)
     }
 
     @Test fun enabling_bill_reminder_with_permission_persists_and_updates_state() {
@@ -104,7 +104,7 @@ class SettingsReminderViewModelTest {
         val settings = FakeAppSettings()
         val notifier = GatedNotifier(gate, ReminderPermission.GRANTED)
         val sync = SyncRemindersUseCase(settings, FakeReminderDataSource(), notifier, dispatchers)
-        val vm = SettingsViewModel(settings, dispatchers, seeder = null, notifier = notifier, syncReminders = sync)
+        val vm = SettingsViewModel(settings, notifier = notifier, syncReminders = sync)
 
         vm.onToggleBillReminder(true)   // launches, suspends on gate.await()
         vm.onToggleBillReminder(false)  // synchronous: cancels the pending enable, persists OFF

@@ -32,14 +32,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rentzy.baseclass.domain.AppLanguage
-import com.rentzy.design.component.RentzyButton
 import com.rentzy.design.component.RentzyGradientHeader
 import com.rentzy.design.component.RentzyLabeledField
-import com.rentzy.design.component.RentzySecondaryButton
 import com.rentzy.design.theme.RentzyTheme
 import org.koin.compose.viewmodel.koinViewModel
-
-private val CURRENCIES = listOf("IDR", "USD", "EUR", "SGD", "MYR")
 
 @Composable
 fun SettingsScreen(
@@ -50,7 +46,6 @@ fun SettingsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val s = SettingsStrings(state.language)
     var showLangPicker by remember { mutableStateOf(false) }
-    var showCurrencyPicker by remember { mutableStateOf(false) }
     var showProfileDialog by remember { mutableStateOf(false) }
     var showOffsetPicker by remember { mutableStateOf(false) }
 
@@ -63,13 +58,11 @@ fun SettingsScreen(
             Section(s.prefsSection) {
                 NavRow(s.languageRow, if (state.language == AppLanguage.ID) "Indonesia" else "English") { showLangPicker = true }
                 Divider()
-                NavRow(s.currencyRow, state.currencyCode) { showCurrencyPicker = true }
+                InfoRow(s.currencyRow, s.currencyRupiah)
             }
 
             Section(s.dataSection) {
                 NavRow(s.profileTitle, state.ownerName.ifBlank { s.profileNotSet }) { showProfileDialog = true }
-                Divider()
-                DisabledRow(s.manageRentalTypes, s.comingSoon)
                 Divider()
                 NavRow(s.allTenants, "") { onOpenTenants() }
             }
@@ -98,13 +91,6 @@ fun SettingsScreen(
                 }
             }
 
-            Section(s.sampleDataSection) {
-                Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    RentzyButton(text = s.fillSampleData, onClick = viewModel::seedSampleData, enabled = !state.busy)
-                    RentzySecondaryButton(text = s.clearAllData, onClick = viewModel::clearAllData, enabled = !state.busy)
-                }
-            }
-
             Text(s.footer, style = MaterialTheme.typography.bodySmall, color = RentzyTheme.tokens.faintText, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), textAlign = TextAlign.Center)
         }
     }
@@ -115,14 +101,6 @@ fun SettingsScreen(
             options = listOf("English" to AppLanguage.EN, "Indonesia" to AppLanguage.ID),
             onDismiss = { showLangPicker = false },
             onPick = { viewModel.selectLanguage(it); showLangPicker = false },
-        )
-    }
-    if (showCurrencyPicker) {
-        PickerDialog(
-            title = s.currencyRow,
-            options = CURRENCIES.map { it to it },
-            onDismiss = { showCurrencyPicker = false },
-            onPick = { viewModel.selectCurrency(it); showCurrencyPicker = false },
         )
     }
     if (showProfileDialog) {
@@ -191,14 +169,15 @@ private fun NavRow(label: String, value: String, onClick: () -> Unit) {
     }
 }
 
+/** A non-tappable settings row that just displays a fixed value (e.g. the locked currency). */
 @Composable
-private fun DisabledRow(label: String, badge: String) {
+private fun InfoRow(label: String, value: String) {
     Row(
         Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, fontWeight = FontWeight.Bold, color = RentzyTheme.tokens.mutedText, modifier = Modifier.weight(1f))
-        Text(badge, style = MaterialTheme.typography.labelSmall, color = RentzyTheme.tokens.faintText)
+        Text(label, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(value, color = RentzyTheme.tokens.mutedText, fontWeight = FontWeight.SemiBold)
     }
 }
 

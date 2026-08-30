@@ -1,31 +1,25 @@
 package com.rentzy.settings_impl.presentation
 
 import androidx.lifecycle.viewModelScope
-import com.rentzy.baseclass.coroutine.CoroutineDispatchers
 import com.rentzy.baseclass.domain.AppLanguage
 import com.rentzy.baseclass.viewmodel.BaseViewModel
-import com.rentzy.database.SampleDataSeeder
 import com.rentzy.localstorage.AppSettings
 import com.rentzy.platform.Notifier
 import com.rentzy.platform.ReminderPermission
 import com.rentzy.settings_impl.reminders.SyncRemindersUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Drives the Pengaturan (Settings) screen: edits + saves the owner profile,
- * changes language/currency, runs the dev sample-data seed/clear, and wires
- * the reminder toggle/offset/permission logic.
+ * changes language, and wires the reminder toggle/offset/permission logic.
  *
- * [seeder], [notifier] and [syncReminders] are nullable so unit tests can build
- * this ViewModel without real platform/database dependencies; Koin always
- * injects the concrete implementations.
+ * [notifier] and [syncReminders] are nullable so unit tests can build this
+ * ViewModel without real platform dependencies; Koin always injects the
+ * concrete implementations.
  */
 class SettingsViewModel(
     private val settings: AppSettings,
-    private val dispatchers: CoroutineDispatchers,
-    private val seeder: SampleDataSeeder? = null,
     private val notifier: Notifier? = null,
     private val syncReminders: SyncRemindersUseCase? = null,
 ) : BaseViewModel<SettingsState>(
@@ -117,18 +111,5 @@ class SettingsViewModel(
     private fun resync() {
         val s = syncReminders ?: return
         viewModelScope.launch { s() }
-    }
-
-    fun seedSampleData() = runSeeder { it.seed() }
-    fun clearAllData() = runSeeder { it.clear() }
-
-    private fun runSeeder(block: suspend (SampleDataSeeder) -> Unit) {
-        val s = seeder ?: return
-        if (currentState.busy) return
-        viewModelScope.launch {
-            setState { copy(busy = true) }
-            withContext(dispatchers.io) { block(s) }
-            setState { copy(busy = false) }
-        }
     }
 }
