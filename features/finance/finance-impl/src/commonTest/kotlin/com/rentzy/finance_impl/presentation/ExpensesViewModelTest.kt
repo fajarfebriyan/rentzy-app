@@ -8,6 +8,7 @@ import com.rentzy.finance_impl.data.ExpenseMapper
 import com.rentzy.finance_impl.data.FakeExpenseDao
 import com.rentzy.finance_impl.data.FakePaymentDao
 import com.rentzy.finance_impl.data.FakePropertyDao
+import com.rentzy.finance_impl.data.FinanceDates
 import com.rentzy.finance_impl.data.FinanceRepository
 import com.rentzy.finance_impl.data.ReportBuilder
 import com.rentzy.finance_impl.domain.ObserveMonthExpensesUseCase
@@ -55,5 +56,50 @@ class ExpensesViewModelTest {
         val vm = ExpensesViewModel(dispatchers, ObserveMonthExpensesUseCase(repo(emptyList())))
         advanceUntilIdle()
         assertTrue(vm.state.value.items is Resource.Empty)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun starts_on_current_month_with_forward_navigation_disabled() = runTest(testDispatcher) {
+        val vm = ExpensesViewModel(dispatchers, ObserveMonthExpensesUseCase(repo(emptyList())))
+        advanceUntilIdle()
+        assertEquals(FinanceDates.currentMonth(), vm.state.value.month)
+        assertTrue(vm.state.value.atCurrentMonth)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun previous_month_steps_back_and_enables_forward_navigation() = runTest(testDispatcher) {
+        val vm = ExpensesViewModel(dispatchers, ObserveMonthExpensesUseCase(repo(emptyList())))
+        advanceUntilIdle()
+
+        vm.showPreviousMonth()
+        advanceUntilIdle()
+
+        assertEquals(FinanceDates.prev(FinanceDates.currentMonth()), vm.state.value.month)
+        assertTrue(!vm.state.value.atCurrentMonth)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun next_month_is_capped_at_the_current_month() = runTest(testDispatcher) {
+        val vm = ExpensesViewModel(dispatchers, ObserveMonthExpensesUseCase(repo(emptyList())))
+        advanceUntilIdle()
+
+        vm.showNextMonth() // already on the current month → no-op
+
+        assertEquals(FinanceDates.currentMonth(), vm.state.value.month)
+        assertTrue(vm.state.value.atCurrentMonth)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun previous_then_next_returns_to_current_month() = runTest(testDispatcher) {
+        val vm = ExpensesViewModel(dispatchers, ObserveMonthExpensesUseCase(repo(emptyList())))
+        advanceUntilIdle()
+
+        vm.showPreviousMonth()
+        advanceUntilIdle()
+        vm.showNextMonth()
+        advanceUntilIdle()
+
+        assertEquals(FinanceDates.currentMonth(), vm.state.value.month)
+        assertTrue(vm.state.value.atCurrentMonth)
     }
 }

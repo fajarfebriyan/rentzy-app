@@ -56,8 +56,14 @@ fun ExpensesSubScreen(
     var addNonce by remember { mutableStateOf(0) }
 
     Column(modifier.fillMaxSize()) {
-        // Total card
-        Column(Modifier.fillMaxWidth().padding(18.dp)) {
+        // Month navigator + total card
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            MonthNavigator(
+                label = strings.monthYear(state.month),
+                canGoNext = !state.atCurrentMonth,
+                onPrev = viewModel::showPreviousMonth,
+                onNext = viewModel::showNextMonth,
+            )
             Box(
                 Modifier.fillMaxWidth().clip(tokens.cardShape).background(Color(0xFFFEE2E2)).padding(15.dp),
             ) {
@@ -104,6 +110,43 @@ fun ExpensesSubScreen(
             expenseId = editingId,
             openKey = addNonce,
             onDismiss = { showSheet = false },
+        )
+    }
+}
+
+@Composable
+private fun MonthNavigator(
+    label: String,
+    canGoNext: Boolean,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+) {
+    val tokens = RentzyTheme.tokens
+    Row(
+        Modifier.fillMaxWidth().clip(tokens.cardShape).background(tokens.surfaceElevated)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        ArrowButton("‹", enabled = true, onClick = onPrev)
+        Text(label, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+        ArrowButton("›", enabled = canGoNext, onClick = onNext)
+    }
+}
+
+@Composable
+private fun ArrowButton(glyph: String, enabled: Boolean, onClick: () -> Unit) {
+    val tokens = RentzyTheme.tokens
+    Box(
+        Modifier.size(36.dp).clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            glyph,
+            color = if (enabled) MaterialTheme.colorScheme.primary else tokens.faintText,
+            fontWeight = FontWeight.ExtraBold,
+            style = MaterialTheme.typography.titleLarge,
         )
     }
 }
