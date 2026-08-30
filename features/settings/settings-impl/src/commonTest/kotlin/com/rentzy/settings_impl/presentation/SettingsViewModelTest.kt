@@ -1,20 +1,14 @@
 package com.rentzy.settings_impl.presentation
 
-import com.rentzy.baseclass.coroutine.CoroutineDispatchers
 import com.rentzy.baseclass.domain.AppLanguage
 import com.rentzy.settings_impl.FakeAppSettings
-import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SettingsViewModelTest {
-    private val dispatchers = object : CoroutineDispatchers {
-        override val main = Dispatchers.Unconfined; override val io = Dispatchers.Unconfined
-        override val default = Dispatchers.Unconfined; override val unconfined = Dispatchers.Unconfined
-    }
 
     private fun vm(settings: FakeAppSettings = FakeAppSettings()) =
-        SettingsViewModel(settings, dispatchers)
+        SettingsViewModel(settings)
 
     @Test fun edits_and_saves_profile_to_settings() {
         val settings = FakeAppSettings()

@@ -62,6 +62,7 @@ class FakeLeaseDao(
     override fun observeByUnit(unitId: Long): Flow<List<LeaseEntity>> =
         MutableStateFlow(leases.values.filter { it.unitId == unitId })
     override fun observeExpiringBefore(until: String): Flow<List<LeaseEntity>> = notUsed()
+    override suspend fun expiringWithTenantUnit(until: String, limit: Int): List<com.rentzy.database.dao.ExpiringLeaseRow> = notUsed()
     override suspend fun activeLeases(): List<LeaseEntity> = leases.values.filter { it.status.name == "ACTIVE" }
     override fun observeActiveLeaseOptions(): Flow<List<LeaseOptionRow>> = notUsed()
     override suspend fun delete(lease: LeaseEntity) = notUsed()
