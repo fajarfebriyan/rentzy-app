@@ -6,6 +6,7 @@ import com.rentzy.bills_impl.data.BillRefresherImpl
 import com.rentzy.bills_impl.data.BillRepository
 import com.rentzy.bills_impl.domain.BillScheduleGenerator
 import com.rentzy.bills_impl.domain.CreateManualBillUseCase
+import com.rentzy.bills_impl.domain.DeleteBillUseCase
 import com.rentzy.bills_impl.domain.GetPaymentTargetUseCase
 import com.rentzy.bills_impl.domain.ObserveBillsUseCase
 import com.rentzy.bills_impl.domain.ObserveLeaseOptionsUseCase
@@ -36,6 +37,7 @@ val billsModule = module {
     single { GetPaymentTargetUseCase(get()) }
     single { RecordPaymentUseCase(get()) }
     single { CreateManualBillUseCase(get()) }
+    single { DeleteBillUseCase(get()) }
     single { RefreshBillsUseCase(get()) }
     single<BillRefresher> { BillRefresherImpl(get()) }
 

@@ -17,6 +17,15 @@ class BillsStrings(private val lang: AppLanguage) {
     val recordPayment get() = t("Record payment", "Catat bayar")
     val newBill get() = t("New bill", "Tagihan baru")
 
+    // Delete / void a bill (long-press a card)
+    val deleteBillTitle get() = t("Delete this bill?", "Hapus tagihan ini?")
+    val deleteBillBody get() = t(
+        "It will be removed from the list. Recurring bills won't be recreated for this period.",
+        "Tagihan akan dihapus dari daftar. Tagihan rutin tidak akan dibuat ulang untuk periode ini.",
+    )
+    val delete get() = t("Delete", "Hapus")
+    val cancel get() = t("Cancel", "Batal")
+
     // Record payment (12)
     val recordPaymentTitle get() = t("Record payment", "Catat pembayaran")
     val amountPaid get() = t("Amount paid", "Jumlah dibayar")

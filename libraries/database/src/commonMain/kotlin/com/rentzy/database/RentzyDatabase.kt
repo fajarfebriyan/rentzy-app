@@ -35,7 +35,7 @@ import com.rentzy.database.entity.UnitEntity
         PaymentEntity::class,
         ExpenseEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(RentzyConverters::class)

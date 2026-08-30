@@ -35,7 +35,7 @@ interface TenantDao {
         """
         SELECT t.id AS tenantId, t.name AS name, t.phone AS phone,
                u.label AS unitLabel, p.name AS propertyName,
-               (SELECT b.status FROM bills b WHERE b.leaseId = l.id
+               (SELECT b.status FROM bills b WHERE b.leaseId = l.id AND b.voided = 0
                 ORDER BY b.periodStart DESC LIMIT 1) AS latestBillStatus
         FROM tenants t
         LEFT JOIN leases l ON l.tenantId = t.id AND l.status = 'ACTIVE'
@@ -54,7 +54,7 @@ interface TenantDao {
         """
         SELECT t.id AS tenantId, t.name AS name, t.phone AS phone,
                u.label AS unitLabel, p.name AS propertyName,
-               (SELECT b.status FROM bills b WHERE b.leaseId = l.id
+               (SELECT b.status FROM bills b WHERE b.leaseId = l.id AND b.voided = 0
                 ORDER BY b.periodStart DESC LIMIT 1) AS latestBillStatus
         FROM tenants t
         LEFT JOIN leases l ON l.tenantId = t.id AND l.status = 'ACTIVE'

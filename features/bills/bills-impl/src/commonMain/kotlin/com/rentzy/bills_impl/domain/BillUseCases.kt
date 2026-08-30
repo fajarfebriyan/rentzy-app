@@ -66,6 +66,11 @@ class CreateManualBillUseCase(private val repository: BillRepository) :
     )
 }
 
+/** Deletes a manual bill, or voids an auto bill so it disappears without being regenerated. */
+class DeleteBillUseCase(private val repository: BillRepository) : BaseUseCase<Long, Unit>() {
+    override suspend fun execute(params: Long) = repository.deleteBill(params)
+}
+
 /** Idempotently generates missing recurring bills + marks overdue bills LATE. */
 class RefreshBillsUseCase(private val repository: BillRepository) : NoParamUseCase<Unit>() {
     override suspend fun execute() =

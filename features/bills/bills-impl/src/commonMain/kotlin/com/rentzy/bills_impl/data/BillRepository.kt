@@ -113,6 +113,18 @@ class BillRepository(
         ),
     )
 
+    // ---- Delete / void ----
+
+    /**
+     * Removes a bill from every list and total. A MANUAL bill is hard-deleted (it is never
+     * regenerated); an AUTO bill is voided instead — its row is kept so the auto-generator
+     * still treats that billing period as billed and does not re-create it on the next refresh.
+     */
+    suspend fun deleteBill(billId: Long) {
+        val bill = billDao.getById(billId) ?: return
+        if (bill.source == BillSource.MANUAL) billDao.deleteById(billId) else billDao.voidById(billId)
+    }
+
     // ---- Auto engine ----
 
     /** Serializes concurrent refreshes (root + screen-load) so the check-then-insert

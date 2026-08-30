@@ -16,25 +16,34 @@ interface BillDao {
     @Delete
     suspend fun delete(bill: BillEntity)
 
-    @Query("SELECT * FROM bills ORDER BY dueDate ASC")
+    /** Hard-deletes a bill by id (used for manual bills, which are never regenerated). */
+    @Query("DELETE FROM bills WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
+    /** Soft-deletes an auto bill: hidden everywhere, but the row stays so the period
+     *  is not regenerated. */
+    @Query("UPDATE bills SET voided = 1 WHERE id = :id")
+    suspend fun voidById(id: Long)
+
+    @Query("SELECT * FROM bills WHERE voided = 0 ORDER BY dueDate ASC")
     fun observeAll(): Flow<List<BillEntity>>
 
-    @Query("SELECT * FROM bills WHERE status = :status ORDER BY dueDate ASC")
+    @Query("SELECT * FROM bills WHERE status = :status AND voided = 0 ORDER BY dueDate ASC")
     fun observeByStatus(status: String): Flow<List<BillEntity>>
 
-    @Query("SELECT * FROM bills WHERE leaseId = :leaseId ORDER BY periodStart DESC")
+    @Query("SELECT * FROM bills WHERE leaseId = :leaseId AND voided = 0 ORDER BY periodStart DESC")
     fun observeByLease(leaseId: Long): Flow<List<BillEntity>>
 
-    @Query("SELECT * FROM bills WHERE dueDate <= :until AND status IN ('UNPAID', 'PARTIAL', 'LATE') ORDER BY dueDate ASC")
+    @Query("SELECT * FROM bills WHERE dueDate <= :until AND status IN ('UNPAID', 'PARTIAL', 'LATE') AND voided = 0 ORDER BY dueDate ASC")
     fun observeDueBefore(until: String): Flow<List<BillEntity>>
 
-    @Query("SELECT COALESCE(SUM(amount), 0.0) FROM bills WHERE status IN ('UNPAID', 'PARTIAL', 'LATE')")
+    @Query("SELECT COALESCE(SUM(amount), 0.0) FROM bills WHERE status IN ('UNPAID', 'PARTIAL', 'LATE') AND voided = 0")
     suspend fun totalOutstanding(): Double
 
-    @Query("SELECT COUNT(*) FROM bills WHERE status = 'LATE' OR (status IN ('UNPAID','PARTIAL') AND dueDate < :today)")
+    @Query("SELECT COUNT(*) FROM bills WHERE voided = 0 AND (status = 'LATE' OR (status IN ('UNPAID','PARTIAL') AND dueDate < :today))")
     suspend fun countOverdue(today: String): Int
 
-    @Query("SELECT COALESCE(SUM(amount), 0.0) FROM bills WHERE status = 'LATE' OR (status IN ('UNPAID','PARTIAL') AND dueDate < :today)")
+    @Query("SELECT COALESCE(SUM(amount), 0.0) FROM bills WHERE voided = 0 AND (status = 'LATE' OR (status IN ('UNPAID','PARTIAL') AND dueDate < :today))")
     suspend fun overdueAmount(today: String): Double
 
     @Query(
@@ -45,7 +54,7 @@ interface BillDao {
         JOIN leases l ON b.leaseId = l.id
         JOIN units u ON l.unitId = u.id
         JOIN tenants t ON l.tenantId = t.id
-        WHERE b.status IN ('UNPAID','PARTIAL','LATE') AND b.dueDate <= :until
+        WHERE b.status IN ('UNPAID','PARTIAL','LATE') AND b.dueDate <= :until AND b.voided = 0
         ORDER BY b.dueDate ASC
         LIMIT :limit
         """,
@@ -76,7 +85,7 @@ interface BillDao {
         JOIN properties prop ON u.propertyId = prop.id
         JOIN tenants t ON l.tenantId = t.id
         LEFT JOIN payments pay ON pay.billId = b.id
-        WHERE b.status != 'PAID' OR b.dueDate >= :paidSince
+        WHERE b.voided = 0 AND (b.status != 'PAID' OR b.dueDate >= :paidSince)
         GROUP BY b.id
         ORDER BY (b.status = 'PAID') ASC, b.periodStart DESC, b.dueDate DESC
         """,
@@ -86,6 +95,6 @@ interface BillDao {
     @Query("SELECT * FROM bills WHERE leaseId = :leaseId")
     suspend fun forLease(leaseId: Long): List<BillEntity>
 
-    @Query("SELECT * FROM bills WHERE status IN ('UNPAID','PARTIAL') AND dueDate < :today")
+    @Query("SELECT * FROM bills WHERE status IN ('UNPAID','PARTIAL') AND dueDate < :today AND voided = 0")
     suspend fun overdueUnpaid(today: String): List<BillEntity>
 }

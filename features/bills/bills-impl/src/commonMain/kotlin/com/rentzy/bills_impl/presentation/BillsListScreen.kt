@@ -1,7 +1,9 @@
 package com.rentzy.bills_impl.presentation
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,9 +21,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +75,7 @@ fun BillsListScreen(
     val uriHandler = LocalUriHandler.current
 
     var payingBill by remember { mutableStateOf<BillListItem?>(null) }
+    var deletingBill by remember { mutableStateOf<BillListItem?>(null) }
 
     Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
@@ -113,6 +118,7 @@ fun BillsListScreen(
                         strings = strings,
                         currency = currency,
                         onRecord = { payingBill = bill },
+                        onLongPress = { deletingBill = bill },
                         onWhatsApp = {
                             val msg = strings.billMessage(
                                 tenant = bill.tenant,
@@ -138,14 +144,31 @@ fun BillsListScreen(
             onDismiss = { payingBill = null },
         )
     }
+
+    deletingBill?.let { bill ->
+        AlertDialog(
+            onDismissRequest = { deletingBill = null },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.onDeleteBill(bill.id)
+                    deletingBill = null
+                }) { Text(strings.delete, color = tokens.danger, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = { TextButton(onClick = { deletingBill = null }) { Text(strings.cancel) } },
+            title = { Text(strings.deleteBillTitle, fontWeight = FontWeight.Bold) },
+            text = { Text(strings.deleteBillBody) },
+        )
+    }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun BillCard(
     bill: BillListItem,
     strings: BillsStrings,
     currency: String,
     onRecord: () -> Unit,
+    onLongPress: () -> Unit,
     onWhatsApp: () -> Unit,
 ) {
     val tokens = RentzyTheme.tokens
@@ -156,7 +179,8 @@ private fun BillCard(
         BillStatus.UNPAID -> MaterialTheme.colorScheme.primary
     }
     Column(
-        Modifier.fillMaxWidth().clip(tokens.cardShape).background(tokens.surfaceElevated).padding(15.dp),
+        Modifier.fillMaxWidth().clip(tokens.cardShape).background(tokens.surfaceElevated)
+            .combinedClickable(onClick = {}, onLongClick = onLongPress).padding(15.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {

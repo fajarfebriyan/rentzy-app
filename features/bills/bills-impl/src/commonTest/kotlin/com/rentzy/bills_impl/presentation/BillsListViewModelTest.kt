@@ -10,6 +10,7 @@ import com.rentzy.bills_impl.data.FakeBillDao
 import com.rentzy.bills_impl.data.FakeLeaseDao
 import com.rentzy.bills_impl.data.FakePaymentDao
 import com.rentzy.bills_impl.domain.BillScheduleGenerator
+import com.rentzy.bills_impl.domain.DeleteBillUseCase
 import com.rentzy.bills_impl.domain.ObserveBillsUseCase
 import com.rentzy.bills_impl.domain.RefreshBillsUseCase
 import com.rentzy.database.dao.BillListRow
@@ -41,7 +42,9 @@ class BillsListViewModelTest {
     private fun vm(rows: List<BillListRow>): BillsListViewModel {
         val repo = BillRepository(FakeBillDao(listRows = rows), FakePaymentDao(), FakeLeaseDao(),
             BillMapper(), BillScheduleGenerator())
-        return BillsListViewModel(dispatchers, ObserveBillsUseCase(repo), RefreshBillsUseCase(repo))
+        return BillsListViewModel(
+            dispatchers, ObserveBillsUseCase(repo), RefreshBillsUseCase(repo), DeleteBillUseCase(repo),
+        )
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

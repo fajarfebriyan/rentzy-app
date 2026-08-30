@@ -117,6 +117,43 @@ class BillRepositoryTest {
     }
 
     @Test
+    fun delete_manual_bill_hard_removes_it() = runTest {
+        val bill = BillEntity(id = 9, leaseId = 1, periodStart = LocalDate(2026, 8, 1),
+            periodEnd = LocalDate(2026, 8, 31), dueDate = LocalDate(2026, 8, 25), amount = 150_000.0,
+            source = BillSource.MANUAL)
+        val billDao = FakeBillDao(initial = listOf(bill))
+        val repo = repo(billDao)
+        repo.deleteBill(9)
+        assertNull(billDao.bills[9])
+    }
+
+    @Test
+    fun delete_auto_bill_voids_it_and_keeps_the_row() = runTest {
+        val bill = BillEntity(id = 9, leaseId = 1, periodStart = LocalDate(2026, 8, 1),
+            periodEnd = LocalDate(2026, 8, 31), dueDate = LocalDate(2026, 8, 5), amount = 1_000_000.0,
+            source = BillSource.AUTO)
+        val billDao = FakeBillDao(initial = listOf(bill))
+        val repo = repo(billDao)
+        repo.deleteBill(9)
+        assertTrue(billDao.bills[9]!!.voided, "auto bill row must be kept and flagged voided")
+    }
+
+    @Test
+    fun voided_auto_bill_period_is_not_regenerated_on_refresh() = runTest {
+        val lease = LeaseEntity(id = 1, unitId = 1, tenantId = 1, startDate = LocalDate(2026, 8, 1),
+            rentAmount = 1_000_000.0, billingPeriod = BillingPeriod.MONTHLY, dueDayOfPeriod = 5,
+            status = LeaseStatus.ACTIVE)
+        val voided = BillEntity(id = 1, leaseId = 1, periodStart = LocalDate(2026, 8, 1),
+            periodEnd = LocalDate(2026, 8, 31), dueDate = LocalDate(2026, 8, 5), amount = 1_000_000.0,
+            source = BillSource.AUTO, voided = true)
+        val billDao = FakeBillDao(initial = listOf(voided))
+        val repo = repo(billDao, leaseDao = FakeLeaseDao(active = listOf(lease)))
+        repo.refreshBills(today = LocalDate(2026, 8, 15))
+        // The voided row still claims the August period, so no fresh bill (id == 0L) is inserted.
+        assertTrue(billDao.upserts.none { it.id == 0L })
+    }
+
+    @Test
     fun payment_target_reads_amount_and_already_paid() = runTest {
         val bill = BillEntity(id = 7, leaseId = 1, periodStart = LocalDate(2026, 8, 1),
             periodEnd = LocalDate(2026, 8, 31), dueDate = LocalDate(2026, 8, 5), amount = 850_000.0)

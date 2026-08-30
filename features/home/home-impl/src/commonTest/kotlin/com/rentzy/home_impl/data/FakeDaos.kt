@@ -90,11 +90,14 @@ class FakeBillDao(
     override suspend fun forLease(leaseId: Long): List<BillEntity> = notUsed()
     override suspend fun overdueUnpaid(today: String): List<BillEntity> = notUsed()
     override suspend fun getById(id: Long): BillEntity? = notUsed()
+    override suspend fun deleteById(id: Long) = notUsed()
+    override suspend fun voidById(id: Long) = notUsed()
     override suspend fun deleteAll() = notUsed()
 }
 
 class FakeLeaseDao : LeaseDao {
     override fun observeExpiringBefore(until: String): Flow<List<LeaseEntity>> = flowOf(emptyList())
+    override suspend fun expiringWithTenantUnit(until: String, limit: Int): List<com.rentzy.database.dao.ExpiringLeaseRow> = notUsed()
     override suspend fun upsert(lease: LeaseEntity): Long = notUsed()
     override suspend fun delete(lease: LeaseEntity) = notUsed()
     override fun observeAll(): Flow<List<LeaseEntity>> = notUsed()
