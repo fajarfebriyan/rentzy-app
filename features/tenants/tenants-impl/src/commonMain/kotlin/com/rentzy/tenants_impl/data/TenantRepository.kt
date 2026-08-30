@@ -17,8 +17,8 @@ class TenantRepository(
     private val leaseDao: LeaseDao,
     private val mapper: TenantMapper,
 ) {
-    fun observeTenantList(query: String): Flow<List<TenantListItem>> =
-        tenantDao.observeTenantListRows(query).map { rows -> rows.map(mapper::toListItem) }
+    fun observeTenantList(query: String, limit: Int): Flow<List<TenantListItem>> =
+        tenantDao.observeTenantListRows(query, limit).map { rows -> rows.map(mapper::toListItem) }
 
     fun observeTenantOptions(): Flow<List<TenantOption>> =
         tenantDao.observeAll().map { list -> list.map { TenantOption(it.id, it.name) } }

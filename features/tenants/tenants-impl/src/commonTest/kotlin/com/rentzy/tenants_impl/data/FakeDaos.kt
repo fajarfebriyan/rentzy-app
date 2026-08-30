@@ -12,6 +12,7 @@ import com.rentzy.database.entity.TenantEntity
 import com.rentzy.database.entity.UnitEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 class FakeTenantDao(
     initial: List<TenantEntity> = emptyList(),
@@ -28,7 +29,8 @@ class FakeTenantDao(
         return id
     }
     override suspend fun getById(id: Long): TenantEntity? = tenants[id]
-    override fun observeTenantListRows(query: String): Flow<List<TenantListRow>> = rowsFlow
+    override fun observeTenantListRows(query: String, limit: Int): Flow<List<TenantListRow>> =
+        rowsFlow.map { it.take(limit) }
 
     override suspend fun getTenantDetailRow(id: Long): TenantListRow? =
         listRows.firstOrNull { it.tenantId == id }

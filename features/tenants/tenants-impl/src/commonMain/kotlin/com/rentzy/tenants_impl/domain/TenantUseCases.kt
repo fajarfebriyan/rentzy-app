@@ -5,11 +5,12 @@ import com.rentzy.baseclass.usecase.NoParamUseCase
 import com.rentzy.tenants_impl.data.TenantRepository
 import kotlinx.coroutines.flow.Flow
 
-/** Streams the searchable tenants list for the list screen (08). */
+/** Streams the searchable, paged tenants list for the list screen (08). */
 class ObserveTenantListUseCase(private val repository: TenantRepository) :
-    BaseUseCase<String, Flow<List<TenantListItem>>>() {
-    override suspend fun execute(params: String): Flow<List<TenantListItem>> =
-        repository.observeTenantList(params)
+    BaseUseCase<ObserveTenantListUseCase.Params, Flow<List<TenantListItem>>>() {
+    data class Params(val query: String, val limit: Int)
+    override suspend fun execute(params: Params): Flow<List<TenantListItem>> =
+        repository.observeTenantList(params.query, params.limit)
 }
 
 /** Streams all tenants as picker options for the lease form (10). */

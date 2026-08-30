@@ -5,14 +5,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,6 +35,9 @@ import com.rentzy.localstorage.SettingsStore
 import com.rentzy.tenants_impl.domain.TenantListItem
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+
+/** How many rows from the end trigger loading the next page. */
+private const val LOAD_MORE_THRESHOLD = 5
 
 @Composable
 fun TenantsListScreen(
@@ -63,13 +70,33 @@ fun TenantsListScreen(
             Resource.Uninitialized, Resource.Loading -> RentzyLoading(Modifier.fillMaxSize())
             Resource.Empty -> RentzyEmptyState(title = strings.emptyTitle, message = strings.emptyBody, modifier = Modifier.fillMaxSize())
             is Resource.Error -> RentzyEmptyState(title = strings.errorTitle, modifier = Modifier.fillMaxSize())
-            is Resource.Success -> LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(items.data, key = { it.tenantId }) { item ->
-                    TenantCard(item, strings, onClick = { onOpenTenant(item.tenantId) })
+            is Resource.Success -> {
+                val listState = rememberLazyListState()
+                // Widen the window as the user nears the end of the loaded rows.
+                LaunchedEffect(listState, items.data.size, state.hasMore) {
+                    snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+                        .collect { lastVisible ->
+                            if (state.hasMore && lastVisible >= items.data.size - LOAD_MORE_THRESHOLD) {
+                                viewModel.loadMore()
+                            }
+                        }
+                }
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    items(items.data, key = { it.tenantId }) { item ->
+                        TenantCard(item, strings, onClick = { onOpenTenant(item.tenantId) })
+                    }
+                    if (state.appending) {
+                        item(key = "loading-more") {
+                            Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 2.5.dp)
+                            }
+                        }
+                    }
                 }
             }
         }

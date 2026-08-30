@@ -43,9 +43,10 @@ interface TenantDao {
         LEFT JOIN properties p ON u.propertyId = p.id
         WHERE t.name LIKE '%' || :query || '%' OR t.phone LIKE '%' || :query || '%'
         ORDER BY t.name COLLATE NOCASE ASC
+        LIMIT :limit
         """,
     )
-    fun observeTenantListRows(query: String): Flow<List<TenantListRow>>
+    fun observeTenantListRows(query: String, limit: Int): Flow<List<TenantListRow>>
 
     // Keep this SELECT/JOIN body in sync with observeTenantListRows above — only the WHERE
     // clause and Flow-vs-suspend return type differ. Room can't share a query fragment

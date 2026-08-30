@@ -54,4 +54,51 @@ class TenantsListViewModelTest {
         advanceUntilIdle()
         assertEquals(Resource.Empty, vm.state.value.items)
     }
+
+    private fun rows(n: Int) = (1..n).map { TenantListRow(it.toLong(), "Tenant $it", "08$it", null, null, null) }
+
+    @Test
+    fun first_page_caps_at_page_size_and_flags_more() = runTest {
+        val vm = vm(rows(45))
+        advanceUntilIdle()
+        val items = vm.state.value.items
+        assertTrue(items is Resource.Success)
+        assertEquals(30, (items as Resource.Success).data.size)
+        assertTrue(vm.state.value.hasMore)
+    }
+
+    @Test
+    fun load_more_reveals_the_next_page_and_clears_more() = runTest {
+        val vm = vm(rows(45))
+        advanceUntilIdle()
+        vm.loadMore()
+        advanceUntilIdle()
+        val items = vm.state.value.items as Resource.Success
+        assertEquals(45, items.data.size)
+        assertTrue(!vm.state.value.hasMore)
+        assertTrue(!vm.state.value.appending)
+    }
+
+    @Test
+    fun a_partial_page_flags_no_more() = runTest {
+        val vm = vm(rows(10))
+        advanceUntilIdle()
+        assertTrue(vm.state.value.items is Resource.Success)
+        assertTrue(!vm.state.value.hasMore)
+    }
+
+    @Test
+    fun new_search_resets_the_window() = runTest {
+        val vm = vm(rows(45))
+        advanceUntilIdle()
+        vm.loadMore()
+        advanceUntilIdle()
+        assertEquals(45, (vm.state.value.items as Resource.Success).data.size)
+
+        vm.onQueryChange("Tenant")
+        advanceUntilIdle()
+        // Window shrinks back to one page and more is available again.
+        assertEquals(30, (vm.state.value.items as Resource.Success).data.size)
+        assertTrue(vm.state.value.hasMore)
+    }
 }

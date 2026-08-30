@@ -96,7 +96,7 @@ class FakeTenantDao(
     override fun observeAll(): Flow<List<TenantEntity>> = flowOf(all)
     override suspend fun getById(id: Long): TenantEntity? = byId[id]
     override fun search(query: String): Flow<List<TenantEntity>> = notUsed()
-    override fun observeTenantListRows(query: String): Flow<List<com.rentzy.database.dao.TenantListRow>> = notUsed()
+    override fun observeTenantListRows(query: String, limit: Int): Flow<List<com.rentzy.database.dao.TenantListRow>> = notUsed()
     override suspend fun getTenantDetailRow(id: Long): com.rentzy.database.dao.TenantListRow? = notUsed()
     override suspend fun upsert(tenant: TenantEntity): Long = notUsed()
     override suspend fun delete(tenant: TenantEntity) = notUsed()

@@ -24,7 +24,7 @@ class TenantRepositoryTest {
     fun tenant_list_maps_rows() = runTest {
         val row = TenantListRow(1, "Siti Rahayu", "0812", "Kamar A3", "Kos Melati", BillStatus.LATE)
         val repo = repo(tenantDao = FakeTenantDao(listRows = listOf(row)))
-        val item = repo.observeTenantList("").first().single()
+        val item = repo.observeTenantList("", limit = 30).first().single()
         assertEquals("Kamar A3 · Kos Melati", item.unitLabel)
         assertEquals(BillStatus.LATE, item.paymentStatus)
     }
