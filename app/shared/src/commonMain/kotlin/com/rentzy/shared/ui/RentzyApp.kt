@@ -23,6 +23,7 @@ import androidx.savedstate.read
 import com.rentzy.bills_impl.domain.RefreshBillsUseCase
 import com.rentzy.bills_impl.presentation.BillsListScreen
 import com.rentzy.bills_impl.presentation.NewBillScreen
+import com.rentzy.design.component.RentzyPullRefresh
 import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.finance_impl.presentation.FinanceScreen
 import com.rentzy.home_impl.presentation.HomeScreen
@@ -62,6 +63,15 @@ private fun RentzyRoot(
     syncReminders: SyncRemindersUseCase = koinInject(),
 ) {
     LaunchedEffect(Unit) {
+        withContext(Dispatchers.Default) {
+            runCatching { refreshBills() }
+            runCatching { syncReminders() }
+        }
+    }
+
+    // Pull-to-refresh on the data tabs re-runs the same launch-time maintenance
+    // (regenerate due bills + resync reminders). Screen lists update reactively.
+    val refreshData: suspend () -> Unit = {
         withContext(Dispatchers.Default) {
             runCatching { refreshBills() }
             runCatching { syncReminders() }
@@ -143,27 +153,35 @@ private fun RentzyRoot(
                 )
             }
             composable(RentzyDestination.BERANDA.route) {
-                HomeScreen(
-                    onRecordPayment = { switchTab(RentzyDestination.TAGIHAN) },
-                    onAddExpense = { switchTab(RentzyDestination.KEUANGAN) },
-                    onNewBill = { navController.navigate("billForm?leaseId=0") },
-                    onOpenBills = { switchTab(RentzyDestination.TAGIHAN) },
-                    onAddProperty = { switchTab(RentzyDestination.PROPERTI) },
-                )
+                RentzyPullRefresh(onRefresh = refreshData) {
+                    HomeScreen(
+                        onRecordPayment = { switchTab(RentzyDestination.TAGIHAN) },
+                        onAddExpense = { switchTab(RentzyDestination.KEUANGAN) },
+                        onNewBill = { navController.navigate("billForm?leaseId=0") },
+                        onOpenBills = { switchTab(RentzyDestination.TAGIHAN) },
+                        onAddProperty = { switchTab(RentzyDestination.PROPERTI) },
+                    )
+                }
             }
             composable(RentzyDestination.PROPERTI.route) {
-                PropertyListScreen(
-                    onOpenProperty = { id -> navController.navigate("propertyDetail/$id") },
-                    onAddProperty = { navController.navigate("propertyForm?propertyId=0") },
-                )
+                RentzyPullRefresh(onRefresh = refreshData) {
+                    PropertyListScreen(
+                        onOpenProperty = { id -> navController.navigate("propertyDetail/$id") },
+                        onAddProperty = { navController.navigate("propertyForm?propertyId=0") },
+                    )
+                }
             }
             composable(RentzyDestination.TAGIHAN.route) {
-                BillsListScreen(
-                    onNewBill = { navController.navigate("billForm?leaseId=0") },
-                )
+                RentzyPullRefresh(onRefresh = refreshData) {
+                    BillsListScreen(
+                        onNewBill = { navController.navigate("billForm?leaseId=0") },
+                    )
+                }
             }
             composable(RentzyDestination.KEUANGAN.route) {
-                FinanceScreen()
+                RentzyPullRefresh(onRefresh = refreshData) {
+                    FinanceScreen()
+                }
             }
             composable(RentzyDestination.LAINNYA.route) {
                 SettingsScreen(onOpenTenants = { navController.navigate("tenants") })
