@@ -34,14 +34,17 @@ interface TenantDao {
     @Query(
         """
         SELECT t.id AS tenantId, t.name AS name, t.phone AS phone,
-               u.label AS unitLabel, p.name AS propertyName,
-               (SELECT b.status FROM bills b WHERE b.leaseId = l.id AND b.voided = 0
+               GROUP_CONCAT(u.label, ', ') AS unitLabel, p.name AS propertyName,
+               (SELECT b.status FROM bills b
+                JOIN leases bl ON b.leaseId = bl.id
+                WHERE bl.tenantId = t.id AND bl.status = 'ACTIVE' AND b.voided = 0
                 ORDER BY b.periodStart DESC LIMIT 1) AS latestBillStatus
         FROM tenants t
         LEFT JOIN leases l ON l.tenantId = t.id AND l.status = 'ACTIVE'
         LEFT JOIN units u ON l.unitId = u.id
         LEFT JOIN properties p ON u.propertyId = p.id
         WHERE t.name LIKE '%' || :query || '%' OR t.phone LIKE '%' || :query || '%'
+        GROUP BY t.id
         ORDER BY t.name COLLATE NOCASE ASC
         LIMIT :limit
         """,
@@ -54,14 +57,17 @@ interface TenantDao {
     @Query(
         """
         SELECT t.id AS tenantId, t.name AS name, t.phone AS phone,
-               u.label AS unitLabel, p.name AS propertyName,
-               (SELECT b.status FROM bills b WHERE b.leaseId = l.id AND b.voided = 0
+               GROUP_CONCAT(u.label, ', ') AS unitLabel, p.name AS propertyName,
+               (SELECT b.status FROM bills b
+                JOIN leases bl ON b.leaseId = bl.id
+                WHERE bl.tenantId = t.id AND bl.status = 'ACTIVE' AND b.voided = 0
                 ORDER BY b.periodStart DESC LIMIT 1) AS latestBillStatus
         FROM tenants t
         LEFT JOIN leases l ON l.tenantId = t.id AND l.status = 'ACTIVE'
         LEFT JOIN units u ON l.unitId = u.id
         LEFT JOIN properties p ON u.propertyId = p.id
         WHERE t.id = :id
+        GROUP BY t.id
         """,
     )
     suspend fun getTenantDetailRow(id: Long): TenantListRow?
