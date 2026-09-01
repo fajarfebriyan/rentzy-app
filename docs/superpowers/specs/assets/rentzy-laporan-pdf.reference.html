@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<!--
+  REFERENCE ONLY — the visual design for the finance report PDF.
+  Source: Claude Design project "Rentzy Laporan PDF.dc.html".
+  The canvas runtime tags (<x-dc>, <sc-if>, doc-page.js, support.js) have been
+  stripped; this is the static design markup kept as an implementation reference for
+  FinanceReportHtml. See 2026-09-01-finance-pdf-export-design.md.
+  Note: v1 drops the running "SALDO" column, opening/closing balance, the "SALDO AKHIR
+  KAS" card, owner/report-no meta, and the signature block (see the spec's Non-goals).
+-->
+<div style="font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1A1A1F;max-width:8.3in;margin:0 auto;padding:0.6in">
+
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:12px;border-bottom:2.5px solid #FF3D6A">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(150deg,#FF4E7A,#EC3350);display:flex;align-items:center;justify-content:center;flex:none">
+        <img src="./rentzy-mark-white.svg" alt="Rentzy" style="width:29px;height:auto;display:block">
+      </div>
+      <div>
+        <div style="font-size:23px;font-weight:800;letter-spacing:-.7px;line-height:1">Rentzy</div>
+        <div style="font-size:9.5px;font-weight:600;color:#8A8A94;letter-spacing:.3px;margin-top:2px">Kelola sewaan Anda</div>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1.6px;color:#FF3D6A">LAPORAN KEUANGAN</div>
+      <div style="font-size:13px;font-weight:700;margin-top:2px">Periode Agustus 2026</div>
+      <div style="font-size:9.5px;font-weight:500;color:#8A8A94;margin-top:1px">Dicetak 1 Sep 2026 · 09.41 WIB</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:#E7E7EB;border:1px solid #E7E7EB;border-radius:10px;overflow:hidden;margin:18px 0 0">
+    <div style="background:#fff;padding:11px 14px">
+      <div style="font-size:8.5px;font-weight:700;letter-spacing:1.1px;color:#9A9AA2">PROPERTI</div>
+      <div style="font-size:13.5px;font-weight:700;margin-top:3px">Kos Melati</div>
+      <div style="font-size:9.5px;font-weight:500;color:#6B6B72;margin-top:1px">Jl. Melati No. 14, Depok · 8 unit</div>
+    </div>
+    <div style="background:#fff;padding:11px 14px">
+      <div style="font-size:8.5px;font-weight:700;letter-spacing:1.1px;color:#9A9AA2">PERIODE</div>
+      <div style="font-size:13.5px;font-weight:700;margin-top:3px">Agustus 2026</div>
+      <div style="font-size:9.5px;font-weight:500;color:#6B6B72;margin-top:1px">15 transaksi tercatat</div>
+    </div>
+    <div style="background:#fff;padding:11px 14px">
+      <div style="font-size:8.5px;font-weight:700;letter-spacing:1.1px;color:#9A9AA2">DICETAK</div>
+      <div style="font-size:13.5px;font-weight:700;margin-top:3px">1 Sep 2026</div>
+      <div style="font-size:9.5px;font-weight:500;color:#6B6B72;margin-top:1px">09.41 WIB</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-top:10px">
+    <div style="flex:1;border:1px solid #BBF7D0;background:#F0FDF4;border-radius:10px;padding:11px 13px">
+      <div style="font-size:9px;font-weight:700;color:#15803D;letter-spacing:.4px">TOTAL UANG MASUK</div>
+      <div style="font-size:17px;font-weight:800;color:#166534;margin-top:2px">Rp 9.400.000</div>
+    </div>
+    <div style="flex:1;border:1px solid #FECACA;background:#FEF2F2;border-radius:10px;padding:11px 13px">
+      <div style="font-size:9px;font-weight:700;color:#B42318;letter-spacing:.4px">TOTAL UANG KELUAR</div>
+      <div style="font-size:17px;font-weight:800;color:#991B1B;margin-top:2px">Rp 3.570.000</div>
+    </div>
+    <div style="flex:1;border-radius:10px;padding:11px 13px;background:linear-gradient(150deg,#FF4E7A,#EC3350);color:#fff">
+      <div style="font-size:9px;font-weight:700;letter-spacing:.4px;opacity:.9">LABA BERSIH</div>
+      <div style="font-size:17px;font-weight:800;margin-top:2px">Rp 5.830.000</div>
+    </div>
+  </div>
+
+  <div style="font-size:10px;font-weight:700;letter-spacing:1.4px;color:#FF3D6A;margin:22px 0 8px">DETAIL CATATAN KELUAR MASUK UANG</div>
+
+  <table style="width:100%;border-collapse:collapse;font-size:9.8px">
+    <thead>
+      <tr style="background:#1A1A1F;color:#fff">
+        <th style="text-align:left;padding:7px 8px;font-weight:700;font-size:8.5px;letter-spacing:.7px;width:52px">TANGGAL</th>
+        <th style="text-align:left;padding:7px 8px;font-weight:700;font-size:8.5px;letter-spacing:.7px">KETERANGAN</th>
+        <th style="text-align:left;padding:7px 8px;font-weight:700;font-size:8.5px;letter-spacing:.7px;width:130px">UNIT / PENYEWA</th>
+        <th style="text-align:left;padding:7px 8px;font-weight:700;font-size:8.5px;letter-spacing:.7px;width:82px">KATEGORI</th>
+        <th style="text-align:right;padding:7px 8px;font-weight:700;font-size:8.5px;letter-spacing:.7px;width:92px">MASUK</th>
+        <th style="text-align:right;padding:7px 8px;font-weight:700;font-size:8.5px;letter-spacing:.7px;width:92px">KELUAR</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #F1F2F5">
+        <td style="padding:6.5px 8px;color:#6B6B72">02 Agu</td>
+        <td style="padding:6.5px 8px;font-weight:600">Sewa Agustus 2026</td>
+        <td style="padding:6.5px 8px;color:#6B6B72">Kamar A2 · Sari Indah</td>
+        <td style="padding:6.5px 8px;color:#6B6B72">Sewa</td>
+        <td style="padding:6.5px 8px;text-align:right;font-weight:700;color:#166534">850.000</td>
+        <td style="padding:6.5px 8px;text-align:right;color:#D0D0D6">–</td>
+      </tr>
+      <tr style="border-bottom:1px solid #F1F2F5">
+        <td style="padding:6.5px 8px;color:#6B6B72">04 Agu</td>
+        <td style="padding:6.5px 8px;font-weight:600">Tagihan listrik &amp; air Juli</td>
+        <td style="padding:6.5px 8px;color:#6B6B72">Seluruh properti</td>
+        <td style="padding:6.5px 8px;color:#6B6B72">Operasional</td>
+        <td style="padding:6.5px 8px;text-align:right;color:#D0D0D6">–</td>
+        <td style="padding:6.5px 8px;text-align:right;font-weight:700;color:#B42318">640.000</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr style="background:#F7F7F9;border-top:2px solid #1A1A1F">
+        <td colspan="4" style="padding:9px 8px;font-weight:800;font-size:10px">TOTAL AGUSTUS 2026</td>
+        <td style="padding:9px 8px;text-align:right;font-weight:800;font-size:10.5px;color:#166534">9.400.000</td>
+        <td style="padding:9px 8px;text-align:right;font-weight:800;font-size:10.5px;color:#B42318">3.570.000</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div style="margin-top:16px;border-left:3px solid #FF3D6A;padding:2px 0 2px 12px">
+    <div style="font-size:9px;font-weight:700;letter-spacing:1.1px;color:#9A9AA2">CATATAN</div>
+    <div style="font-size:9.8px;font-weight:500;color:#4A4A52;line-height:1.55;margin-top:4px">Nilai dalam Rupiah (IDR). Tunggakan yang belum dibayar tidak dihitung sebagai uang masuk.</div>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding-top:8px;border-top:1px solid #E7E7EB;font-size:8.5px;font-weight:600;color:#9A9AA2">
+    <span>Dibuat otomatis oleh Rentzy · Kos Melati · Agustus 2026</span>
+  </div>
+
+</div>
+</body>
+</html>
