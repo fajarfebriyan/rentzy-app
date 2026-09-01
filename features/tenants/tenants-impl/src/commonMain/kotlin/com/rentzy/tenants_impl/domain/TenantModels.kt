@@ -23,7 +23,7 @@ data class TenantListItem(
     val paymentStatus: BillStatus?,
 )
 
-/** The active lease shown on the tenant detail (09). */
+/** One active lease shown on the tenant detail (09). A tenant may hold several at once. */
 data class ActiveLease(
     val leaseId: Long,
     val unitLabel: String,
@@ -32,11 +32,11 @@ data class ActiveLease(
     val startDate: LocalDate,
 )
 
-/** Everything the tenant-detail screen (09) shows. */
+/** Everything the tenant-detail screen (09) shows. [activeLeases] is empty when none are active. */
 data class TenantDetail(
     val tenant: Tenant,
     val unitSubtitle: String?,
-    val activeLease: ActiveLease?,
+    val activeLeases: List<ActiveLease>,
 )
 
 /** A vacant unit option for the lease form (10). */

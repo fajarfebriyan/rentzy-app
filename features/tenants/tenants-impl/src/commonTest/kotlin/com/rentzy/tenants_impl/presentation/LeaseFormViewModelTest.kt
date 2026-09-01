@@ -46,7 +46,7 @@ class LeaseFormViewModelTest {
         )
         val leaseDao = FakeLeaseDao()
         val leaseRepo = LeaseRepository(leaseDao, unitDao, FakeBillRefresher())
-        val tenantRepo = TenantRepository(FakeTenantDao(), FakeLeaseDao(), TenantMapper())
+        val tenantRepo = TenantRepository(FakeTenantDao(), FakeLeaseDao(), com.rentzy.tenants_impl.data.FakeUnitDao(), TenantMapper())
         val vm = LeaseFormViewModel(
             dispatchers,
             ObserveVacantUnitsUseCase(leaseRepo),

@@ -107,14 +107,16 @@ private fun TenantDetailBody(detail: TenantDetail, currency: String, strings: Te
             t.idNumber?.let { InfoRow(strings.idLabel, maskId(it), divider = false) }
         }
 
-        // active lease
-        detail.activeLease?.let { lease ->
+        // active lease(s) — a tenant may rent several units at once
+        if (detail.activeLeases.isNotEmpty()) {
             SectionLabel(strings.activeLeaseSection)
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(tokens.surfaceElevated).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(8.dp).height(36.dp).clip(RoundedCornerShape(5.dp)).background(tokens.success))
-                Column(Modifier.padding(start = 12.dp)) {
-                    Text("${lease.unitLabel} · ${formatCurrency(lease.rentAmount, currency)}${strings.rentSuffix(lease.billingPeriod)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                    Text("${strings.shortDate(lease.startDate)} – ${strings.now}", style = MaterialTheme.typography.bodySmall, color = tokens.mutedText)
+            detail.activeLeases.forEach { lease ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(tokens.surfaceElevated).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(8.dp).height(36.dp).clip(RoundedCornerShape(5.dp)).background(tokens.success))
+                    Column(Modifier.padding(start = 12.dp)) {
+                        Text("${lease.unitLabel} · ${formatCurrency(lease.rentAmount, currency)}${strings.rentSuffix(lease.billingPeriod)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                        Text("${strings.shortDate(lease.startDate)} – ${strings.now}", style = MaterialTheme.typography.bodySmall, color = tokens.mutedText)
+                    }
                 }
             }
         }

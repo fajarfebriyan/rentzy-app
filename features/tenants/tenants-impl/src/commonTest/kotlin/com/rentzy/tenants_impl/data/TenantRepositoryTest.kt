@@ -6,6 +6,7 @@ import com.rentzy.baseclass.domain.LeaseStatus
 import com.rentzy.database.dao.TenantListRow
 import com.rentzy.database.entity.LeaseEntity
 import com.rentzy.database.entity.TenantEntity
+import com.rentzy.database.entity.UnitEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -18,7 +19,8 @@ class TenantRepositoryTest {
     private fun repo(
         tenantDao: FakeTenantDao = FakeTenantDao(),
         leaseDao: FakeLeaseDao = FakeLeaseDao(),
-    ) = TenantRepository(tenantDao, leaseDao, TenantMapper())
+        unitDao: FakeUnitDao = FakeUnitDao(),
+    ) = TenantRepository(tenantDao, leaseDao, unitDao, TenantMapper())
 
     @Test
     fun tenant_list_maps_rows() = runTest {
@@ -41,15 +43,43 @@ class TenantRepositoryTest {
     @Test
     fun tenant_detail_includes_active_lease() = runTest {
         val tenant = TenantEntity(id = 1, name = "Siti", phone = "0812")
+        val unit = UnitEntity(id = 4, propertyId = 1, label = "Kamar A3")
         val lease = LeaseEntity(
             id = 7, unitId = 4, tenantId = 1, startDate = LocalDate(2026, 2, 22),
             rentAmount = 850_000.0, billingPeriod = BillingPeriod.MONTHLY, status = LeaseStatus.ACTIVE,
         )
-        val repo = repo(FakeTenantDao(initial = listOf(tenant)), FakeLeaseDao(initial = listOf(lease)))
+        val repo = repo(
+            FakeTenantDao(initial = listOf(tenant)),
+            FakeLeaseDao(initial = listOf(lease)),
+            FakeUnitDao(initial = listOf(unit)),
+        )
         val detail = repo.getTenantDetail(1)!!
         assertEquals("Siti", detail.tenant.name)
-        assertEquals(7, detail.activeLease!!.leaseId)
-        assertEquals(850_000.0, detail.activeLease!!.rentAmount)
+        val active = detail.activeLeases.single()
+        assertEquals(7, active.leaseId)
+        assertEquals(850_000.0, active.rentAmount)
+        assertEquals("Kamar A3", active.unitLabel)
+    }
+
+    @Test
+    fun tenant_detail_lists_all_active_leases() = runTest {
+        val tenant = TenantEntity(id = 1, name = "Siti", phone = "0812")
+        val units = listOf(
+            UnitEntity(id = 4, propertyId = 1, label = "Kamar A3"),
+            UnitEntity(id = 5, propertyId = 1, label = "Kamar B1"),
+        )
+        val leases = listOf(
+            LeaseEntity(id = 7, unitId = 4, tenantId = 1, startDate = LocalDate(2026, 1, 1), rentAmount = 850_000.0, status = LeaseStatus.ACTIVE),
+            LeaseEntity(id = 8, unitId = 5, tenantId = 1, startDate = LocalDate(2026, 2, 1), rentAmount = 900_000.0, status = LeaseStatus.ACTIVE),
+        )
+        val repo = repo(
+            FakeTenantDao(initial = listOf(tenant)),
+            FakeLeaseDao(initial = leases),
+            FakeUnitDao(initial = units),
+        )
+        val active = repo.getTenantDetail(1)!!.activeLeases
+        assertEquals(2, active.size)
+        assertEquals(listOf("Kamar A3", "Kamar B1"), active.map { it.unitLabel })
     }
 
     @Test

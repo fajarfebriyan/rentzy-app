@@ -23,7 +23,7 @@ import org.koin.dsl.module
 
 val tenantsModule: Module = module {
     single { TenantMapper() }
-    single { TenantRepository(get(), get(), get()) }
+    single { TenantRepository(get(), get(), get(), get()) }
     single { LeaseRepository(get(), get(), get()) }
     single<LeaseEnder> { LeaseEnderImpl(get()) }
 

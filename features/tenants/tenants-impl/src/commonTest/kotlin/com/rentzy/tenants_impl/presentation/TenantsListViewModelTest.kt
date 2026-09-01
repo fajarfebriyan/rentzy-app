@@ -35,7 +35,7 @@ class TenantsListViewModelTest {
     @AfterTest fun teardown() = Dispatchers.resetMain()
 
     private fun vm(rows: List<TenantListRow>): TenantsListViewModel {
-        val repo = TenantRepository(FakeTenantDao(listRows = rows), com.rentzy.tenants_impl.data.FakeLeaseDao(), TenantMapper())
+        val repo = TenantRepository(FakeTenantDao(listRows = rows), com.rentzy.tenants_impl.data.FakeLeaseDao(), com.rentzy.tenants_impl.data.FakeUnitDao(), TenantMapper())
         return TenantsListViewModel(dispatchers, ObserveTenantListUseCase(repo))
     }
 

@@ -32,7 +32,7 @@ class TenantFormViewModelTest {
 
     private fun vm(tenantId: Long = 0): Pair<TenantFormViewModel, FakeTenantDao> {
         val dao = FakeTenantDao()
-        val repo = TenantRepository(dao, FakeLeaseDao(), TenantMapper())
+        val repo = TenantRepository(dao, FakeLeaseDao(), com.rentzy.tenants_impl.data.FakeUnitDao(), TenantMapper())
         return TenantFormViewModel(dispatchers, GetTenantUseCase(repo), SaveTenantUseCase(repo), tenantId) to dao
     }
 

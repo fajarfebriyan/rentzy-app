@@ -5,6 +5,7 @@ import com.rentzy.baseclass.state.Resource
 import com.rentzy.database.entity.TenantEntity
 import com.rentzy.tenants_impl.data.FakeLeaseDao
 import com.rentzy.tenants_impl.data.FakeTenantDao
+import com.rentzy.tenants_impl.data.FakeUnitDao
 import com.rentzy.tenants_impl.data.TenantMapper
 import com.rentzy.tenants_impl.data.TenantRepository
 import com.rentzy.tenants_impl.domain.GetTenantDetailUseCase
@@ -31,7 +32,7 @@ class TenantDetailViewModelTest {
 
     @Test
     fun loads_tenant_detail_success() = runTest {
-        val repo = TenantRepository(FakeTenantDao(initial = listOf(TenantEntity(id = 1, name = "Siti", phone = "0812"))), FakeLeaseDao(), TenantMapper())
+        val repo = TenantRepository(FakeTenantDao(initial = listOf(TenantEntity(id = 1, name = "Siti", phone = "0812"))), FakeLeaseDao(), FakeUnitDao(), TenantMapper())
         val vm = TenantDetailViewModel(dispatchers, GetTenantDetailUseCase(repo), 1)
         advanceUntilIdle()
         assertTrue(vm.state.value.detail is Resource.Success)
