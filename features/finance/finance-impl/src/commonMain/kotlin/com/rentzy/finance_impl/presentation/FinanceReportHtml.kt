@@ -49,11 +49,13 @@ object FinanceReportHtml {
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=595">
 <style>
-  @page { size: A4; margin: 0; }
+  /* Vertical margin lives on @page so every page gets it, not just the first/last (Android
+     honours this; iOS insets UIPrintPageRenderer's printableRect by the same amount). */
+  @page { size: A4; margin: 24pt 0; }
   * { box-sizing: border-box; }
   html, body { margin:0; background:#fff; }
   body { font-family:-apple-system,system-ui,"Helvetica Neue",Roboto,Arial,sans-serif; color:#1A1A1F; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .doc { padding:32px 28px; }
+  .doc { padding:8px 28px; }
   table { width:100%; border-collapse:collapse; font-size:9.8px; }
   tr { break-inside:avoid; page-break-inside:avoid; }
   thead { display:table-header-group; }

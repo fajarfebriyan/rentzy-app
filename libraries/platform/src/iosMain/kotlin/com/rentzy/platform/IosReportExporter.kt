@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import platform.CoreGraphics.CGRectInset
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSError
@@ -54,7 +55,8 @@ class IosReportExporter : ReportExporter {
             renderer.addPrintFormatter(webView.viewPrintFormatter(), startingAtPageAtIndex = 0)
             // paperRect/printableRect are read-only properties; KVC is the documented way to set them.
             renderer.setValue(NSValue.valueWithCGRect(page), forKey = "paperRect")
-            renderer.setValue(NSValue.valueWithCGRect(page), forKey = "printableRect")
+            // UIPrintPageRenderer ignores CSS @page margins; inset vertically so every page has them.
+            renderer.setValue(NSValue.valueWithCGRect(CGRectInset(page, 0.0, PAGE_MARGIN_PT)), forKey = "printableRect")
 
             val pdf = NSMutableData()
             UIGraphicsBeginPDFContextToData(pdf, page, null)
@@ -98,6 +100,7 @@ class IosReportExporter : ReportExporter {
     private companion object {
         const val A4_WIDTH_PT = 595.2
         const val A4_HEIGHT_PT = 841.8
+        const val PAGE_MARGIN_PT = 24.0 // matches the HTML's @page vertical margin
         const val LOAD_TIMEOUT_MS = 20_000L
     }
 }
