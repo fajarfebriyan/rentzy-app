@@ -50,3 +50,49 @@ data class FinancePropertyOption(val id: Long, val name: String)
 
 /** The month a report covers (1..12). Stepped by the month picker on Laporan. */
 data class ReportRange(val year: Int, val month: Int)
+
+/** One rent payment for the report PDF's cash-book table (payment → lease → unit + tenant). */
+data class IncomeLedgerItem(
+    val date: LocalDate,
+    val amount: Double,
+    val unitLabel: String,
+    val tenantName: String,
+    val note: String?,
+)
+
+/** Raw rows behind a report PDF for one month + property filter. */
+data class ReportLedger(
+    val expenses: List<ExpenseListItem>,
+    val income: List<IncomeLedgerItem>,
+    /** The filtered property's address; null for "all properties" or a blank address. */
+    val propertyAddress: String?,
+)
+
+/** Whether a ledger line is money in or money out. */
+enum class LedgerDirection { IN, OUT }
+
+/** One row in the PDF's cash-book table. Labels are already localized by the assembler. */
+data class LedgerEntry(
+    val date: LocalDate,
+    val description: String,
+    val unitOrProperty: String,
+    val category: String,
+    val amount: Double,
+    val direction: LedgerDirection,
+)
+
+/** Header/meta block of the report PDF. All fields already localized. */
+data class FinanceReportMeta(
+    val propertyName: String,      // a property's name, or "Seluruh properti"
+    val propertyDetail: String?,   // address when a single property is filtered, else null
+    val periodLabel: String,       // e.g. "Agustus 2026"
+    val printedLabel: String,      // e.g. "1 Sep 2026 · 09.41"
+    val transactionCount: Int,
+)
+
+/** Everything FinanceReportHtml needs to render one report. */
+data class FinanceReport(
+    val summary: ReportSummary,
+    val entries: List<LedgerEntry>,
+    val meta: FinanceReportMeta,
+)
