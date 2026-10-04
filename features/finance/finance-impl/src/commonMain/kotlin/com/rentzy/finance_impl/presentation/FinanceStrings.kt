@@ -52,10 +52,7 @@ class FinanceStrings(private val lang: AppLanguage) {
     val expenseLabel get() = t("Expenses", "Pengeluaran")
     val netLabel get() = t("Net profit", "Laba bersih")
     val perCategory get() = t("Expenses by category", "Pengeluaran per kategori")
-    val exportExcel get() = t("Excel", "Excel")
     val exportPdf get() = t("PDF", "PDF")
-    val shareReport get() = t("Share report", "Bagikan laporan")
-    val comingSoon get() = t("Coming soon", "Segera hadir")
     val generatingPdf get() = t("Preparing PDF…", "Menyiapkan PDF…")
     val exportFailed get() = t("Couldn't create the PDF. Please try again.", "Gagal membuat PDF. Coba lagi.")
 

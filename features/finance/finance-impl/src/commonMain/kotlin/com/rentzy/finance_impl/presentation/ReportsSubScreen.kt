@@ -65,13 +65,27 @@ fun ReportsSubScreen(
         when (val report = state.report) {
             Resource.Uninitialized, Resource.Loading, Resource.Empty -> RentzyLoading(Modifier.fillMaxWidth().height(200.dp))
             is Resource.Error -> Text(report.throwable.message ?: "", color = tokens.danger)
-            is Resource.Success -> ReportBody(report.data, strings, currency)
+            is Resource.Success -> ReportBody(
+                report = report.data,
+                strings = strings,
+                currency = currency,
+                exporting = state.exporting,
+                exportError = state.exportError,
+                onExport = { viewModel.exportPdf(strings, currency) },
+            )
         }
     }
 }
 
 @Composable
-private fun ReportBody(report: ReportSummary, strings: FinanceStrings, currency: String) {
+private fun ReportBody(
+    report: ReportSummary,
+    strings: FinanceStrings,
+    currency: String,
+    exporting: Boolean,
+    exportError: Boolean,
+    onExport: () -> Unit,
+) {
     val tokens = RentzyTheme.tokens
     // Income + Expense cards
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -88,14 +102,16 @@ private fun ReportBody(report: ReportSummary, strings: FinanceStrings, currency:
             Text(formatCurrency(report.net, currency), color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
         }
     }
-    // Category bars
-    Column(Modifier.fillMaxWidth().clip(tokens.cardShape).background(tokens.surfaceElevated).padding(16.dp)) {
-        Text(strings.perCategory, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(12.dp))
-        report.categories.forEach { bar -> CategoryBar(bar, strings, currency) }
+    // Category bars — hidden entirely when there are no expenses to break down
+    if (report.categories.isNotEmpty()) {
+        Column(Modifier.fillMaxWidth().clip(tokens.cardShape).background(tokens.surfaceElevated).padding(16.dp)) {
+            Text(strings.perCategory, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(12.dp))
+            report.categories.forEach { bar -> CategoryBar(bar, strings, currency) }
+        }
     }
-    // Disabled export row
-    ExportRow(strings)
+    // PDF export — the preview it opens offers share/save
+    ExportRow(strings, exporting, exportError, onExport)
 }
 
 @Composable
@@ -113,27 +129,24 @@ private fun CategoryBar(bar: CategoryBreakdown, strings: FinanceStrings, currenc
 }
 
 @Composable
-private fun ExportRow(strings: FinanceStrings) {
+private fun ExportRow(strings: FinanceStrings, exporting: Boolean, exportError: Boolean, onExport: () -> Unit) {
     Column {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            DisabledExportButton(Modifier.weight(1f), strings.exportExcel, Color(0xFFDCFCE7), Color(0xFF15803D), strings.comingSoon)
-            DisabledExportButton(Modifier.weight(1f), strings.exportPdf, Color(0xFFFEE2E2), Color(0xFFDC2626), strings.comingSoon)
+        Box(
+            Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(14.dp))
+                .background(Color(0xFFFEE2E2).copy(alpha = if (exporting) 0.6f else 1f))
+                .clickable(enabled = !exporting, onClick = onExport),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                if (exporting) strings.generatingPdf else strings.exportPdf,
+                color = Color(0xFFDC2626),
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelMedium,
+            )
         }
-        Spacer(Modifier.height(10.dp))
-        DisabledExportButton(Modifier.fillMaxWidth(), strings.shareReport, MaterialTheme.colorScheme.primary, Color.White, strings.comingSoon)
-    }
-}
-
-@Composable
-private fun DisabledExportButton(modifier: Modifier, label: String, bg: Color, fg: Color, hint: String) {
-    // Rendered per design but non-functional: reduced opacity + no click handler.
-    Box(
-        modifier.height(50.dp).clip(RoundedCornerShape(14.dp)).background(bg.copy(alpha = 0.45f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(label, color = fg.copy(alpha = 0.7f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-            Text(hint, color = fg.copy(alpha = 0.6f), style = MaterialTheme.typography.labelSmall)
+        if (exportError) {
+            Spacer(Modifier.height(6.dp))
+            Text(strings.exportFailed, color = RentzyTheme.tokens.danger, style = MaterialTheme.typography.labelSmall)
         }
     }
 }
