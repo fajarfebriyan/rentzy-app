@@ -10,4 +10,8 @@ data class ReportsState(
     val propertyId: Long? = null,
     val propertyOptions: List<FinancePropertyOption> = emptyList(),
     val report: Resource<ReportSummary> = Resource.Uninitialized,
+    /** A PDF is being generated; the export button shows progress and ignores taps. */
+    val exporting: Boolean = false,
+    /** The last export failed; shown under the export button until the next attempt. */
+    val exportError: Boolean = false,
 )

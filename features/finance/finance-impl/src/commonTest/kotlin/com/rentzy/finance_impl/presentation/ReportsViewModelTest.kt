@@ -1,8 +1,10 @@
 package com.rentzy.finance_impl.presentation
 
 import com.rentzy.baseclass.coroutine.CoroutineDispatchers
+import com.rentzy.baseclass.domain.AppLanguage
 import com.rentzy.baseclass.state.Resource
 import com.rentzy.database.dao.CategoryTotalRow
+import com.rentzy.database.dao.PaymentLedgerRow
 import com.rentzy.finance_impl.data.ExpenseMapper
 import com.rentzy.finance_impl.data.FakeExpenseDao
 import com.rentzy.finance_impl.data.FakePaymentDao
@@ -10,6 +12,7 @@ import com.rentzy.finance_impl.data.FakePropertyDao
 import com.rentzy.finance_impl.data.FinanceRepository
 import com.rentzy.finance_impl.data.ReportBuilder
 import com.rentzy.finance_impl.domain.BuildReportUseCase
+import com.rentzy.finance_impl.domain.LoadReportLedgerUseCase
 import com.rentzy.finance_impl.domain.ObservePropertyOptionsUseCase
 import com.rentzy.finance_api.model.ReportRange
 import kotlinx.coroutines.Dispatchers
@@ -17,40 +20,47 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ReportsViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val dispatchers = object : CoroutineDispatchers {
         override val main = testDispatcher; override val io = testDispatcher
         override val default = testDispatcher; override val unconfined = Dispatchers.Unconfined
     }
+    private val strings = FinanceStrings(AppLanguage.ID)
 
-    private fun vm() = ReportsViewModel(
+    private fun repo(
+        expenseDao: FakeExpenseDao = FakeExpenseDao(
+            expenseTotal = 2_720_000.0,
+            categoryTotals = listOf(CategoryTotalRow("MAINTENANCE", 2_720_000.0)),
+        ),
+        paymentDao: FakePaymentDao = FakePaymentDao(income = 18_400_000.0),
+    ) = FinanceRepository(expenseDao, paymentDao, FakePropertyDao(), ExpenseMapper(), ReportBuilder())
+
+    private fun vm(
+        repo: FinanceRepository = repo(),
+        exporter: FakeReportExporter = FakeReportExporter(),
+        previewer: FakeFilePreviewer = FakeFilePreviewer(),
+    ) = ReportsViewModel(
         dispatchers,
-        BuildReportUseCase(
-            FinanceRepository(
-                FakeExpenseDao(
-                    expenseTotal = 2_720_000.0,
-                    categoryTotals = listOf(CategoryTotalRow("MAINTENANCE", 2_720_000.0)),
-                ),
-                FakePaymentDao(income = 18_400_000.0),
-                FakePropertyDao(),
-                ExpenseMapper(), ReportBuilder(),
-            ),
-        ),
-        ObservePropertyOptionsUseCase(
-            FinanceRepository(
-                FakeExpenseDao(), FakePaymentDao(), FakePropertyDao(),
-                ExpenseMapper(), ReportBuilder(),
-            ),
-        ),
+        BuildReportUseCase(repo),
+        ObservePropertyOptionsUseCase(repo),
+        LoadReportLedgerUseCase(repo),
+        exporter,
+        previewer,
         initialMonth = ReportRange(2026, 8),
+        now = { LocalDateTime(2026, 9, 1, 9, 41) },
     )
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test fun loads_report_with_net() = runTest(testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -59,7 +69,6 @@ class ReportsViewModelTest {
         assertEquals(15_680_000.0, report.data.net)
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test fun stepping_the_month_reloads() = runTest(testDispatcher) {
         val vm = vm()
         advanceUntilIdle()
@@ -69,24 +78,17 @@ class ReportsViewModelTest {
         assertTrue(vm.state.value.report is Resource.Success)
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test fun selecting_a_property_reloads_with_property_scoped_totals() = runTest(testDispatcher) {
-        val repo = FinanceRepository(
-            FakeExpenseDao(
-                expenseTotal = 2_720_000.0,
-                propertyExpenseTotal = 1_000_000.0,
-                categoryTotals = listOf(CategoryTotalRow("MAINTENANCE", 2_720_000.0)),
-                propertyCategoryTotals = listOf(CategoryTotalRow("TAX", 1_000_000.0)),
+        val vm = vm(
+            repo = repo(
+                expenseDao = FakeExpenseDao(
+                    expenseTotal = 2_720_000.0,
+                    propertyExpenseTotal = 1_000_000.0,
+                    categoryTotals = listOf(CategoryTotalRow("MAINTENANCE", 2_720_000.0)),
+                    propertyCategoryTotals = listOf(CategoryTotalRow("TAX", 1_000_000.0)),
+                ),
+                paymentDao = FakePaymentDao(income = 18_400_000.0, propertyIncome = 5_000_000.0),
             ),
-            FakePaymentDao(income = 18_400_000.0, propertyIncome = 5_000_000.0),
-            FakePropertyDao(),
-            ExpenseMapper(), ReportBuilder(),
-        )
-        val vm = ReportsViewModel(
-            dispatchers,
-            BuildReportUseCase(repo),
-            ObservePropertyOptionsUseCase(repo),
-            initialMonth = ReportRange(2026, 8),
         )
         advanceUntilIdle()
         vm.onPropertySelect(5L)
@@ -96,5 +98,47 @@ class ReportsViewModelTest {
         assertEquals(5_000_000.0, report.data.income)
         assertEquals(1_000_000.0, report.data.expense)
         assertEquals(4_000_000.0, report.data.net)
+    }
+
+    @Test fun export_pdf_renders_the_report_and_previews_the_file() = runTest(testDispatcher) {
+        val exporter = FakeReportExporter()
+        val previewer = FakeFilePreviewer()
+        val vm = vm(
+            repo = repo(
+                paymentDao = FakePaymentDao(
+                    income = 850_000.0,
+                    ledger = listOf(PaymentLedgerRow(LocalDate(2026, 8, 20), 850_000.0, "Kamar A3", "Siti", null)),
+                ),
+            ),
+            exporter = exporter,
+            previewer = previewer,
+        )
+        advanceUntilIdle()
+
+        vm.exportPdf(strings, currencyCode = "IDR")
+        assertTrue(vm.state.value.exporting)
+        advanceUntilIdle()
+
+        assertEquals("Rentzy-Laporan-2026-08.pdf", exporter.lastFileName)
+        assertContains(exporter.lastHtml, "LAPORAN KEUANGAN")
+        assertContains(exporter.lastHtml, "Kamar A3 · Siti")
+        assertContains(exporter.lastHtml, "Seluruh properti")          // no property filter
+        assertContains(exporter.lastHtml, "1 Sep 2026 · 09.41")         // injected clock
+        assertEquals("/cache/Rentzy-Laporan-2026-08.pdf" to "application/pdf", previewer.presented)
+        assertFalse(vm.state.value.exporting)
+        assertFalse(vm.state.value.exportError)
+    }
+
+    @Test fun export_failure_sets_the_error_flag_and_skips_preview() = runTest(testDispatcher) {
+        val previewer = FakeFilePreviewer()
+        val vm = vm(exporter = FakeReportExporter(failWith = IllegalStateException("boom")), previewer = previewer)
+        advanceUntilIdle()
+
+        vm.exportPdf(strings, currencyCode = "IDR")
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.exportError)
+        assertFalse(vm.state.value.exporting)
+        assertNull(previewer.presented)
     }
 }

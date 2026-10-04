@@ -5,18 +5,32 @@ import com.rentzy.baseclass.coroutine.CoroutineDispatchers
 import com.rentzy.baseclass.state.Resource
 import com.rentzy.baseclass.viewmodel.BaseViewModel
 import com.rentzy.finance_impl.data.FinanceDates
+import com.rentzy.finance_impl.data.FinanceReportHtml
 import com.rentzy.finance_impl.domain.BuildReportUseCase
+import com.rentzy.finance_impl.domain.LoadReportLedgerUseCase
 import com.rentzy.finance_impl.domain.ObservePropertyOptionsUseCase
 import com.rentzy.finance_api.model.ReportRange
+import com.rentzy.platform.FilePreviewer
+import com.rentzy.platform.ReportExporter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Clock
 
 class ReportsViewModel(
     private val dispatchers: CoroutineDispatchers,
     private val buildReport: BuildReportUseCase,
     private val observePropertyOptions: ObservePropertyOptionsUseCase,
+    private val loadLedger: LoadReportLedgerUseCase,
+    private val exporter: ReportExporter,
+    private val previewer: FilePreviewer,
     initialMonth: ReportRange = FinanceDates.currentMonth(),
+    private val now: () -> LocalDateTime = {
+        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+    },
 ) : BaseViewModel<ReportsState>(ReportsState(range = initialMonth)) {
 
     private var loadJob: Job? = null
@@ -48,4 +62,42 @@ class ReportsViewModel(
     fun onPrevMonth() { setState { copy(range = FinanceDates.prev(range)) }; load() }
     fun onNextMonth() { setState { copy(range = FinanceDates.next(range)) }; load() }
     fun onPropertySelect(propertyId: Long?) { setState { copy(propertyId = propertyId) }; load() }
+
+    /**
+     * Builds the month's report as a PDF and opens the native preview (share/save live there).
+     * [strings] and [currencyCode] come from the screen so the document matches the UI language.
+     */
+    fun exportPdf(strings: FinanceStrings, currencyCode: String) {
+        val summary = (currentState.report as? Resource.Success)?.data ?: return
+        if (currentState.exporting) return
+        val range = currentState.range
+        val propertyId = currentState.propertyId
+        val propertyName = currentState.propertyOptions.firstOrNull { it.id == propertyId }?.name
+            ?: strings.allPropertiesLong
+        setState { copy(exporting = true, exportError = false) }
+        viewModelScope.launch(dispatchers.io) {
+            runCatching {
+                val ledger = loadLedger(LoadReportLedgerUseCase.Params(range, propertyId))
+                val report = FinanceReportAssembler.assemble(
+                    summary = summary,
+                    ledger = ledger,
+                    range = range,
+                    propertyName = propertyName,
+                    printedLabel = strings.printedAt(now()),
+                    strings = strings,
+                )
+                val html = FinanceReportHtml.build(report, strings, currencyCode)
+                val path = exporter.exportPdf(strings.reportFileName(range), html)
+                previewer.present(path, PDF_MIME_TYPE)
+            }.onFailure { error ->
+                if (error is CancellationException) return@onFailure
+                setState { copy(exportError = true) }
+            }
+            setState { copy(exporting = false) }
+        }
+    }
+
+    private companion object {
+        const val PDF_MIME_TYPE = "application/pdf"
+    }
 }

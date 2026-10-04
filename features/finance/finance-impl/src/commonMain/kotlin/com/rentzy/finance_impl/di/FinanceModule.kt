@@ -42,5 +42,5 @@ val financeModule = module {
     viewModel { (expenseId: Long) ->
         AddExpenseViewModel(get(), get(), get(), get(), get(), expenseId)
     }
-    viewModel { ReportsViewModel(get(), get(), get()) }
+    viewModel { ReportsViewModel(get(), get(), get(), get(), get(), get()) }
 }
