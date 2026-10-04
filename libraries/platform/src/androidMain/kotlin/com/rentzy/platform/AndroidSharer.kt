@@ -1,5 +1,6 @@
 package com.rentzy.platform
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 
@@ -17,7 +18,17 @@ class AndroidSharer(private val context: Context) : Sharer {
     }
 
     override fun shareFile(filePath: String, mimeType: String) {
-        // TODO: implement via androidx FileProvider content URIs during feature work.
-        throw NotImplementedError("shareFile is implemented during feature development")
+        val uri = context.shareableUri(filePath)
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = mimeType
+            putExtra(Intent.EXTRA_STREAM, uri)
+            // ClipData carries the read grant through the chooser to the picked app.
+            clipData = ClipData.newRawUri(null, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooser = Intent.createChooser(sendIntent, null).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(chooser)
     }
 }

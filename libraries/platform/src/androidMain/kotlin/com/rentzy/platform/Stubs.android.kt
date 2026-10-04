@@ -1,7 +1,7 @@
 package com.rentzy.platform
 
 /**
- * Placeholder platform bridges. Real implementations land during feature development.
+ * Placeholder platform bridges that land during feature development.
  */
 
 /**
@@ -15,9 +15,4 @@ class AndroidNotifier : Notifier {
     override suspend fun authorizationStatus(): ReminderPermission = ReminderPermission.DENIED
     override suspend fun requestAuthorization(): ReminderPermission = ReminderPermission.DENIED
     override suspend fun sync(reminders: List<ScheduledReminder>) = Unit
-}
-
-class AndroidReportExporter : ReportExporter {
-    override suspend fun exportPdf(fileName: String, html: String): String =
-        throw NotImplementedError("Android PDF export lands in Task 10")
 }
