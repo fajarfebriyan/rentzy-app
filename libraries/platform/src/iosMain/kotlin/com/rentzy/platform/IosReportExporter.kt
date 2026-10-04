@@ -1,0 +1,103 @@
+package com.rentzy.platform
+
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSCachesDirectory
+import platform.Foundation.NSError
+import platform.Foundation.NSMutableData
+import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSUserDomainMask
+import platform.Foundation.NSValue
+import platform.Foundation.setValue
+import platform.Foundation.writeToFile
+import platform.UIKit.UIGraphicsBeginPDFContextToData
+import platform.UIKit.UIGraphicsBeginPDFPageWithInfo
+import platform.UIKit.UIGraphicsEndPDFContext
+import platform.UIKit.UIPrintPageRenderer
+import platform.UIKit.valueWithCGRect
+import platform.UIKit.viewPrintFormatter
+import platform.WebKit.WKNavigation
+import platform.WebKit.WKNavigationDelegateProtocol
+import platform.WebKit.WKWebView
+import platform.WebKit.WKWebViewConfiguration
+import platform.darwin.NSObject
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+/**
+ * Renders report HTML to an A4 PDF: loads it into an offscreen WKWebView, waits for the load,
+ * then paginates the web view's print formatter with UIPrintPageRenderer into PDF data.
+ */
+@OptIn(ExperimentalForeignApi::class)
+class IosReportExporter : ReportExporter {
+
+    // WKWebView holds its navigation delegate weakly — keep it alive for the whole render.
+    private var activeLoad: LoadAwaiter? = null
+
+    override suspend fun exportPdf(fileName: String, html: String): String = withContext(Dispatchers.Main) {
+        val page = CGRectMake(0.0, 0.0, A4_WIDTH_PT, A4_HEIGHT_PT)
+        val webView = WKWebView(frame = page, configuration = WKWebViewConfiguration())
+        val loader = LoadAwaiter()
+        activeLoad = loader
+        webView.navigationDelegate = loader
+        try {
+            withTimeout(LOAD_TIMEOUT_MS) {
+                loader.await { webView.loadHTMLString(html, baseURL = null) }
+            }
+
+            val renderer = UIPrintPageRenderer()
+            renderer.addPrintFormatter(webView.viewPrintFormatter(), startingAtPageAtIndex = 0)
+            // paperRect/printableRect are read-only properties; KVC is the documented way to set them.
+            renderer.setValue(NSValue.valueWithCGRect(page), forKey = "paperRect")
+            renderer.setValue(NSValue.valueWithCGRect(page), forKey = "printableRect")
+
+            val pdf = NSMutableData()
+            UIGraphicsBeginPDFContextToData(pdf, page, null)
+            for (i in 0 until renderer.numberOfPages) {
+                UIGraphicsBeginPDFPageWithInfo(page, null)
+                renderer.drawPageAtIndex(i, inRect = renderer.paperRect)
+            }
+            UIGraphicsEndPDFContext()
+
+            val dir = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String
+            val path = "$dir/$fileName"
+            check(pdf.writeToFile(path, atomically = true)) { "Could not write PDF to $path" }
+            path
+        } finally {
+            webView.navigationDelegate = null
+            activeLoad = null
+        }
+    }
+
+    /** Bridges WKNavigationDelegate's finish/fail callbacks to one suspending call. */
+    private class LoadAwaiter : NSObject(), WKNavigationDelegateProtocol {
+        private var continuation: CancellableContinuation<Unit>? = null
+
+        suspend fun await(start: () -> Unit) = suspendCancellableCoroutine { cont ->
+            continuation = cont
+            start()
+        }
+
+        override fun webView(webView: WKWebView, didFinishNavigation: WKNavigation?) {
+            continuation?.takeIf { it.isActive }?.resume(Unit)
+            continuation = null
+        }
+
+        override fun webView(webView: WKWebView, didFailNavigation: WKNavigation?, withError: NSError) {
+            continuation?.takeIf { it.isActive }
+                ?.resumeWithException(IllegalStateException("Report HTML failed to load: ${withError.localizedDescription}"))
+            continuation = null
+        }
+    }
+
+    private companion object {
+        const val A4_WIDTH_PT = 595.2
+        const val A4_HEIGHT_PT = 841.8
+        const val LOAD_TIMEOUT_MS = 20_000L
+    }
+}

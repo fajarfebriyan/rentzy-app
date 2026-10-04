@@ -1,5 +1,7 @@
 package com.rentzy.platform.di
 
+import com.rentzy.platform.FilePreviewer
+import com.rentzy.platform.IosFilePreviewer
 import com.rentzy.platform.IosNotifier
 import com.rentzy.platform.IosReportExporter
 import com.rentzy.platform.IosSharer
@@ -13,4 +15,5 @@ actual val platformModule: Module = module {
     single<Sharer> { IosSharer() }
     single<Notifier> { IosNotifier() }
     single<ReportExporter> { IosReportExporter() }
+    single<FilePreviewer> { IosFilePreviewer() }
 }
