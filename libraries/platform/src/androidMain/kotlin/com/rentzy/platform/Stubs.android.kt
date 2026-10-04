@@ -1,8 +1,7 @@
 package com.rentzy.platform
 
 /**
- * Placeholder platform bridges. Real implementations (PdfDocument / OOXML export)
- * land during feature development.
+ * Placeholder platform bridges. Real implementations land during feature development.
  */
 
 /**
@@ -19,11 +18,6 @@ class AndroidNotifier : Notifier {
 }
 
 class AndroidReportExporter : ReportExporter {
-    override suspend fun exportXlsx(fileName: String, document: ReportDocument): String {
-        throw NotImplementedError("ReportExporter is implemented during feature development")
-    }
-
-    override suspend fun exportPdf(fileName: String, document: ReportDocument): String {
-        throw NotImplementedError("ReportExporter is implemented during feature development")
-    }
+    override suspend fun exportPdf(fileName: String, html: String): String =
+        throw NotImplementedError("Android PDF export lands in Task 10")
 }

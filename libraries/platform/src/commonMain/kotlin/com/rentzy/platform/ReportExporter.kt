@@ -1,20 +1,11 @@
 package com.rentzy.platform
 
-/** A simple tabular document to be exported as .xlsx or PDF. */
-data class ReportDocument(
-    val title: String,
-    val headers: List<String>,
-    val rows: List<List<String>>,
-)
-
 /**
- * Exports a [ReportDocument] to a file and returns the absolute path of the
- * written file. `.xlsx` is OOXML (a zip of XML); PDF uses the platform's drawing
- * API (Android `PdfDocument` / iOS `PDFKit`).
- *
- * NOTE: platform implementations are stubbed and completed during feature work.
+ * Renders a finished HTML document (produced by the shared FinanceReportHtml builder) to an
+ * A4 PDF. iOS uses WKWebView + UIPrintPageRenderer; Android uses WebView + PrintDocumentAdapter.
+ * Implementations switch to the main thread themselves, so call from any dispatcher.
  */
 interface ReportExporter {
-    suspend fun exportXlsx(fileName: String, document: ReportDocument): String
-    suspend fun exportPdf(fileName: String, document: ReportDocument): String
+    /** Renders [html] to a PDF named [fileName] in the app cache; returns its absolute path. */
+    suspend fun exportPdf(fileName: String, html: String): String
 }
