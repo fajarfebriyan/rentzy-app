@@ -1,4 +1,4 @@
-package com.rentzy.finance_impl.data
+package com.rentzy.finance_impl.presentation
 
 import com.rentzy.baseclass.domain.AppLanguage
 import com.rentzy.finance_api.model.FinanceReport
@@ -6,7 +6,6 @@ import com.rentzy.finance_api.model.FinanceReportMeta
 import com.rentzy.finance_api.model.LedgerDirection
 import com.rentzy.finance_api.model.LedgerEntry
 import com.rentzy.finance_api.model.ReportSummary
-import com.rentzy.finance_impl.presentation.FinanceStrings
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertContains

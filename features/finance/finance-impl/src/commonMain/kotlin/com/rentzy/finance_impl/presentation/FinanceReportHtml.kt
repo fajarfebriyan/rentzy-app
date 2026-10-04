@@ -1,8 +1,7 @@
-package com.rentzy.finance_impl.data
+package com.rentzy.finance_impl.presentation
 
 import com.rentzy.finance_api.model.FinanceReport
 import com.rentzy.finance_api.model.LedgerDirection
-import com.rentzy.finance_impl.presentation.FinanceStrings
 import com.rentzy.ktutil.format.formatCurrency
 
 /**

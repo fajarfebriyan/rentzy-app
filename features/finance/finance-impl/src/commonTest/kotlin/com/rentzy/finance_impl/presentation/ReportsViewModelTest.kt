@@ -141,4 +141,64 @@ class ReportsViewModelTest {
         assertFalse(vm.state.value.exporting)
         assertNull(previewer.presented)
     }
+
+    @Test fun a_platform_timeout_surfaces_the_error_flag_and_skips_preview() = runTest(testDispatcher) {
+        val previewer = FakeFilePreviewer()
+        val vm = vm(exporter = FakeReportExporter(timesOut = true), previewer = previewer)
+        advanceUntilIdle()
+
+        vm.exportPdf(strings, currencyCode = "IDR")
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.exportError)
+        assertFalse(vm.state.value.exporting)
+        assertNull(previewer.presented)
+    }
+
+    @Test fun export_uses_freshly_built_totals_when_the_filter_just_changed() = runTest(testDispatcher) {
+        val exporter = FakeReportExporter()
+        val vm = vm(
+            repo = repo(
+                expenseDao = FakeExpenseDao(
+                    expenseTotal = 2_720_000.0,
+                    propertyExpenseTotal = 1_000_000.0,
+                    categoryTotals = listOf(CategoryTotalRow("MAINTENANCE", 2_720_000.0)),
+                    propertyCategoryTotals = listOf(CategoryTotalRow("TAX", 1_000_000.0)),
+                ),
+                paymentDao = FakePaymentDao(income = 18_400_000.0, propertyIncome = 5_000_000.0),
+            ),
+            exporter = exporter,
+        )
+        advanceUntilIdle()   // report for all properties is now shown
+
+        vm.onPropertySelect(5L)
+        vm.exportPdf(strings, currencyCode = "IDR")   // state still holds the all-properties summary
+        advanceUntilIdle()
+
+        assertContains(exporter.lastHtml, "Rp 5.000.000")
+        assertFalse(exporter.lastHtml.contains("Rp 18.400.000"))
+    }
+
+    @Test fun changing_month_or_property_clears_a_stale_export_error() = runTest(testDispatcher) {
+        val vm = vm(exporter = FakeReportExporter(failWith = IllegalStateException("boom")))
+        advanceUntilIdle()
+        vm.exportPdf(strings, currencyCode = "IDR")
+        advanceUntilIdle()
+        assertTrue(vm.state.value.exportError)
+
+        vm.onPrevMonth()
+        assertFalse(vm.state.value.exportError)
+
+        vm.exportPdf(strings, currencyCode = "IDR")
+        advanceUntilIdle()
+        assertTrue(vm.state.value.exportError)
+        vm.onNextMonth()
+        assertFalse(vm.state.value.exportError)
+
+        vm.exportPdf(strings, currencyCode = "IDR")
+        advanceUntilIdle()
+        assertTrue(vm.state.value.exportError)
+        vm.onPropertySelect(5L)
+        assertFalse(vm.state.value.exportError)
+    }
 }

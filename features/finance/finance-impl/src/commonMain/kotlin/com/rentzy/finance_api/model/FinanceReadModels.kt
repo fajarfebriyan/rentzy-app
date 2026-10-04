@@ -66,6 +66,8 @@ data class ReportLedger(
     val income: List<IncomeLedgerItem>,
     /** The filtered property's address; null for "all properties" or a blank address. */
     val propertyAddress: String?,
+    /** The filtered property's name; null for "all properties". */
+    val propertyName: String?,
 )
 
 /** Whether a ledger line is money in or money out. */

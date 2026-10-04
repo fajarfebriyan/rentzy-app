@@ -46,6 +46,7 @@ class LoadReportLedgerUseCaseTest {
         assertEquals(listOf("Kamar A3"), ledger.income.map { it.unitLabel })
         assertEquals("Sewa Agustus", ledger.income.single().note)
         assertNull(ledger.propertyAddress)
+        assertNull(ledger.propertyName)
     }
 
     @Test
@@ -55,6 +56,7 @@ class LoadReportLedgerUseCaseTest {
         assertEquals(listOf(10L), ledger.expenses.map { it.id })
         assertEquals(listOf("Kamar B1"), ledger.income.map { it.unitLabel })
         assertEquals("Jl. Melati No. 14", ledger.propertyAddress)
+        assertEquals("Kos Melati", ledger.propertyName)
     }
 
     @Test

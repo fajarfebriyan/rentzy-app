@@ -27,6 +27,7 @@ class FinanceReportAssemblerTest {
             IncomeLedgerItem(date = LocalDate(2026, 8, 1), amount = 10.0, unitLabel = "Kamar B1", tenantName = "Budi", note = "  "),
         ),
         propertyAddress = "Jl. Melati No. 14",
+        propertyName = "Kos Melati",
     )
 
     private fun assemble() = FinanceReportAssembler.assemble(

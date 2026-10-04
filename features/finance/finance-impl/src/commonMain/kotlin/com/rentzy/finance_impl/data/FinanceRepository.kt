@@ -128,7 +128,8 @@ class FinanceRepository(
             paymentDao.ledgerBetweenForProperty(s, e, propertyId)
         }
         val income = incomeRows.map { IncomeLedgerItem(it.date, it.amount, it.unitLabel, it.tenantName, it.note) }
-        val address = propertyId?.let { id -> properties.firstOrNull { it.id == id }?.address?.takeIf { it.isNotBlank() } }
-        return ReportLedger(expenses = expenses, income = income, propertyAddress = address)
+        val property = propertyId?.let { id -> properties.firstOrNull { it.id == id } }
+        val address = property?.address?.takeIf { it.isNotBlank() }
+        return ReportLedger(expenses = expenses, income = income, propertyAddress = address, propertyName = property?.name)
     }
 }
