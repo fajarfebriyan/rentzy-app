@@ -3,6 +3,7 @@ package com.rentzy.property_impl.data
 import com.rentzy.database.dao.BillDao
 import com.rentzy.database.dao.LeaseDao
 import com.rentzy.database.dao.PaymentDao
+import com.rentzy.database.dao.PaymentLedgerRow
 import com.rentzy.database.dao.PropertyDao
 import com.rentzy.database.dao.RentalTypeDao
 import com.rentzy.database.dao.TenantDao
@@ -131,6 +132,8 @@ class FakePaymentDao(
     override fun observeByBill(billId: Long): Flow<List<PaymentEntity>> = flowOf(byBill[billId].orEmpty())
     override fun observeAll(): Flow<List<PaymentEntity>> = notUsed()
     override suspend fun totalIncomeBetween(start: String, end: String): Double = notUsed()
+    override suspend fun ledgerBetween(start: String, end: String): List<PaymentLedgerRow> = emptyList()
+    override suspend fun ledgerBetweenForProperty(start: String, end: String, propertyId: Long): List<PaymentLedgerRow> = emptyList()
     override suspend fun totalIncomeBetweenForProperty(start: String, end: String, propertyId: Long): Double = notUsed()
     override suspend fun totalPaidForBill(billId: Long): Double = notUsed()
     override suspend fun getById(id: Long): PaymentEntity? = notUsed()

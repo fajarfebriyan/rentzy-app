@@ -36,6 +36,27 @@ interface PaymentDao {
     )
     suspend fun totalIncomeBetweenForProperty(start: String, end: String, propertyId: Long): Double
 
+    @Query(
+        "SELECT p.date AS date, p.amount AS amount, u.label AS unitLabel, " +
+            "t.name AS tenantName, p.note AS note FROM payments p " +
+            "JOIN leases l ON p.leaseId = l.id " +
+            "JOIN units u ON l.unitId = u.id " +
+            "JOIN tenants t ON l.tenantId = t.id " +
+            "WHERE p.date BETWEEN :start AND :end ORDER BY p.date ASC, p.id ASC",
+    )
+    suspend fun ledgerBetween(start: String, end: String): List<PaymentLedgerRow>
+
+    @Query(
+        "SELECT p.date AS date, p.amount AS amount, u.label AS unitLabel, " +
+            "t.name AS tenantName, p.note AS note FROM payments p " +
+            "JOIN leases l ON p.leaseId = l.id " +
+            "JOIN units u ON l.unitId = u.id " +
+            "JOIN tenants t ON l.tenantId = t.id " +
+            "WHERE u.propertyId = :propertyId AND p.date BETWEEN :start AND :end " +
+            "ORDER BY p.date ASC, p.id ASC",
+    )
+    suspend fun ledgerBetweenForProperty(start: String, end: String, propertyId: Long): List<PaymentLedgerRow>
+
     @Query("SELECT * FROM payments WHERE id = :id")
     suspend fun getById(id: Long): PaymentEntity?
 

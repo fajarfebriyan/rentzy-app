@@ -3,6 +3,7 @@ package com.rentzy.finance_impl.data
 import com.rentzy.database.dao.CategoryTotalRow
 import com.rentzy.database.dao.ExpenseDao
 import com.rentzy.database.dao.PaymentDao
+import com.rentzy.database.dao.PaymentLedgerRow
 import com.rentzy.database.dao.PropertyDao
 import com.rentzy.database.entity.ExpenseEntity
 import com.rentzy.database.entity.PaymentEntity
@@ -49,10 +50,15 @@ class FakeExpenseDao(
 class FakePaymentDao(
     private val income: Double = 0.0,
     private val propertyIncome: Double = 0.0,
+    private val ledger: List<PaymentLedgerRow> = emptyList(),
+    private val propertyLedger: List<PaymentLedgerRow> = emptyList(),
 ) : PaymentDao {
     override suspend fun totalIncomeBetween(start: String, end: String): Double = income
     override suspend fun totalIncomeBetweenForProperty(start: String, end: String, propertyId: Long): Double =
         propertyIncome
+    override suspend fun ledgerBetween(start: String, end: String): List<PaymentLedgerRow> = ledger
+    override suspend fun ledgerBetweenForProperty(start: String, end: String, propertyId: Long): List<PaymentLedgerRow> =
+        propertyLedger
 
     override suspend fun upsert(payment: PaymentEntity): Long = notUsed()
     override suspend fun totalPaidForBill(billId: Long): Double = notUsed()
