@@ -6,6 +6,7 @@ import com.rentzy.finance_api.model.ExpenseCategory
 import com.rentzy.finance_api.model.ExpenseFormData
 import com.rentzy.finance_api.model.ExpenseListItem
 import com.rentzy.finance_api.model.FinancePropertyOption
+import com.rentzy.finance_api.model.ReportLedger
 import com.rentzy.finance_api.model.ReportRange
 import com.rentzy.finance_api.model.ReportSummary
 import com.rentzy.finance_impl.data.FinanceRepository
@@ -65,4 +66,12 @@ class BuildReportUseCase(private val repository: FinanceRepository) :
     data class Params(val range: ReportRange, val propertyId: Long?)
     override suspend fun execute(params: BuildReportUseCase.Params): ReportSummary =
         repository.buildReport(params.range, params.propertyId)
+}
+
+/** Loads the month's expense + rent-payment rows behind the report PDF (15). */
+class LoadReportLedgerUseCase(private val repository: FinanceRepository) :
+    BaseUseCase<LoadReportLedgerUseCase.Params, ReportLedger>() {
+    data class Params(val range: ReportRange, val propertyId: Long?)
+    override suspend fun execute(params: LoadReportLedgerUseCase.Params): ReportLedger =
+        repository.loadReportLedger(params.range, params.propertyId)
 }

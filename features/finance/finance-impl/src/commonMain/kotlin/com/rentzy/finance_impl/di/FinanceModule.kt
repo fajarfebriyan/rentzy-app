@@ -6,6 +6,7 @@ import com.rentzy.finance_impl.data.ReportBuilder
 import com.rentzy.finance_impl.domain.BuildReportUseCase
 import com.rentzy.finance_impl.domain.DeleteExpenseUseCase
 import com.rentzy.finance_impl.domain.GetExpenseUseCase
+import com.rentzy.finance_impl.domain.LoadReportLedgerUseCase
 import com.rentzy.finance_impl.domain.ObserveMonthExpensesUseCase
 import com.rentzy.finance_impl.domain.ObservePropertyOptionsUseCase
 import com.rentzy.finance_impl.domain.SaveExpenseUseCase
@@ -35,6 +36,7 @@ val financeModule = module {
     single { GetExpenseUseCase(get()) }
     single { DeleteExpenseUseCase(get()) }
     single { BuildReportUseCase(get()) }
+    single { LoadReportLedgerUseCase(get()) }
 
     viewModelOf(::ExpensesViewModel)
     viewModel { (expenseId: Long) ->

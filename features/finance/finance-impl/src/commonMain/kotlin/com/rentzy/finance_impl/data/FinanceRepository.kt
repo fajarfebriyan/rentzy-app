@@ -8,10 +8,13 @@ import com.rentzy.finance_api.model.ExpenseCategory
 import com.rentzy.finance_api.model.ExpenseFormData
 import com.rentzy.finance_api.model.ExpenseListItem
 import com.rentzy.finance_api.model.FinancePropertyOption
+import com.rentzy.finance_api.model.IncomeLedgerItem
+import com.rentzy.finance_api.model.ReportLedger
 import com.rentzy.finance_api.model.ReportRange
 import com.rentzy.finance_api.model.ReportSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 
@@ -103,5 +106,29 @@ class FinanceRepository(
             expenseDao.categoryTotalsBetweenForProperty(s, e, propertyId)
         }
         return reportBuilder.build(income, expenseTotal, rows)
+    }
+
+    // ---- Report PDF ledger ----
+
+    /** Month expenses + rent payments (and the property's address) behind the report PDF.
+     *  A selected property keeps only its own expenses — the same rule as
+     *  totalExpenseBetweenForProperty — so the PDF table agrees with the totals. */
+    suspend fun loadReportLedger(range: ReportRange, propertyId: Long?): ReportLedger {
+        val (start, end) = FinanceDates.monthBounds(range)
+        val s = start.toString()
+        val e = end.toString()
+        val properties = propertyDao.observeAll().first()
+        val names = properties.associate { it.id to it.name }
+        val expenses = expenseDao.observeBetween(s, e).first()
+            .filter { propertyId == null || it.propertyId == propertyId }
+            .map { mapper.toListItem(it, it.propertyId?.let(names::get)) }
+        val incomeRows = if (propertyId == null) {
+            paymentDao.ledgerBetween(s, e)
+        } else {
+            paymentDao.ledgerBetweenForProperty(s, e, propertyId)
+        }
+        val income = incomeRows.map { IncomeLedgerItem(it.date, it.amount, it.unitLabel, it.tenantName, it.note) }
+        val address = propertyId?.let { id -> properties.firstOrNull { it.id == id }?.address?.takeIf { it.isNotBlank() } }
+        return ReportLedger(expenses = expenses, income = income, propertyAddress = address)
     }
 }
