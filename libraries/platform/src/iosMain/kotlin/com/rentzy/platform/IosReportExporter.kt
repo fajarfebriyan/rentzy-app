@@ -53,13 +53,16 @@ class IosReportExporter : ReportExporter {
 
             val renderer = UIPrintPageRenderer()
             renderer.addPrintFormatter(webView.viewPrintFormatter(), startingAtPageAtIndex = 0)
-            // paperRect/printableRect are read-only properties; KVC is the documented way to set them.
+            // paperRect/printableRect are read-only properties; setting them via KVC is the
+            // long-standing workaround (Kotlin can't subclass UIPrintPageRenderer to override them).
             renderer.setValue(NSValue.valueWithCGRect(page), forKey = "paperRect")
             // UIPrintPageRenderer ignores CSS @page margins; inset vertically so every page has them.
             renderer.setValue(NSValue.valueWithCGRect(CGRectInset(page, 0.0, PAGE_MARGIN_PT)), forKey = "printableRect")
 
             val pdf = NSMutableData()
             UIGraphicsBeginPDFContextToData(pdf, page, null)
+            // A blank render must surface as an error, not a "successful" empty PDF.
+            check(renderer.numberOfPages > 0) { "Report HTML rendered no pages" }
             for (i in 0 until renderer.numberOfPages) {
                 UIGraphicsBeginPDFPageWithInfo(page, null)
                 renderer.drawPageAtIndex(i, inRect = renderer.paperRect)

@@ -33,7 +33,7 @@ Rentzy uses a **modular Clean Architecture** adapted for Compose Multiplatform, 
 │                 CoroutineDispatchers, shared domain enums          │
 │   database   →  Room entities, DAOs, RentzyDatabase (expect/actual)│
 │   localstorage → AppPreference (expect/actual), SettingsStore      │
-│   platform   →  Sharer / Notifier / ReportExporter (expect/actual) │
+│   platform   →  Sharer / Notifier / ReportExporter / FilePreviewer │
 │   design     →  RentzyTheme + Rentzy* components                   │
 │   ktutil     →  extensions, currentPlatform(), currency formatter  │
 └───────────────────────────────────────────────────────────────────┘
@@ -115,7 +115,8 @@ src/
 | Preferences DI | `platformLocalStorageModule` | provides `AppPreference(prefs)` | provides `AppPreference()` |
 | Share sheet | `Sharer` (via `platformModule`) | `Intent.ACTION_SEND` | `UIActivityViewController` |
 | Notifications | `Notifier` | WorkManager *(stub)* | UNUserNotificationCenter *(stub)* |
-| Report export | `ReportExporter` | PdfDocument / OOXML *(stub)* | PDFKit / OOXML *(stub)* |
+| Report export | `ReportExporter` | WebView + `PrintDocumentAdapter` (HTML → A4 PDF) | `WKWebView` + `UIPrintPageRenderer` (HTML → A4 PDF) |
+| File preview | `FilePreviewer` | `FileProvider` + `ACTION_VIEW` (share-sheet fallback) | QuickLook `QLPreviewController` |
 
 ### File naming for `expect`/`actual`
 ```

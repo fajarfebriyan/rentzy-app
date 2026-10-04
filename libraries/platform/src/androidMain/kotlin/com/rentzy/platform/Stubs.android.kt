@@ -1,7 +1,7 @@
 package com.rentzy.platform
 
 /**
- * Placeholder platform bridges that land during feature development.
+ * Android stubs for platform bridges whose real implementations are still pending.
  */
 
 /**

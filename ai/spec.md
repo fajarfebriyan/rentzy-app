@@ -30,7 +30,7 @@ Rentzy/
 │   │                        #   shared domain enums (BillingPeriod, UnitStatus, ...)
 │   ├── database/            # Room KMP: entities, DAOs, RentzyDatabase, expect/actual builder
 │   ├── localstorage/        # AppPreference (expect/actual) + reactive SettingsStore
-│   ├── platform/            # expect/actual bridges: Sharer, Notifier, ReportExporter
+│   ├── platform/            # expect/actual bridges: Sharer, Notifier, ReportExporter, FilePreviewer
 │   ├── design/              # RentzyTheme + Rentzy* Compose components
 │   └── ktutil/              # extensions, platform detection, locale-aware currency formatter
 ├── gradle/

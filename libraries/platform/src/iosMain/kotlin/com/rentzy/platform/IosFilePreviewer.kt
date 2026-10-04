@@ -22,8 +22,8 @@ class IosFilePreviewer : FilePreviewer {
         dataSource = source
         val controller = QLPreviewController()
         controller.dataSource = source
-        topViewController()?.presentViewController(controller, animated = true, completion = null)
-        Unit
+        val presenter = checkNotNull(topViewController()) { "No view controller to present the preview from" }
+        presenter.presentViewController(controller, animated = true, completion = null)
     }
 
     private class SingleItemSource(private val url: NSURL) : NSObject(), QLPreviewControllerDataSourceProtocol {
