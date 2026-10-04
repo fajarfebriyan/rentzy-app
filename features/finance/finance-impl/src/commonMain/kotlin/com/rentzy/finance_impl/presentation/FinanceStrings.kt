@@ -5,6 +5,8 @@ import com.rentzy.finance_api.model.CategoryBreakdown
 import com.rentzy.finance_api.model.ExpenseCategory
 import com.rentzy.finance_api.model.ExpenseListItem
 import com.rentzy.finance_api.model.ReportRange
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 
 /** In-code EN/ID strings + month formatting for the Finance feature (mirrors BillsStrings). */
 class FinanceStrings(private val lang: AppLanguage) {
@@ -54,6 +56,51 @@ class FinanceStrings(private val lang: AppLanguage) {
     val exportPdf get() = t("PDF", "PDF")
     val shareReport get() = t("Share report", "Bagikan laporan")
     val comingSoon get() = t("Coming soon", "Segera hadir")
+    val generatingPdf get() = t("Preparing PDF…", "Menyiapkan PDF…")
+    val exportFailed get() = t("Couldn't create the PDF. Please try again.", "Gagal membuat PDF. Coba lagi.")
+
+    // Report PDF (15) — labels inside the exported document
+    val allPropertiesLong get() = t("All properties", "Seluruh properti")
+    val rentPayment get() = t("Rent payment", "Pembayaran sewa")
+    val rentCategory get() = t("Rent", "Sewa")
+    val pdfTagline get() = t("Manage your rentals", "Kelola sewaan Anda")
+    val pdfTitle get() = t("FINANCIAL REPORT", "LAPORAN KEUANGAN")
+    val pdfPeriod get() = t("Period", "Periode")
+    val pdfPrinted get() = t("Printed", "Dicetak")
+    val pdfPeriodCaps get() = t("PERIOD", "PERIODE")
+    val pdfPrintedCaps get() = t("PRINTED", "DICETAK")
+    val pdfTotalIn get() = t("TOTAL MONEY IN", "TOTAL UANG MASUK")
+    val pdfTotalOut get() = t("TOTAL MONEY OUT", "TOTAL UANG KELUAR")
+    val pdfNet get() = t("NET PROFIT", "LABA BERSIH")
+    val pdfDetails get() = t("TRANSACTION DETAILS", "DETAIL CATATAN KELUAR MASUK UANG")
+    val pdfColDescription get() = t("DESCRIPTION", "KETERANGAN")
+    val pdfColUnit get() = t("UNIT / TENANT", "UNIT / PENYEWA")
+    val pdfColIn get() = t("IN", "MASUK")
+    val pdfColOut get() = t("OUT", "KELUAR")
+    val pdfTotal get() = t("TOTAL", "TOTAL")
+    val pdfNoTransactions get() = t("No transactions this month", "Tidak ada transaksi bulan ini")
+    val pdfNotesTitle get() = t("NOTES", "CATATAN")
+    fun pdfNotes(currencyCode: String) = t(
+        "Amounts in $currencyCode. Unpaid arrears are not counted as money in.",
+        "Nilai dalam $currencyCode. Tunggakan yang belum dibayar tidak dihitung sebagai uang masuk.",
+    )
+    val pdfFooter get() = t("Generated automatically by Rentzy", "Dibuat otomatis oleh Rentzy")
+    fun pdfTransactionCount(n: Int) =
+        if (lang == AppLanguage.ID) "$n transaksi" else if (n == 1) "1 transaction" else "$n transactions"
+
+    /** "04 Agu" — the PDF table's date column. */
+    fun shortDate(date: LocalDate) =
+        "${date.dayOfMonth.toString().padStart(2, '0')} ${shortMonth(date.monthNumber)}"
+
+    /** "1 Sep 2026 · 09.41" (ID uses "." between hour and minute, EN ":"). */
+    fun printedAt(at: LocalDateTime): String {
+        val sep = if (lang == AppLanguage.ID) "." else ":"
+        val time = "${at.hour.toString().padStart(2, '0')}$sep${at.minute.toString().padStart(2, '0')}"
+        return "${at.dayOfMonth} ${shortMonth(at.monthNumber)} ${at.year} · $time"
+    }
+
+    fun reportFileName(range: ReportRange) =
+        t("Rentzy-Report-", "Rentzy-Laporan-") + "${range.year}-${range.month.toString().padStart(2, '0')}.pdf"
 
     fun categoryLabel(c: ExpenseCategory) = when (c) {
         ExpenseCategory.MAINTENANCE -> t("Maintenance", "Perbaikan")
@@ -79,9 +126,16 @@ class FinanceStrings(private val lang: AppLanguage) {
         return names[(month1to12 - 1).coerceIn(0, 11)]
     }
 
+    private fun shortMonth(month1to12: Int): String {
+        val names = if (lang == AppLanguage.ID) ID_SHORT_MONTHS else EN_SHORT_MONTHS
+        return names[(month1to12 - 1).coerceIn(0, 11)]
+    }
+
     private fun t(en: String, id: String) = if (lang == AppLanguage.ID) id else en
 
     private companion object {
+        val EN_SHORT_MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        val ID_SHORT_MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
         val EN_MONTHS = listOf(
             "January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December",
