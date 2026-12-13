@@ -6,7 +6,7 @@ import com.rentzy.baseclass.domain.AppLanguage
 class SettingsStrings(private val lang: AppLanguage) {
     // Splash
     val tagline get() = t("Manage your rentals", "Kelola sewaan Anda")
-    val splashFooter get() = t("v0.1 · data stored on device", "v0.1 · data tersimpan di perangkat")
+    fun splashFooter(version: String) = t("v$version · data stored on device", "v$version · data tersimpan di perangkat")
 
     // Onboarding — shared
     val back get() = t("Back", "Kembali")
@@ -79,7 +79,7 @@ class SettingsStrings(private val lang: AppLanguage) {
         "Notifications are off. Enable them for Rentzy in your phone's Settings.",
         "Notifikasi mati. Aktifkan untuk Rentzy di Pengaturan ponsel Anda.",
     )
-    val footer get() = t("Rentzy v0.1 · Data stored on this device", "Rentzy v0.1 · Data tersimpan di perangkat ini")
+    fun footer(version: String) = t("Rentzy v$version · Data stored on this device", "Rentzy v$version · Data tersimpan di perangkat ini")
 
     private fun t(en: String, id: String) = if (lang == AppLanguage.ID) id else en
 }

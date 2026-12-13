@@ -33,7 +33,7 @@ Rentzy uses a **modular Clean Architecture** adapted for Compose Multiplatform, 
 │                 CoroutineDispatchers, shared domain enums          │
 │   database   →  Room entities, DAOs, RentzyDatabase (expect/actual)│
 │   localstorage → AppPreference (expect/actual), SettingsStore      │
-│   platform   →  Sharer / Notifier / ReportExporter / FilePreviewer │
+│   platform   →  Sharer / Notifier / ReportExporter / FilePreviewer / AppInfo │
 │   design     →  RentzyTheme + Rentzy* components                   │
 │   ktutil     →  extensions, currentPlatform(), currency formatter  │
 └───────────────────────────────────────────────────────────────────┘
@@ -115,6 +115,7 @@ src/
 | Preferences DI | `platformLocalStorageModule` | provides `AppPreference(prefs)` | provides `AppPreference()` |
 | Share sheet | `Sharer` (via `platformModule`) | `Intent.ACTION_SEND` | `UIActivityViewController` |
 | Notifications | `Notifier` | `AlarmManager` → `ReminderReceiver` → `NotificationManager`; POST_NOTIFICATIONS prompt via `NotificationPermissionGateway` (MainActivity is the host); re-armed on boot | `UNUserNotificationCenter` |
+| App version | `AppInfo` | `PackageManager` versionName | `CFBundleShortVersionString` |
 | Report export | `ReportExporter` | WebView + `PrintDocumentAdapter` (HTML → A4 PDF) | `WKWebView` + `UIPrintPageRenderer` (HTML → A4 PDF) |
 | File preview | `FilePreviewer` | `FileProvider` + `ACTION_VIEW` (share-sheet fallback) | QuickLook `QLPreviewController` |
 

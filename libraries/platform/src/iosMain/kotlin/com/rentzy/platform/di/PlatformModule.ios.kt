@@ -1,5 +1,7 @@
 package com.rentzy.platform.di
 
+import com.rentzy.platform.AppInfo
+import com.rentzy.platform.IosAppInfo
 import com.rentzy.platform.FilePreviewer
 import com.rentzy.platform.IosFilePreviewer
 import com.rentzy.platform.IosNotifier
@@ -12,6 +14,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 actual val platformModule: Module = module {
+    single<AppInfo> { IosAppInfo() }
     single<Sharer> { IosSharer() }
     single<Notifier> { IosNotifier() }
     single<ReportExporter> { IosReportExporter() }

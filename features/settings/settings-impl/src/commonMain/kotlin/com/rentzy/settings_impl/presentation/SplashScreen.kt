@@ -1,6 +1,8 @@
 package com.rentzy.settings_impl.presentation
 
 import androidx.compose.animation.core.Animatable
+import com.rentzy.platform.AppInfo
+import org.koin.compose.koinInject
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -40,6 +42,7 @@ private const val SPLASH_MS = 2100
 fun SplashScreen(
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
+    appInfo: AppInfo = koinInject(),
 ) {
     val strings = SettingsStrings(AppLanguage.ID)
     val markScale = remember { Animatable(0.45f) }
@@ -82,7 +85,7 @@ fun SplashScreen(
                 Box(Modifier.fillMaxWidth(progress.value).height(4.dp).clip(RoundedCornerShape(3.dp)).background(Color.White))
             }
             Text(
-                strings.splashFooter,
+                strings.splashFooter(appInfo.versionName),
                 color = Color.White.copy(alpha = 0.75f),
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 20.dp).alpha(0.9f),

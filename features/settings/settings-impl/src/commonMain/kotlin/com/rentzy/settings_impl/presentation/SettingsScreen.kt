@@ -35,6 +35,8 @@ import com.rentzy.baseclass.domain.AppLanguage
 import com.rentzy.design.component.RentzyGradientHeader
 import com.rentzy.design.component.RentzyLabeledField
 import com.rentzy.design.theme.RentzyTheme
+import com.rentzy.platform.AppInfo
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -42,6 +44,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     onOpenTenants: () -> Unit = {},
     viewModel: SettingsViewModel = koinViewModel(),
+    appInfo: AppInfo = koinInject(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val s = SettingsStrings(state.language)
@@ -91,7 +94,7 @@ fun SettingsScreen(
                 }
             }
 
-            Text(s.footer, style = MaterialTheme.typography.bodySmall, color = RentzyTheme.tokens.faintText, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), textAlign = TextAlign.Center)
+            Text(s.footer(appInfo.versionName), style = MaterialTheme.typography.bodySmall, color = RentzyTheme.tokens.faintText, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), textAlign = TextAlign.Center)
         }
     }
 
