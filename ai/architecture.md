@@ -114,7 +114,7 @@ src/
 | Preferences | `AppPreference` | `SharedPreferences` | `NSUserDefaults` |
 | Preferences DI | `platformLocalStorageModule` | provides `AppPreference(prefs)` | provides `AppPreference()` |
 | Share sheet | `Sharer` (via `platformModule`) | `Intent.ACTION_SEND` | `UIActivityViewController` |
-| Notifications | `Notifier` | WorkManager *(stub)* | UNUserNotificationCenter *(stub)* |
+| Notifications | `Notifier` | `AlarmManager` → `ReminderReceiver` → `NotificationManager`; POST_NOTIFICATIONS prompt via `NotificationPermissionGateway` (MainActivity is the host); re-armed on boot | `UNUserNotificationCenter` |
 | Report export | `ReportExporter` | WebView + `PrintDocumentAdapter` (HTML → A4 PDF) | `WKWebView` + `UIPrintPageRenderer` (HTML → A4 PDF) |
 | File preview | `FilePreviewer` | `FileProvider` + `ACTION_VIEW` (share-sheet fallback) | QuickLook `QLPreviewController` |
 

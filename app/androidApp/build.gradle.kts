@@ -13,6 +13,10 @@ kotlin {
 
 dependencies {
     implementation(project(":app:shared"))
+    implementation(project(":libraries:platform"))
+    implementation(project(":libraries:localstorage"))
+    implementation(project(":libraries:baseclass"))
+    implementation(libs.kotlinx.coroutines.core)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.compose.runtime)

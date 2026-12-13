@@ -76,8 +76,8 @@ class SettingsStrings(private val lang: AppLanguage) {
     val reminderOffsetRow get() = t("Remind me", "Ingatkan saya")
     fun reminderOffsetValue(days: Int) = t("$days days before", "$days hari sebelum")
     val permissionDeniedHint get() = t(
-        "Notifications are off. Enable them for Rentzy in iOS Settings.",
-        "Notifikasi mati. Aktifkan untuk Rentzy di Pengaturan iOS.",
+        "Notifications are off. Enable them for Rentzy in your phone's Settings.",
+        "Notifikasi mati. Aktifkan untuk Rentzy di Pengaturan ponsel Anda.",
     )
     val footer get() = t("Rentzy v0.1 · Data stored on this device", "Rentzy v0.1 · Data tersimpan di perangkat ini")
 
