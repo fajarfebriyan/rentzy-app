@@ -118,7 +118,7 @@ src/
 | Notifications | `Notifier` | `AlarmManager` → `ReminderReceiver` → `NotificationManager`; POST_NOTIFICATIONS prompt via `NotificationPermissionGateway` (MainActivity is the host); re-armed on boot | `UNUserNotificationCenter` |
 | App version | `AppInfo` | `PackageManager` versionName | `CFBundleShortVersionString` |
 | Report export | `ReportExporter` | WebView + `PrintDocumentAdapter` (HTML → A4 PDF) | `WKWebView` + `UIPrintPageRenderer` (HTML → A4 PDF) |
-| Ads | `AdBanner` composable + `AdsConsent` (`adsModule`) | AdMob anchored adaptive banner; Google UMP consent via `AndroidAds.attach(activity)` in MainActivity; ids from manifest placeholders | no-op (no ads on iOS yet) |
+| Ads | `AdBanner` composable + `AdsConsent` + `InterstitialAds` (`adsModule`) | AdMob anchored adaptive banner; post-PDF-export interstitial (max 1 per 3 min); Google UMP consent via `AndroidAds.attach(activity)` in MainActivity; ids from manifest placeholders | no-op (no ads on iOS yet) |
 | File preview | `FilePreviewer` | `FileProvider` + `ACTION_VIEW` (share-sheet fallback) | QuickLook `QLPreviewController` |
 
 ### File naming for `expect`/`actual`

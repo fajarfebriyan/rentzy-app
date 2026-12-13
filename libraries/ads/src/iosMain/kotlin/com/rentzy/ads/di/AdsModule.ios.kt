@@ -1,6 +1,7 @@
 package com.rentzy.ads.di
 
 import com.rentzy.ads.AdsConsent
+import com.rentzy.ads.InterstitialAds
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.koin.dsl.module
@@ -12,4 +13,5 @@ private object NoAdsConsent : AdsConsent {
 
 actual val adsModule = module {
     single<AdsConsent> { NoAdsConsent }
+    single<InterstitialAds> { InterstitialAds.None }
 }

@@ -50,6 +50,9 @@
         <meta-data
             android:name="com.rentzy.ads.BANNER_UNIT_ID"
             android:value="${admobBannerUnitId}" />
+        <meta-data
+            android:name="com.rentzy.ads.INTERSTITIAL_UNIT_ID"
+            android:value="${admobInterstitialUnitId}" />
     </application>
 
 </manifest>

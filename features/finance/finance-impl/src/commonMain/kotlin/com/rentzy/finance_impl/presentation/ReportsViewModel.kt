@@ -1,6 +1,7 @@
 package com.rentzy.finance_impl.presentation
 
 import androidx.lifecycle.viewModelScope
+import com.rentzy.ads.InterstitialAds
 import com.rentzy.baseclass.coroutine.CoroutineDispatchers
 import com.rentzy.baseclass.state.Resource
 import com.rentzy.baseclass.viewmodel.BaseViewModel
@@ -27,6 +28,7 @@ class ReportsViewModel(
     private val loadLedger: LoadReportLedgerUseCase,
     private val exporter: ReportExporter,
     private val previewer: FilePreviewer,
+    private val interstitials: InterstitialAds = InterstitialAds.None,
     initialMonth: ReportRange = FinanceDates.currentMonth(),
     private val now: () -> LocalDateTime = {
         Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
@@ -89,6 +91,8 @@ class ReportsViewModel(
                 )
                 val html = FinanceReportHtml.build(report, strings, currencyCode)
                 val path = exporter.exportPdf(strings.reportFileName(range), html)
+                // Natural break: the report is ready. The ad (if any) runs before the preview opens.
+                interstitials.showIfReady()
                 previewer.present(path, PDF_MIME_TYPE)
             }.onFailure { error ->
                 // Bail only when this coroutine itself was cancelled; a platform exporter's

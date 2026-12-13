@@ -48,10 +48,12 @@ val releaseStoreFile = signingValue("storeFile", "RENTZY_KEYSTORE_FILE")
 // build a release AAB with test ads anyway (e.g. to try signing before AdMob is set up).
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
 val testAdmobBannerUnitId = "ca-app-pub-3940256099942544/9214589741"
+val testAdmobInterstitialUnitId = "ca-app-pub-3940256099942544/1033173712"
 val admobAppId = providers.gradleProperty("rentzy.admob.appId").orNull.orEmpty()
 val admobBannerUnitId = providers.gradleProperty("rentzy.admob.bannerUnitId").orNull.orEmpty()
+val admobInterstitialUnitId = providers.gradleProperty("rentzy.admob.interstitialUnitId").orNull.orEmpty()
 val allowTestAds = providers.gradleProperty("rentzy.admob.allowTestAds").orNull == "true"
-val hasRealAdmobIds = admobAppId.isNotBlank() && admobBannerUnitId.isNotBlank()
+val hasRealAdmobIds = listOf(admobAppId, admobBannerUnitId, admobInterstitialUnitId).all { it.isNotBlank() }
 
 android {
     namespace = "com.rentzy"
@@ -65,6 +67,7 @@ android {
         versionName = "1.0.0"
         manifestPlaceholders["admobAppId"] = testAdmobAppId
         manifestPlaceholders["admobBannerUnitId"] = testAdmobBannerUnitId
+        manifestPlaceholders["admobInterstitialUnitId"] = testAdmobInterstitialUnitId
     }
     packaging {
         resources {
@@ -87,6 +90,7 @@ android {
             if (hasRealAdmobIds) {
                 manifestPlaceholders["admobAppId"] = admobAppId
                 manifestPlaceholders["admobBannerUnitId"] = admobBannerUnitId
+                manifestPlaceholders["admobInterstitialUnitId"] = admobInterstitialUnitId
             }
             isMinifyEnabled = false
             proguardFiles(
@@ -108,7 +112,8 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     doFirst {
         if (!hasRealAdmobIds && !allowTestAds) {
             throw GradleException(
-                "Release build needs real AdMob ids: set rentzy.admob.appId and rentzy.admob.bannerUnitId " +
+                "Release build needs real AdMob ids: set rentzy.admob.appId, rentzy.admob.bannerUnitId and " +
+                    "rentzy.admob.interstitialUnitId " +
                     "in gradle.properties (or pass -Prentzy.admob.allowTestAds=true to ship Google's test ads).",
             )
         }

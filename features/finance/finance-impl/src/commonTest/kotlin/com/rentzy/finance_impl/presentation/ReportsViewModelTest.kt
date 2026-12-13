@@ -1,5 +1,7 @@
 package com.rentzy.finance_impl.presentation
 
+import com.rentzy.ads.InterstitialAds
+import com.rentzy.platform.FilePreviewer
 import com.rentzy.baseclass.coroutine.CoroutineDispatchers
 import com.rentzy.baseclass.domain.AppLanguage
 import com.rentzy.baseclass.state.Resource
@@ -50,6 +52,7 @@ class ReportsViewModelTest {
         repo: FinanceRepository = repo(),
         exporter: FakeReportExporter = FakeReportExporter(),
         previewer: FakeFilePreviewer = FakeFilePreviewer(),
+        interstitials: InterstitialAds = InterstitialAds.None,
     ) = ReportsViewModel(
         dispatchers,
         BuildReportUseCase(repo),
@@ -57,6 +60,7 @@ class ReportsViewModelTest {
         LoadReportLedgerUseCase(repo),
         exporter,
         previewer,
+        interstitials,
         initialMonth = ReportRange(2026, 8),
         now = { LocalDateTime(2026, 9, 1, 9, 41) },
     )
@@ -127,6 +131,27 @@ class ReportsViewModelTest {
         assertEquals("/cache/Rentzy-Laporan-2026-08.pdf" to "application/pdf", previewer.presented)
         assertFalse(vm.state.value.exporting)
         assertFalse(vm.state.value.exportError)
+    }
+
+    @Test fun export_shows_the_interstitial_before_opening_the_preview() = runTest(testDispatcher) {
+        val events = mutableListOf<String>()
+        val previewer = object : FilePreviewer {
+            override suspend fun present(filePath: String, mimeType: String) { events += "preview" }
+        }
+        val interstitials = object : InterstitialAds {
+            override suspend fun showIfReady() { events += "ad" }
+        }
+        val vm = ReportsViewModel(
+            dispatchers, BuildReportUseCase(repo()), ObservePropertyOptionsUseCase(repo()), LoadReportLedgerUseCase(repo()),
+            FakeReportExporter(), previewer, interstitials,
+            initialMonth = ReportRange(2026, 8), now = { LocalDateTime(2026, 9, 1, 9, 41) },
+        )
+        advanceUntilIdle()
+
+        vm.exportPdf(strings, currencyCode = "IDR")
+        advanceUntilIdle()
+
+        assertEquals(listOf("ad", "preview"), events)
     }
 
     @Test fun export_failure_sets_the_error_flag_and_skips_preview() = runTest(testDispatcher) {
