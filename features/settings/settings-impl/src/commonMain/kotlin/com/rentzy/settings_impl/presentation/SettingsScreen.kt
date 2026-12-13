@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rentzy.ads.AdsConsent
 import com.rentzy.baseclass.domain.AppLanguage
 import com.rentzy.design.component.RentzyGradientHeader
 import com.rentzy.design.component.RentzyLabeledField
@@ -47,8 +48,10 @@ fun SettingsScreen(
     onDataCleared: () -> Unit = {},
     viewModel: SettingsViewModel = koinViewModel(),
     appInfo: AppInfo = koinInject(),
+    adsConsent: AdsConsent = koinInject(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val adPrivacyRequired by adsConsent.privacyOptionsRequired.collectAsStateWithLifecycle()
     val s = SettingsStrings(state.language)
     var showLangPicker by remember { mutableStateOf(false) }
     var showProfileDialog by remember { mutableStateOf(false) }
@@ -69,6 +72,11 @@ fun SettingsScreen(
                 NavRow(s.languageRow, if (state.language == AppLanguage.ID) "Indonesia" else "English") { showLangPicker = true }
                 Divider()
                 InfoRow(s.currencyRow, s.currencyRupiah)
+                // Required by Google UMP where privacy law applies (EEA/UK/CH): consent must stay changeable.
+                if (adPrivacyRequired) {
+                    Divider()
+                    NavRow(s.adPrivacyRow, "") { adsConsent.showPrivacyOptions() }
+                }
             }
 
             Section(s.dataSection) {

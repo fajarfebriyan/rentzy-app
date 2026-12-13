@@ -43,6 +43,7 @@ include(":libraries:localstorage")
 include(":libraries:platform")
 include(":libraries:design")
 include(":libraries:ktutil")
+include(":libraries:ads")
 
 // --- Features ---
 include(":features:home:home-api")

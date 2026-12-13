@@ -15,6 +15,7 @@ kotlin {
 dependencies {
     implementation(project(":app:shared"))
     implementation(project(":libraries:platform"))
+    implementation(project(":libraries:ads"))
     implementation(project(":libraries:localstorage"))
     implementation(project(":libraries:baseclass"))
     implementation(libs.kotlinx.coroutines.core)
@@ -41,6 +42,17 @@ fun signingValue(key: String, env: String): String? =
     keystoreProps.getProperty(key) ?: System.getenv(env)
 val releaseStoreFile = signingValue("storeFile", "RENTZY_KEYSTORE_FILE")
 
+// AdMob ids. Debug always uses Google's public sample ids (test ads only); release uses
+// rentzy.admob.* from gradle.properties. A release build without real ids fails, so a
+// test-ad build can't reach Play by accident; pass -Prentzy.admob.allowTestAds=true to
+// build a release AAB with test ads anyway (e.g. to try signing before AdMob is set up).
+val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val testAdmobBannerUnitId = "ca-app-pub-3940256099942544/9214589741"
+val admobAppId = providers.gradleProperty("rentzy.admob.appId").orNull.orEmpty()
+val admobBannerUnitId = providers.gradleProperty("rentzy.admob.bannerUnitId").orNull.orEmpty()
+val allowTestAds = providers.gradleProperty("rentzy.admob.allowTestAds").orNull == "true"
+val hasRealAdmobIds = admobAppId.isNotBlank() && admobBannerUnitId.isNotBlank()
+
 android {
     namespace = "com.rentzy"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -51,6 +63,8 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0.0"
+        manifestPlaceholders["admobAppId"] = testAdmobAppId
+        manifestPlaceholders["admobBannerUnitId"] = testAdmobBannerUnitId
     }
     packaging {
         resources {
@@ -70,6 +84,10 @@ android {
     buildTypes {
         release {
             if (releaseStoreFile != null) signingConfig = signingConfigs.getByName("release")
+            if (hasRealAdmobIds) {
+                manifestPlaceholders["admobAppId"] = admobAppId
+                manifestPlaceholders["admobBannerUnitId"] = admobBannerUnitId
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -83,5 +101,16 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        if (!hasRealAdmobIds && !allowTestAds) {
+            throw GradleException(
+                "Release build needs real AdMob ids: set rentzy.admob.appId and rentzy.admob.bannerUnitId " +
+                    "in gradle.properties (or pass -Prentzy.admob.allowTestAds=true to ship Google's test ads).",
+            )
+        }
     }
 }

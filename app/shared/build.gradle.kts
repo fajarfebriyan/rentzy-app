@@ -44,6 +44,7 @@ kotlin {
             implementation(project(":libraries:platform"))
             implementation(project(":libraries:design"))
             implementation(project(":libraries:ktutil"))
+            implementation(project(":libraries:ads"))
             // Compose
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

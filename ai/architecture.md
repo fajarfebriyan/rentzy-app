@@ -36,6 +36,7 @@ Rentzy uses a **modular Clean Architecture** adapted for Compose Multiplatform, 
 │   platform   →  Sharer / Notifier / ReportExporter / FilePreviewer / AppInfo │
 │   design     →  RentzyTheme + Rentzy* components                   │
 │   ktutil     →  extensions, currentPlatform(), currency formatter  │
+│   ads        →  AdBanner (expect/actual), AdsConsent (Android AdMob)│
 └───────────────────────────────────────────────────────────────────┘
 ```
 
@@ -117,6 +118,7 @@ src/
 | Notifications | `Notifier` | `AlarmManager` → `ReminderReceiver` → `NotificationManager`; POST_NOTIFICATIONS prompt via `NotificationPermissionGateway` (MainActivity is the host); re-armed on boot | `UNUserNotificationCenter` |
 | App version | `AppInfo` | `PackageManager` versionName | `CFBundleShortVersionString` |
 | Report export | `ReportExporter` | WebView + `PrintDocumentAdapter` (HTML → A4 PDF) | `WKWebView` + `UIPrintPageRenderer` (HTML → A4 PDF) |
+| Ads | `AdBanner` composable + `AdsConsent` (`adsModule`) | AdMob anchored adaptive banner; Google UMP consent via `AndroidAds.attach(activity)` in MainActivity; ids from manifest placeholders | no-op (no ads on iOS yet) |
 | File preview | `FilePreviewer` | `FileProvider` + `ACTION_VIEW` (share-sheet fallback) | QuickLook `QLPreviewController` |
 
 ### File naming for `expect`/`actual`

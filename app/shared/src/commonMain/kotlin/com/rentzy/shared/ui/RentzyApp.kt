@@ -3,6 +3,7 @@ package com.rentzy.shared.ui
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -20,6 +21,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
+import com.rentzy.ads.AdBanner
 import com.rentzy.bills_impl.domain.RefreshBillsUseCase
 import com.rentzy.bills_impl.presentation.BillsListScreen
 import com.rentzy.bills_impl.presentation.NewBillScreen
@@ -110,14 +112,19 @@ private fun RentzyRoot(
             .fillMaxSize()
             .dismissKeyboardOnTap(),
         bottomBar = {
+            // Ads only on the main tabs, never on the pushed forms/detail screens where
+            // the user is entering data.
             if (showBottomBar) {
-                RentzyBottomBar(
-                    strings = strings,
-                    isSelected = { destination ->
-                        currentRoute?.hierarchy?.any { it.route == destination.route } == true
-                    },
-                    onSelect = switchTab,
-                )
+                Column {
+                    AdBanner()
+                    RentzyBottomBar(
+                        strings = strings,
+                        isSelected = { destination ->
+                            currentRoute?.hierarchy?.any { it.route == destination.route } == true
+                        },
+                        onSelect = switchTab,
+                    )
+                }
             }
         },
     ) { padding ->

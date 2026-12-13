@@ -27,7 +27,7 @@ Config files live in tool-specific paths but stay **minimal** and point back to 
 - **Generic**: `AGENTS.md` at repo root (entrypoint that links here)
 
 ### Repo guardrails (high priority)
-- **Offline-first, no backend.** There is **no networking layer and no authentication**. Do not add Ktor/HTTP, login, or cloud sync without explicit approval — it contradicts the product's core principle.
+- **Offline-first, no backend.** There is **no networking layer and no authentication**. Do not add Ktor/HTTP, login, or cloud sync without explicit approval — it contradicts the product's core principle. Approved exception: `libraries/ads` loads ads (AdMob, Android); user data never leaves the device.
 - **Do not commit secrets** (keystores, `local.properties`, signing configs, tokens).
 - **Do not change dependency/toolchain versions** (Kotlin/AGP/Gradle/`libs.versions.toml`) unless explicitly requested. The toolchain is version-sensitive — see `spec.md`.
 - **Do not add new Gradle plugins** without explicit approval.

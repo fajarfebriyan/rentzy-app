@@ -32,6 +32,7 @@ Rentzy/
 │   ├── localstorage/        # AppPreference (expect/actual) + reactive SettingsStore
 │   ├── platform/            # expect/actual bridges: Sharer, Notifier, ReportExporter, FilePreviewer
 │   ├── design/              # RentzyTheme + Rentzy* Compose components
+│   ├── ads/                 # AdBanner + AdsConsent (AdMob/UMP on Android, no-op on iOS)
 │   └── ktutil/              # extensions, platform detection, locale-aware currency formatter
 ├── gradle/
 │   └── libs.versions.toml   # Version catalog — single source of truth for versions
@@ -91,7 +92,7 @@ The Xcode project builds the KMP framework via a run-script phase:
 
 ## Guardrails (HIGH PRIORITY)
 
-1. **Offline-first, no backend / no auth.** Never introduce networking, login, or cloud sync without explicit approval.
+1. **Offline-first, no backend / no auth.** Never introduce networking, login, or cloud sync without explicit approval. The one approved exception is advertising: `libraries/ads` (AdMob + UMP consent, Android) may use the network to load ads. User data still never leaves the device.
 2. **Do NOT commit secrets**: keystores, `local.properties`, signing configs, tokens.
 3. **Do NOT change dependency/toolchain versions** in `libs.versions.toml` or build scripts unless explicitly requested (see toolchain notes above).
 4. **Do NOT add new Gradle plugins** without explicit approval.

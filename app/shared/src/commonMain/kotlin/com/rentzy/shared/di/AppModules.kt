@@ -1,5 +1,6 @@
 package com.rentzy.shared.di
 
+import com.rentzy.ads.di.adsModule
 import com.rentzy.baseclass.di.baseClassModule
 import com.rentzy.bills_impl.di.billsModule
 import com.rentzy.database.di.databaseModule
@@ -23,6 +24,7 @@ val appModules: List<Module> = listOf(
     localStorageModule,
     platformLocalStorageModule,
     platformModule,
+    adsModule,
     // Features
     homeModule,
     propertyModule,

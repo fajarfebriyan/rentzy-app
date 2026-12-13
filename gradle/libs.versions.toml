@@ -32,6 +32,10 @@ koin = "4.2.2"
 room = "2.8.4"
 sqlite = "2.7.0"
 
+# Ads (Android only: AdMob + Google UMP consent)
+playServicesAds = "25.5.0"
+ump = "4.0.0"
+
 # Test
 junit = "4.13.2"
 
@@ -77,6 +81,10 @@ koin-core = { module = "io.insert-koin:koin-core" }
 koin-android = { module = "io.insert-koin:koin-android" }
 koin-compose = { module = "io.insert-koin:koin-compose" }
 koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel" }
+
+# --- Ads (Android only) ---
+play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
+ump = { module = "com.google.android.ump:user-messaging-platform", version.ref = "ump" }
 
 # --- Room / SQLite (Room KMP) ---
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
