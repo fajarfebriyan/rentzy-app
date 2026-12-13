@@ -79,6 +79,8 @@ class SettingsStrings(private val lang: AppLanguage) {
         "Notifications are off. Enable them for Rentzy in your phone's Settings.",
         "Notifikasi mati. Aktifkan untuk Rentzy di Pengaturan ponsel Anda.",
     )
+    val aboutSection get() = t("ABOUT", "TENTANG")
+    val privacyPolicyRow get() = t("Privacy policy", "Kebijakan privasi")
     val adPrivacyRow get() = t("Ad privacy choices", "Pilihan privasi iklan")
     val clearAllData get() = t("Delete all data", "Hapus semua data")
     val clearAllDataDetail get() = t("Start over with an empty app", "Mulai lagi dari aplikasi kosong")

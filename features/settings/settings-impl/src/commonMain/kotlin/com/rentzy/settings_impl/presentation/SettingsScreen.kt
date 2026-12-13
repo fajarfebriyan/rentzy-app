@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -40,6 +41,9 @@ import com.rentzy.design.theme.RentzyTheme
 import com.rentzy.platform.AppInfo
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+
+/** Public privacy policy (also the Play Console URL); Play requires it to be reachable in-app. */
+private const val PRIVACY_POLICY_URL = "https://rentzy.web.id/privacy/"
 
 @Composable
 fun SettingsScreen(
@@ -57,6 +61,7 @@ fun SettingsScreen(
     var showProfileDialog by remember { mutableStateOf(false) }
     var showOffsetPicker by remember { mutableStateOf(false) }
     var showClearConfirm by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
 
     LaunchedEffect(state.dataCleared) {
         if (state.dataCleared) onDataCleared()
@@ -109,6 +114,10 @@ fun SettingsScreen(
                 if (state.permissionDenied) {
                     Text(s.permissionDeniedHint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(4.dp))
                 }
+            }
+
+            Section(s.aboutSection) {
+                NavRow(s.privacyPolicyRow, "") { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } }
             }
 
             Text(s.footer(appInfo.versionName), style = MaterialTheme.typography.bodySmall, color = RentzyTheme.tokens.faintText, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), textAlign = TextAlign.Center)
