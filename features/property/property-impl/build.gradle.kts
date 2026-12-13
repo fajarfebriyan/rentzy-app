@@ -24,6 +24,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":features:property:property-api"))
+            implementation(project(":libraries:ads"))
             implementation(project(":libraries:baseclass"))
             implementation(project(":libraries:database"))
             implementation(project(":libraries:design"))

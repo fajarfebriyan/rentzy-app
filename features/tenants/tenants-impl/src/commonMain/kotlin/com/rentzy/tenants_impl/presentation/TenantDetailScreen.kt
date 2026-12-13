@@ -1,5 +1,9 @@
 package com.rentzy.tenants_impl.presentation
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import com.rentzy.ads.AdBanner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -68,6 +72,8 @@ fun TenantDetailScreen(
             Resource.Empty -> RentzyEmptyState(title = strings.errorTitle, modifier = Modifier.fillMaxSize())
             is Resource.Success -> TenantDetailBody(d.data, currency, strings, Modifier.weight(1f))
         }
+        // No bottom actions on this page, so the banner is pinned at the bottom like on the tabs.
+        AdBanner(Modifier.windowInsetsPadding(WindowInsets.navigationBars))
     }
 
     if (showEdit) {

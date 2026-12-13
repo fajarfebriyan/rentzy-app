@@ -23,6 +23,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":libraries:ads"))
             implementation(project(":libraries:baseclass"))
             implementation(project(":libraries:database"))
             implementation(project(":libraries:design"))

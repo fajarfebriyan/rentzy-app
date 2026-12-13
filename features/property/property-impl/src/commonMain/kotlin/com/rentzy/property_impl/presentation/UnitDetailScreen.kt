@@ -1,5 +1,6 @@
 package com.rentzy.property_impl.presentation
 
+import com.rentzy.ads.AdBanner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -190,6 +191,9 @@ private fun UnitDetailBody(
                 TermRow(strings.deposit, formatCurrency(lease.depositAmount, currencyCode), divider = false)
             }
         }
+
+        // Ad mid-page, away from the action buttons at the end of the page.
+        AdBanner()
 
         // Bill history
         SectionLabel(strings.billHistory)

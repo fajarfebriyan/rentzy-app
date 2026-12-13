@@ -1,5 +1,6 @@
 package com.rentzy.property_impl.presentation
 
+import com.rentzy.ads.AdBanner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -93,6 +94,9 @@ fun PropertyDetailScreen(
                 StatTile(strings.vacant, (total - occ).toString(), tokens.mutedText, tokens.mutedText, tokens.hairline, Modifier.weight(1f))
             }
         }
+
+        // Ad sits between the header and the list, well away from the pinned "add unit" button.
+        AdBanner()
 
         // Filter chips
         val filters = listOf(strings.filterAll, strings.occupied, strings.vacant)
