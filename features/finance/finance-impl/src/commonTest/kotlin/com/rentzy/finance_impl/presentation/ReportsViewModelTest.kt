@@ -1,5 +1,7 @@
 package com.rentzy.finance_impl.presentation
 
+import kotlin.test.assertNotNull
+import kotlinx.coroutines.CompletableDeferred
 import com.rentzy.ads.InterstitialAds
 import com.rentzy.platform.FilePreviewer
 import com.rentzy.baseclass.coroutine.CoroutineDispatchers
@@ -133,25 +135,29 @@ class ReportsViewModelTest {
         assertFalse(vm.state.value.exportError)
     }
 
-    @Test fun export_shows_the_interstitial_before_opening_the_preview() = runTest(testDispatcher) {
-        val events = mutableListOf<String>()
-        val previewer = object : FilePreviewer {
-            override suspend fun present(filePath: String, mimeType: String) { events += "preview" }
-        }
+    @Test fun the_interstitial_covers_the_render_and_the_preview_waits_for_it() = runTest(testDispatcher) {
+        val adClosed = CompletableDeferred<Unit>()
+        var adShown = false
+        val exporter = FakeReportExporter()
+        val previewer = FakeFilePreviewer()
         val interstitials = object : InterstitialAds {
-            override suspend fun showIfReady() { events += "ad" }
+            override suspend fun showIfReady() { adShown = true; adClosed.await() }
         }
-        val vm = ReportsViewModel(
-            dispatchers, BuildReportUseCase(repo()), ObservePropertyOptionsUseCase(repo()), LoadReportLedgerUseCase(repo()),
-            FakeReportExporter(), previewer, interstitials,
-            initialMonth = ReportRange(2026, 8), now = { LocalDateTime(2026, 9, 1, 9, 41) },
-        )
+        val vm = vm(exporter = exporter, previewer = previewer, interstitials = interstitials)
         advanceUntilIdle()
 
         vm.exportPdf(strings, currencyCode = "IDR")
         advanceUntilIdle()
+        // The ad is up and the PDF was rendered behind it, but the preview waits.
+        assertTrue(adShown)
+        assertNotNull(exporter.lastFileName)
+        assertNull(previewer.presented)
+        assertTrue(vm.state.value.exporting)
 
-        assertEquals(listOf("ad", "preview"), events)
+        adClosed.complete(Unit)
+        advanceUntilIdle()
+        assertNotNull(previewer.presented)
+        assertFalse(vm.state.value.exporting)
     }
 
     @Test fun export_failure_sets_the_error_flag_and_skips_preview() = runTest(testDispatcher) {

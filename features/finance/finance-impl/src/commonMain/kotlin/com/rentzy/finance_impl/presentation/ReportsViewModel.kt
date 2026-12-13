@@ -13,6 +13,7 @@ import com.rentzy.finance_api.model.ReportRange
 import com.rentzy.platform.FilePreviewer
 import com.rentzy.platform.ReportExporter
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
@@ -67,6 +68,8 @@ class ReportsViewModel(
 
     /**
      * Builds the month's report as a PDF and opens the native preview (share/save live there).
+     * An interstitial (if one is ready) doubles as the loading screen: it shows at once while
+     * the PDF renders behind it, and the preview opens once both are done.
      * [strings] and [currencyCode] come from the screen so the document matches the UI language.
      */
     fun exportPdf(strings: FinanceStrings, currencyCode: String) {
@@ -78,7 +81,8 @@ class ReportsViewModel(
         val propertyId = currentState.propertyId
         setState { copy(exporting = true, exportError = false) }
         viewModelScope.launch(dispatchers.io) {
-            runCatching {
+            runCatching { coroutineScope {
+                val ad = launch { interstitials.showIfReady() }
                 val summary = buildReport(BuildReportUseCase.Params(range, propertyId))
                 val ledger = loadLedger(LoadReportLedgerUseCase.Params(range, propertyId))
                 val report = FinanceReportAssembler.assemble(
@@ -91,10 +95,9 @@ class ReportsViewModel(
                 )
                 val html = FinanceReportHtml.build(report, strings, currencyCode)
                 val path = exporter.exportPdf(strings.reportFileName(range), html)
-                // Natural break: the report is ready. The ad (if any) runs before the preview opens.
-                interstitials.showIfReady()
+                ad.join()
                 previewer.present(path, PDF_MIME_TYPE)
-            }.onFailure { error ->
+            } }.onFailure { error ->
                 // Bail only when this coroutine itself was cancelled; a platform exporter's
                 // withTimeout also throws a CancellationException and must surface as an error.
                 if (error is CancellationException && !isActive) return@onFailure
