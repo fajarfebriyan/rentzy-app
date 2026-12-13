@@ -18,6 +18,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +44,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     onOpenTenants: () -> Unit = {},
+    onDataCleared: () -> Unit = {},
     viewModel: SettingsViewModel = koinViewModel(),
     appInfo: AppInfo = koinInject(),
 ) {
@@ -51,6 +53,11 @@ fun SettingsScreen(
     var showLangPicker by remember { mutableStateOf(false) }
     var showProfileDialog by remember { mutableStateOf(false) }
     var showOffsetPicker by remember { mutableStateOf(false) }
+    var showClearConfirm by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.dataCleared) {
+        if (state.dataCleared) onDataCleared()
+    }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState())) {
         RentzyGradientHeader {
@@ -68,6 +75,8 @@ fun SettingsScreen(
                 NavRow(s.profileTitle, state.ownerName.ifBlank { s.profileNotSet }) { showProfileDialog = true }
                 Divider()
                 NavRow(s.allTenants, "") { onOpenTenants() }
+                Divider()
+                DangerRow(s.clearAllData, s.clearAllDataDetail) { showClearConfirm = true }
             }
 
             Section(s.remindersSection) {
@@ -117,6 +126,21 @@ fun SettingsScreen(
             onDismiss = { showProfileDialog = false },
         )
     }
+    if (showClearConfirm || state.clearingData) {
+        ClearDataDialog(
+            strings = s,
+            busy = state.clearingData,
+            onConfirm = { viewModel.clearAllData(); showClearConfirm = false },
+            onDismiss = { showClearConfirm = false },
+        )
+    }
+    if (state.clearDataFailed) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissClearDataError,
+            confirmButton = { TextButton(onClick = viewModel::dismissClearDataError) { Text("OK") } },
+            text = { Text(s.clearAllDataFailed) },
+        )
+    }
     if (showOffsetPicker) {
         PickerDialog(
             title = s.reminderOffsetRow,
@@ -124,6 +148,30 @@ fun SettingsScreen(
             onDismiss = { showOffsetPicker = false },
             onPick = { viewModel.selectReminderOffset(it); showOffsetPicker = false },
         )
+    }
+}
+
+@Composable
+private fun ClearDataDialog(strings: SettingsStrings, busy: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = !busy) {
+                Text(strings.clearAllDataConfirm, color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(strings.cancel) } },
+        title = { Text(strings.clearAllDataConfirmTitle, fontWeight = FontWeight.Bold) },
+        text = { Text(strings.clearAllDataConfirmBody) },
+    )
+}
+
+/** A destructive settings row (red label), e.g. "delete all data". */
+@Composable
+private fun DangerRow(label: String, detail: String, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 12.dp, horizontal = 4.dp)) {
+        Text(label, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+        Text(detail, style = MaterialTheme.typography.bodySmall, color = RentzyTheme.tokens.faintText)
     }
 }
 

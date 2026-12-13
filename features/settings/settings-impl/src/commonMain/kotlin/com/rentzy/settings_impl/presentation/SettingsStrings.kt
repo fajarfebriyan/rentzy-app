@@ -79,6 +79,18 @@ class SettingsStrings(private val lang: AppLanguage) {
         "Notifications are off. Enable them for Rentzy in your phone's Settings.",
         "Notifikasi mati. Aktifkan untuk Rentzy di Pengaturan ponsel Anda.",
     )
+    val clearAllData get() = t("Delete all data", "Hapus semua data")
+    val clearAllDataDetail get() = t("Start over with an empty app", "Mulai lagi dari aplikasi kosong")
+    val clearAllDataConfirmTitle get() = t("Delete all data?", "Hapus semua data?")
+    val clearAllDataConfirmBody get() = t(
+        "Every property, unit, tenant, lease, bill, payment and expense, plus your profile, reminders and exported reports, will be permanently deleted from this device. There is no backup, so this cannot be undone.",
+        "Semua properti, unit, penyewa, kontrak, tagihan, pembayaran, dan pengeluaran, beserta profil, pengingat, dan laporan yang sudah diekspor, akan dihapus permanen dari perangkat ini. Tidak ada cadangan, jadi tindakan ini tidak bisa dibatalkan.",
+    )
+    val clearAllDataConfirm get() = t("Delete everything", "Hapus semuanya")
+    val clearAllDataFailed get() = t(
+        "Couldn't delete the data. Please try again.",
+        "Data gagal dihapus. Silakan coba lagi.",
+    )
     fun footer(version: String) = t("Rentzy v$version · Data stored on this device", "Rentzy v$version · Data tersimpan di perangkat ini")
 
     private fun t(en: String, id: String) = if (lang == AppLanguage.ID) id else en

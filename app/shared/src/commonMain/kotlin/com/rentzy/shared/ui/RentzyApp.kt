@@ -184,7 +184,17 @@ private fun RentzyRoot(
                 }
             }
             composable(RentzyDestination.LAINNYA.route) {
-                SettingsScreen(onOpenTenants = { navController.navigate("tenants") })
+                SettingsScreen(
+                    onOpenTenants = { navController.navigate("tenants") },
+                    onDataCleared = {
+                        // Fresh-install state: drop the whole back stack (and every tab's saved
+                        // state) and run onboarding again.
+                        navController.navigate("onboarding") {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                )
             }
 
             // ---- Property detail / form (pushed, no bottom bar) ----

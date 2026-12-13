@@ -11,5 +11,8 @@ data class SettingsState(
     val billReminderEnabled: Boolean = false,
     val leaseReminderEnabled: Boolean = false,
     val reminderOffsetDays: Int = 3,
-    val permissionDenied: Boolean = false, // show "enable in iOS Settings" hint
+    val permissionDenied: Boolean = false, // show "enable notifications in Settings" hint
+    val clearingData: Boolean = false,     // "clear all data" in progress
+    val clearDataFailed: Boolean = false,
+    val dataCleared: Boolean = false,      // one-shot: the screen leaves for onboarding
 )

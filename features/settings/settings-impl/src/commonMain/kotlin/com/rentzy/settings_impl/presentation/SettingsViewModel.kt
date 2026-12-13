@@ -6,15 +6,18 @@ import com.rentzy.baseclass.viewmodel.BaseViewModel
 import com.rentzy.localstorage.AppSettings
 import com.rentzy.platform.Notifier
 import com.rentzy.platform.ReminderPermission
+import com.rentzy.settings_impl.domain.ClearAllData
 import com.rentzy.settings_impl.reminders.SyncRemindersUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
  * Drives the Pengaturan (Settings) screen: edits + saves the owner profile,
- * changes language, and wires the reminder toggle/offset/permission logic.
+ * changes language, wires the reminder toggle/offset/permission logic, and runs
+ * "clear all data".
  *
- * [notifier] and [syncReminders] are nullable so unit tests can build this
+ * [notifier], [syncReminders] and [clearData] are nullable so unit tests can build this
  * ViewModel without real platform dependencies; Koin always injects the
  * concrete implementations.
  */
@@ -22,6 +25,7 @@ class SettingsViewModel(
     private val settings: AppSettings,
     private val notifier: Notifier? = null,
     private val syncReminders: SyncRemindersUseCase? = null,
+    private val clearData: ClearAllData? = null,
 ) : BaseViewModel<SettingsState>(
     SettingsState(
         language = settings.language.value,
@@ -107,6 +111,37 @@ class SettingsViewModel(
     private fun persistEnabled(isBill: Boolean, enabled: Boolean) {
         if (isBill) settings.setBillReminderEnabled(enabled) else settings.setLeaseReminderEnabled(enabled)
     }
+
+    fun clearAllData() {
+        val clear = clearData ?: return
+        if (currentState.clearingData) return
+        billToggleJob?.cancel()
+        leaseToggleJob?.cancel()
+        viewModelScope.launch {
+            setState { copy(clearingData = true, clearDataFailed = false) }
+            try {
+                clear()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                setState { copy(clearingData = false, clearDataFailed = true) }
+                return@launch
+            }
+            setState {
+                copy(
+                    clearingData = false,
+                    dataCleared = true,
+                    ownerName = "",
+                    ownerPhone = "",
+                    billReminderEnabled = false,
+                    leaseReminderEnabled = false,
+                    permissionDenied = false,
+                )
+            }
+        }
+    }
+
+    fun dismissClearDataError() = setState { copy(clearDataFailed = false) }
 
     private fun resync() {
         val s = syncReminders ?: return

@@ -19,6 +19,10 @@ import kotlin.coroutines.resume
  */
 class AndroidReportExporter(private val context: Context) : ReportExporter {
 
+    override suspend fun clearExports() {
+        withContext(Dispatchers.IO) { reportsDir(context).listFiles()?.forEach { it.deleteRecursively() } }
+    }
+
     override suspend fun exportPdf(fileName: String, html: String): String = withContext(Dispatchers.Main) {
         val dir = reportsDir(context)
         val file = File(dir, fileName)

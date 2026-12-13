@@ -10,6 +10,7 @@ import platform.CoreGraphics.CGRectInset
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSError
+import platform.Foundation.NSFileManager
 import platform.Foundation.NSMutableData
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSUserDomainMask
@@ -69,7 +70,8 @@ class IosReportExporter : ReportExporter {
             }
             UIGraphicsEndPDFContext()
 
-            val dir = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String
+            val dir = reportsDir()
+            NSFileManager.defaultManager.createDirectoryAtPath(dir, withIntermediateDirectories = true, attributes = null, error = null)
             val path = "$dir/$fileName"
             check(pdf.writeToFile(path, atomically = true)) { "Could not write PDF to $path" }
             path
@@ -78,6 +80,18 @@ class IosReportExporter : ReportExporter {
             activeLoad = null
         }
     }
+
+    override suspend fun clearExports() {
+        withContext(Dispatchers.Default) {
+            val manager = NSFileManager.defaultManager
+            val dir = reportsDir()
+            if (manager.fileExistsAtPath(dir)) manager.removeItemAtPath(dir, error = null)
+        }
+    }
+
+    /** Reports live in their own Caches sub-directory so [clearExports] can drop them wholesale. */
+    private fun reportsDir(): String =
+        (NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String) + "/reports"
 
     /** Bridges WKNavigationDelegate's finish/fail callbacks to one suspending call. */
     private class LoadAwaiter : NSObject(), WKNavigationDelegateProtocol {

@@ -19,6 +19,8 @@ class FakeReportExporter(
         lastHtml = html
         return "/cache/$fileName"
     }
+
+    override suspend fun clearExports() = Unit
 }
 
 class FakeFilePreviewer : FilePreviewer {
