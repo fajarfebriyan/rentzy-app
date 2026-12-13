@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rentzy · Aplikasi manajemen kos & kontrakan</title>
+<meta name="description" content="Rentzy membantu pemilik kos dan kontrakan mencatat penyewa, tagihan, pembayaran, dan keuangan. Gratis, tanpa akun, data tetap di ponsel Anda.">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/rentzy-icon-192.png">
+<link rel="apple-touch-icon" href="assets/rentzy-icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:#1A1A1F;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#FF3D6A;text-decoration:none}
+a:hover{color:#E62E58}
+summary::-webkit-details-marker{display:none}
+details .faq-icon::before{content:'+'}
+details[open] .faq-icon::before{content:'\2212'}
+</style>
+</head>
+<body>
+<div style="min-height:100vh;display:flex;flex-direction:column">
+
+    <header style="position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid #F0F0F3">
+    <div style="max-width:1160px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+      <a href="#top" style="display:flex;align-items:center;gap:10px;color:#1A1A1F">
+        <span style="width:36px;height:36px;border-radius:10px;background:linear-gradient(150deg,#FF4E7A,#EC3350);display:flex;align-items:center;justify-content:center"><img src="assets/rentzy-mark-white.svg" alt="" style="width:24px;height:auto;display:block"></span>
+        <span style="font-size:20px;font-weight:800;letter-spacing:-.5px">Rentzy</span>
+      </a>
+      <nav style="display:flex;gap:26px;flex:1;justify-content:center;flex-wrap:wrap">
+        <a href="#tentang" style="color:#4A4A52;font-size:14px;font-weight:600">Tentang</a>
+        <a href="#fitur" style="color:#4A4A52;font-size:14px;font-weight:600">Fitur</a>
+        <a href="#cara" style="color:#4A4A52;font-size:14px;font-weight:600">Cara kerja</a>
+        <a href="#faq" style="color:#4A4A52;font-size:14px;font-weight:600">FAQ</a>
+        <a href="#kontak" style="color:#4A4A52;font-size:14px;font-weight:600">Kontak</a>
+      </nav>
+      <a href="#unduh" style="height:42px;padding:0 18px;border-radius:12px;background:#FF3D6A;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center">Unduh gratis</a>
+    </div>
+  </header>
+
+    <section id="top" style="background:linear-gradient(160deg,#FF2E6E,#FF5A5C);color:#fff;overflow:hidden">
+    <div style="max-width:1160px;margin:0 auto;padding:72px 24px 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:48px">
+      <div style="flex:1 1 440px;padding-bottom:80px">
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.18);font-size:13px;font-weight:700">Aplikasi manajemen sewa · Offline · Tanpa akun</div>
+        <h1 style="font-size:clamp(38px,5.4vw,62px);font-weight:800;letter-spacing:-1.8px;line-height:1.04;margin:22px 0 0;text-wrap:balance">Urus kos &amp; kontrakan, cukup dari ponsel.</h1>
+        <p style="font-size:18px;font-weight:500;line-height:1.6;margin:20px 0 0;max-width:500px;color:#fff;text-wrap:pretty">Rentzy membantu pemilik properti mencatat penyewa, tagihan, pembayaran, dan keuangan — rapi, sederhana, dan datanya tetap di ponsel Anda.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px">
+          <a href="#unduh" style="height:54px;padding:0 26px;border-radius:16px;background:#fff;color:#E62E58;font-weight:800;font-size:16px;display:flex;align-items:center">Unduh di Google Play</a>
+          <a href="#fitur" style="height:54px;padding:0 24px;border-radius:16px;border:1.5px solid rgba(255,255,255,.6);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center">Lihat fitur</a>
+        </div>
+      </div>
+
+            <div style="flex:0 1 360px;display:flex;justify-content:center;margin:0 auto">
+        <div style="width:330px;height:560px;background:#F7F7F9;border-radius:40px 40px 0 0;border:8px solid #1A1A1F;border-bottom:none;overflow:hidden;color:#1A1A1F;box-shadow:0 30px 60px -20px rgba(80,0,20,.5)">
+          <div style="background:linear-gradient(160deg,#FF2E6E,#FF5A5C);padding:22px 20px 52px;color:#fff">
+            <div style="font-size:13px;font-weight:500">Halo, Pak Hendra</div>
+            <div style="font-size:19px;font-weight:800;letter-spacing:-.3px">Agustus 2026</div>
+          </div>
+          <div style="padding:0 14px;margin-top:-38px;display:flex;flex-direction:column;gap:12px">
+            <div style="background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 30px -14px rgba(20,20,30,.2)">
+              <div style="font-size:12px;color:#6B6B72;font-weight:600">Pemasukan bulan ini</div>
+              <div style="font-size:27px;font-weight:800;letter-spacing:-.7px;margin-top:4px">Rp 15.680.000</div>
+              <div style="font-size:12px;color:#16A34A;font-weight:700;margin-top:2px">▲ 12% <span style="color:#9A9AA2;font-weight:500">vs Juli</span></div>
+            </div>
+            <div style="display:flex;gap:12px">
+              <div style="flex:1;background:#fff;border-radius:18px;padding:14px"><div style="font-size:11px;color:#6B6B72;font-weight:600">Tunggakan</div><div style="font-size:17px;font-weight:800;color:#DC2626;margin-top:4px">Rp 4,35 jt</div><div style="font-size:11px;color:#9A9AA2;font-weight:600">3 telat</div></div>
+              <div style="flex:1;background:#fff;border-radius:18px;padding:14px;display:flex;align-items:center;gap:10px">
+                <div style="width:48px;height:48px;border-radius:50%;background:conic-gradient(#FF3D6A 0 82%,#FFE4EC 0);display:flex;align-items:center;justify-content:center;flex:none"><div style="width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">82%</div></div>
+                <div><div style="font-size:11px;color:#6B6B72;font-weight:600">Hunian</div><div style="font-size:14px;font-weight:800">18/22</div></div>
+              </div>
+            </div>
+            <div style="font-size:14px;font-weight:800;margin-top:4px">Tagihan mendatang</div>
+            <div style="background:#fff;border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px"><div style="width:6px;height:34px;border-radius:4px;background:#DC2626"></div><div style="flex:1"><div style="font-size:13px;font-weight:700">Siti Rahayu</div><div style="font-size:11px;color:#6B6B72">Kamar A3 · Kos Melati</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:800">Rp 850.000</div><div style="font-size:10.5px;font-weight:700;color:#DC2626">Telat 4 hari</div></div></div>
+            <div style="background:#fff;border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px"><div style="width:6px;height:34px;border-radius:4px;background:#F59E0B"></div><div style="flex:1"><div style="font-size:13px;font-weight:700">Budi Santoso</div><div style="font-size:11px;color:#6B6B72">Kamar B1 · Kos Melati</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:800">Rp 950.000</div><div style="font-size:10.5px;font-weight:700;color:#B45309">Besok</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+    <section id="tentang" style="padding:110px 24px 90px">
+    <div style="max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:56px;align-items:start">
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#FF3D6A">TENTANG RENTZY</div>
+        <h2 style="font-size:clamp(30px,3.6vw,42px);font-weight:800;letter-spacing:-1px;line-height:1.12;margin:12px 0 0;text-wrap:balance">Dibuat untuk pemilik properti yang tidak mau ribet.</h2>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px;font-size:17px;line-height:1.7;color:#4A4A52;font-weight:500">
+        <p style="margin:0;text-wrap:pretty">Banyak pemilik kos dan kontrakan masih mencatat sewa di buku tulis atau spreadsheet yang berantakan. Tagihan terlewat, tunggakan sulit dilacak, dan laporan bulanan memakan waktu.</p>
+        <p style="margin:0;text-wrap:pretty">Rentzy hadir sebagai pembukuan sewa di saku Anda: satu aplikasi untuk properti, unit, penyewa, tagihan, dan arus kas — bekerja penuh tanpa internet dan tanpa perlu membuat akun.</p>
+      </div>
+    </div>
+  </section>
+
+    <section style="padding:0 24px 110px">
+    <div style="max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px">
+      <div style="background:#F7F7F9;border-radius:24px;padding:30px">
+        <div style="width:48px;height:48px;border-radius:14px;background:#FFE4EC;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF3D6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:-.3px;margin-top:20px">Data milik Anda</div>
+        <p style="font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500;margin:8px 0 0">Semua tersimpan di perangkat. Tidak ada server, tidak ada akun, tidak ada yang mengintip catatan keuangan Anda.</p>
+      </div>
+      <div style="background:#F7F7F9;border-radius:24px;padding:30px">
+        <div style="width:48px;height:48px;border-radius:14px;background:#FFE4EC;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF3D6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"></path><path d="M8.5 16.5a5 5 0 0 1 7 0"></path><path d="M5 12.9a10 10 0 0 1 5.2-2.8"></path><path d="M19 12.9a10 10 0 0 0-2.3-1.6"></path><circle cx="12" cy="20" r=".8" fill="#FF3D6A"></circle></svg></div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:-.3px;margin-top:20px">Jalan tanpa internet</div>
+        <p style="font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500;margin:8px 0 0">Catat pembayaran di lokasi properti, bahkan saat sinyal hilang. Rentzy tetap cepat kapan pun.</p>
+      </div>
+      <div style="background:#F7F7F9;border-radius:24px;padding:30px">
+        <div style="width:48px;height:48px;border-radius:14px;background:#FFE4EC;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF3D6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12 4 4 8-9"></path></svg></div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:-.3px;margin-top:20px">Sederhana sejak awal</div>
+        <p style="font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500;margin:8px 0 0">Penyiapan singkat: pilih bahasa, tambah properti pertama, lalu mulai mencatat.</p>
+      </div>
+    </div>
+  </section>
+
+    <section id="fitur" style="background:#F7F7F9;padding:110px 24px">
+    <div style="max-width:1160px;margin:0 auto">
+      <div style="max-width:620px">
+        <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#FF3D6A">FITUR</div>
+        <h2 style="font-size:clamp(30px,3.6vw,42px);font-weight:800;letter-spacing:-1px;line-height:1.12;margin:12px 0 0;text-wrap:balance">Semua yang Anda butuhkan untuk mengelola sewa.</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:48px">
+        <div style="background:#fff;border:1px solid #ECECEF;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:center;gap:12px"><span style="font-size:12px;font-weight:800;color:#FF3D6A;background:#FFE4EC;padding:5px 10px;border-radius:8px">01</span><span style="font-size:19px;font-weight:800;letter-spacing:-.3px">Properti &amp; unit</span></div>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500">Kelola banyak gedung sekaligus — kos, kontrakan, ruko, atau apartemen — lengkap dengan status hunian tiap unit.</p>
+          <div style="border:1.5px solid #ECECEF;border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px"><div style="width:38px;height:38px;border-radius:10px;background:#F7F7F9;display:flex;align-items:center;justify-content:center;font-weight:800;color:#6B6B72;font-size:13px">A1</div><div style="flex:1"><div style="font-weight:700;font-size:14px">Kamar A1</div><div style="font-size:12px;color:#6B6B72">Bulanan · Rp 850.000</div></div><span style="padding:5px 10px;border-radius:999px;background:#DCFCE7;color:#15803D;font-size:11px;font-weight:700">Terisi</span></div>
+        </div>
+        <div style="background:#fff;border:1px solid #ECECEF;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:center;gap:12px"><span style="font-size:12px;font-weight:800;color:#FF3D6A;background:#FFE4EC;padding:5px 10px;border-radius:8px">02</span><span style="font-size:19px;font-weight:800;letter-spacing:-.3px">Data penyewa</span></div>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500">Simpan kontak, tanggal masuk, deposit, dan riwayat pembayaran setiap penyewa di satu tempat.</p>
+          <div style="border:1.5px solid #ECECEF;border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px"><div style="width:38px;height:38px;border-radius:10px;background:#FFE4EC;color:#FF3D6A;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px">SR</div><div style="flex:1"><div style="font-weight:700;font-size:14px">Siti Rahayu</div><div style="font-size:12px;color:#6B6B72">Kamar A3 · Kos Melati</div></div><span style="color:#C4C4CC">›</span></div>
+        </div>
+        <div style="background:#fff;border:1px solid #ECECEF;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:center;gap:12px"><span style="font-size:12px;font-weight:800;color:#FF3D6A;background:#FFE4EC;padding:5px 10px;border-radius:8px">03</span><span style="font-size:19px;font-weight:800;letter-spacing:-.3px">Tagihan &amp; pembayaran</span></div>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500">Buat tagihan berkala, catat pembayaran penuh atau sebagian, dan lihat langsung siapa yang telat.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="padding:6px 12px;border-radius:999px;background:#DCFCE7;color:#15803D;font-size:12px;font-weight:700">Lunas</span><span style="padding:6px 12px;border-radius:999px;background:#FEF3C7;color:#B45309;font-size:12px;font-weight:700">Sebagian</span><span style="padding:6px 12px;border-radius:999px;background:#FEE2E2;color:#DC2626;font-size:12px;font-weight:700">Telat</span><span style="padding:6px 12px;border-radius:999px;background:#F1F2F5;color:#6B6B72;font-size:12px;font-weight:700">Belum bayar</span></div>
+        </div>
+        <div style="background:#fff;border:1px solid #ECECEF;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:center;gap:12px"><span style="font-size:12px;font-weight:800;color:#FF3D6A;background:#FFE4EC;padding:5px 10px;border-radius:8px">04</span><span style="font-size:19px;font-weight:800;letter-spacing:-.3px">Keuangan</span></div>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500">Catat pemasukan dan biaya operasional — listrik, perbaikan, kebersihan — untuk tahu laba bersih tiap bulan.</p>
+          <div style="display:flex;gap:10px"><div style="flex:1;border-radius:14px;background:#F7F7F9;padding:12px"><div style="font-size:11px;color:#6B6B72;font-weight:600">Masuk</div><div style="font-size:15px;font-weight:800;color:#16A34A">Rp 15,68 jt</div></div><div style="flex:1;border-radius:14px;background:#F7F7F9;padding:12px"><div style="font-size:11px;color:#6B6B72;font-weight:600">Keluar</div><div style="font-size:15px;font-weight:800;color:#DC2626">Rp 2,10 jt</div></div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #ECECEF;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:center;gap:12px"><span style="font-size:12px;font-weight:800;color:#FF3D6A;background:#FFE4EC;padding:5px 10px;border-radius:8px">05</span><span style="font-size:19px;font-weight:800;letter-spacing:-.3px">Laporan PDF</span></div>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500">Ekspor laporan bulanan yang rapi untuk arsip pribadi, mitra, atau keperluan pajak.</p>
+        </div>
+        <div style="background:#fff;border:1px solid #ECECEF;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:center;gap:12px"><span style="font-size:12px;font-weight:800;color:#FF3D6A;background:#FFE4EC;padding:5px 10px;border-radius:8px">06</span><span style="font-size:19px;font-weight:800;letter-spacing:-.3px">Pengingat &amp; bahasa</span></div>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500">Notifikasi sebelum tagihan jatuh tempo dan kontrak berakhir. Tersedia dalam Bahasa Indonesia dan English, dengan format Rupiah.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+    <section id="cara" style="padding:110px 24px">
+    <div style="max-width:1160px;margin:0 auto">
+      <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#FF3D6A">CARA KERJA</div>
+      <h2 style="font-size:clamp(30px,3.6vw,42px);font-weight:800;letter-spacing:-1px;line-height:1.12;margin:12px 0 0">Mulai dalam lima menit.</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px;margin-top:52px">
+        <div style="border-top:2px solid #FF3D6A;padding-top:22px"><div style="font-size:44px;font-weight:800;letter-spacing:-1.5px;color:#FF3D6A;line-height:1">1</div><div style="font-size:19px;font-weight:800;margin-top:16px">Unduh &amp; buka</div><p style="font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500;margin:8px 0 0">Gratis di Google Play. Tidak perlu daftar atau verifikasi email.</p></div>
+        <div style="border-top:2px solid #FFC2D2;padding-top:22px"><div style="font-size:44px;font-weight:800;letter-spacing:-1.5px;color:#FF3D6A;line-height:1">2</div><div style="font-size:19px;font-weight:800;margin-top:16px">Tambah properti</div><p style="font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500;margin:8px 0 0">Masukkan nama gedung, alamat, dan daftar unit beserta harga sewanya.</p></div>
+        <div style="border-top:2px solid #FFC2D2;padding-top:22px"><div style="font-size:44px;font-weight:800;letter-spacing:-1.5px;color:#FF3D6A;line-height:1">3</div><div style="font-size:19px;font-weight:800;margin-top:16px">Catat penyewa</div><p style="font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500;margin:8px 0 0">Hubungkan penyewa ke unit — tagihan bulanan dibuat otomatis.</p></div>
+        <div style="border-top:2px solid #FFC2D2;padding-top:22px"><div style="font-size:44px;font-weight:800;letter-spacing:-1.5px;color:#FF3D6A;line-height:1">4</div><div style="font-size:19px;font-weight:800;margin-top:16px">Pantau dari beranda</div><p style="font-size:15px;line-height:1.6;color:#6B6B72;font-weight:500;margin:8px 0 0">Lihat pemasukan, tunggakan, dan tingkat hunian dalam satu layar.</p></div>
+      </div>
+    </div>
+  </section>
+
+    <section id="faq" style="background:#F7F7F9;padding:110px 24px">
+    <div style="max-width:820px;margin:0 auto">
+      <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#FF3D6A;text-align:center">FAQ</div>
+      <h2 style="font-size:clamp(30px,3.6vw,42px);font-weight:800;letter-spacing:-1px;line-height:1.12;margin:12px 0 0;text-align:center">Pertanyaan yang sering diajukan</h2>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:44px">
+          <details open style="background:#fff;border:1px solid #ECECEF;border-radius:18px;overflow:hidden">
+            <summary style="list-style:none;padding:20px 22px;display:flex;align-items:center;gap:16px;cursor:pointer">
+              <span style="flex:1;font-size:16px;font-weight:700;color:#1A1A1F">Apakah Rentzy gratis?</span>
+              <span class="faq-icon" aria-hidden="true" style="width:30px;height:30px;border-radius:9px;background:#FFE4EC;color:#FF3D6A;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex:none"></span>
+            </summary>
+            <div style="padding:0 22px 20px;font-size:15px;line-height:1.65;color:#6B6B72;font-weight:500">Ya. Rentzy gratis diunduh dan digunakan. Aplikasi didukung iklan dari Google AdMob, dan catatan properti, penyewa, maupun keuangan Anda tidak pernah dibagikan kepada pengiklan.</div>
+          </details>
+          <details style="background:#fff;border:1px solid #ECECEF;border-radius:18px;overflow:hidden">
+            <summary style="list-style:none;padding:20px 22px;display:flex;align-items:center;gap:16px;cursor:pointer">
+              <span style="flex:1;font-size:16px;font-weight:700;color:#1A1A1F">Apakah saya perlu membuat akun?</span>
+              <span class="faq-icon" aria-hidden="true" style="width:30px;height:30px;border-radius:9px;background:#FFE4EC;color:#FF3D6A;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex:none"></span>
+            </summary>
+            <div style="padding:0 22px 20px;font-size:15px;line-height:1.65;color:#6B6B72;font-weight:500">Tidak. Rentzy bekerja tanpa akun dan tanpa login — cukup buka aplikasi dan mulai mencatat.</div>
+          </details>
+          <details style="background:#fff;border:1px solid #ECECEF;border-radius:18px;overflow:hidden">
+            <summary style="list-style:none;padding:20px 22px;display:flex;align-items:center;gap:16px;cursor:pointer">
+              <span style="flex:1;font-size:16px;font-weight:700;color:#1A1A1F">Di mana data saya disimpan?</span>
+              <span class="faq-icon" aria-hidden="true" style="width:30px;height:30px;border-radius:9px;background:#FFE4EC;color:#FF3D6A;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex:none"></span>
+            </summary>
+            <div style="padding:0 22px 20px;font-size:15px;line-height:1.65;color:#6B6B72;font-weight:500">Seluruh data tersimpan di perangkat Anda sendiri, tidak dikirim ke server mana pun.</div>
+          </details>
+          <details style="background:#fff;border:1px solid #ECECEF;border-radius:18px;overflow:hidden">
+            <summary style="list-style:none;padding:20px 22px;display:flex;align-items:center;gap:16px;cursor:pointer">
+              <span style="flex:1;font-size:16px;font-weight:700;color:#1A1A1F">Apakah bisa dipakai tanpa internet?</span>
+              <span class="faq-icon" aria-hidden="true" style="width:30px;height:30px;border-radius:9px;background:#FFE4EC;color:#FF3D6A;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex:none"></span>
+            </summary>
+            <div style="padding:0 22px 20px;font-size:15px;line-height:1.65;color:#6B6B72;font-weight:500">Bisa. Semua fitur berjalan sepenuhnya offline. Koneksi internet hanya dipakai untuk menampilkan iklan.</div>
+          </details>
+          <details style="background:#fff;border:1px solid #ECECEF;border-radius:18px;overflow:hidden">
+            <summary style="list-style:none;padding:20px 22px;display:flex;align-items:center;gap:16px;cursor:pointer">
+              <span style="flex:1;font-size:16px;font-weight:700;color:#1A1A1F">Bagaimana cara menghapus semua data saya?</span>
+              <span class="faq-icon" aria-hidden="true" style="width:30px;height:30px;border-radius:9px;background:#FFE4EC;color:#FF3D6A;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex:none"></span>
+            </summary>
+            <div style="padding:0 22px 20px;font-size:15px;line-height:1.65;color:#6B6B72;font-weight:500">Buka Pengaturan → Data → Hapus semua data. Semua catatan di perangkat akan dihapus permanen, dan aplikasi kembali seperti baru diinstal.</div>
+          </details>
+          <details style="background:#fff;border:1px solid #ECECEF;border-radius:18px;overflow:hidden">
+            <summary style="list-style:none;padding:20px 22px;display:flex;align-items:center;gap:16px;cursor:pointer">
+              <span style="flex:1;font-size:16px;font-weight:700;color:#1A1A1F">Bisakah mengelola lebih dari satu properti?</span>
+              <span class="faq-icon" aria-hidden="true" style="width:30px;height:30px;border-radius:9px;background:#FFE4EC;color:#FF3D6A;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex:none"></span>
+            </summary>
+            <div style="padding:0 22px 20px;font-size:15px;line-height:1.65;color:#6B6B72;font-weight:500">Bisa. Tambahkan sebanyak mungkin properti dan unit, masing-masing dengan penyewa dan tagihannya.</div>
+          </details>
+      </div>
+    </div>
+  </section>
+
+    <section id="unduh" style="padding:110px 24px">
+    <div style="max-width:1160px;margin:0 auto;background:linear-gradient(150deg,#FF4E7A,#EC3350);border-radius:32px;padding:clamp(40px,6vw,72px);display:flex;flex-wrap:wrap;align-items:center;gap:36px;color:#fff;box-shadow:0 30px 60px -30px rgba(236,51,80,.7)">
+      <img src="assets/rentzy-mark-white.svg" alt="" style="width:96px;height:auto;display:block;flex:none">
+      <div style="flex:1 1 360px">
+        <h2 style="font-size:clamp(28px,3.4vw,40px);font-weight:800;letter-spacing:-1px;line-height:1.12;margin:0;text-wrap:balance">Rapikan pembukuan sewa Anda mulai hari ini.</h2>
+        <p style="font-size:17px;font-weight:500;line-height:1.6;margin:12px 0 0;color:#fff">Gratis diunduh. Tanpa akun. Data tetap di ponsel Anda.</p>
+      </div>
+      <a href="https://play.google.com/store/apps/details?id=com.rentzy" style="height:56px;padding:0 28px;border-radius:16px;background:#fff;color:#E62E58;font-weight:800;font-size:16px;display:flex;align-items:center;flex:none">Unduh di Google Play</a>
+    </div>
+  </section>
+
+    <footer id="kontak" style="background:#1A1A1F;color:#fff;padding:72px 24px 40px;margin-top:auto">
+    <div style="max-width:1160px;margin:0 auto">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:40px">
+        <div style="grid-column:span 2;min-width:0">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="width:38px;height:38px;border-radius:11px;background:linear-gradient(150deg,#FF4E7A,#EC3350);display:flex;align-items:center;justify-content:center"><img src="assets/rentzy-mark-white.svg" alt="" style="width:25px;height:auto;display:block"></span>
+            <span style="font-size:21px;font-weight:800;letter-spacing:-.5px">Rentzy</span>
+          </div>
+          <p style="font-size:14px;line-height:1.65;color:#B4B4BC;font-weight:500;margin:16px 0 0;max-width:340px">Aplikasi manajemen sewa untuk pemilik kos, kontrakan, dan properti sewaan di Indonesia. Dibuat oleh Muffin Labs.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#FF6F90">PRODUK</div>
+          <a href="#fitur" style="color:#D8D8DE;font-size:14px;font-weight:500">Fitur</a>
+          <a href="#cara" style="color:#D8D8DE;font-size:14px;font-weight:500">Cara kerja</a>
+          <a href="#faq" style="color:#D8D8DE;font-size:14px;font-weight:500">FAQ</a>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#FF6F90">KONTAK</div>
+          <a href="mailto:muffinman.labs@gmail.com" style="color:#D8D8DE;font-size:14px;font-weight:500">muffinman.labs@gmail.com</a>
+          <span style="color:#D8D8DE;font-size:14px;font-weight:500">Bandung, Indonesia</span>
+        </div>
+      </div>
+      <div style="border-top:1px solid #2E2E35;margin-top:56px;padding-top:24px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:13px;color:#8A8A94;font-weight:500">
+        <span>© 2026 Muffin Labs. Semua hak dilindungi.</span>
+        <div style="display:flex;gap:20px"><a href="privacy/" style="color:#8A8A94">Kebijakan privasi</a></div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
