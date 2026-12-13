@@ -35,7 +35,7 @@ import com.rentzy.database.entity.UnitEntity
         PaymentEntity::class,
         ExpenseEntity::class,
     ],
-    version = 3,
+    version = RentzyDatabase.VERSION,
     exportSchema = true,
 )
 @TypeConverters(RentzyConverters::class)
@@ -52,6 +52,13 @@ abstract class RentzyDatabase : RoomDatabase() {
 
     companion object {
         const val DB_FILE_NAME = "rentzy.db"
+
+        /**
+         * Current schema version. Bumping it REQUIRES a matching migration in
+         * [RentzyMigrations.ALL] — released installs hold real user data with no
+         * server copy, so there is no destructive fallback for them.
+         */
+        const val VERSION = 3
     }
 }
 
@@ -69,5 +76,8 @@ fun buildRentzyDatabase(builder: RoomDatabase.Builder<RentzyDatabase>): RentzyDa
     builder
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(platformIoDispatcher)
-        .fallbackToDestructiveMigration(dropAllTables = true)
+        .addMigrations(*RentzyMigrations.ALL)
+        // Only pre-release dev schemas may be wiped; anything from the first public
+        // release on must migrate (a missing migration fails loudly instead of erasing data).
+        .fallbackToDestructiveMigrationFrom(true, *RentzyMigrations.PRE_RELEASE_VERSIONS)
         .build()
