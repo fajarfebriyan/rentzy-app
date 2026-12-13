@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -29,6 +30,17 @@ dependencies {
     debugImplementation(libs.compose.uiTooling)
 }
 
+// Release signing (upload key). Values come from app/androidApp/keystore.properties
+// (gitignored, see keystore.properties.example) or RENTZY_* environment variables (CI).
+// Without them, release builds are produced unsigned.
+val keystoreProps = Properties().apply {
+    val file = project.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+fun signingValue(key: String, env: String): String? =
+    keystoreProps.getProperty(key) ?: System.getenv(env)
+val releaseStoreFile = signingValue("storeFile", "RENTZY_KEYSTORE_FILE")
+
 android {
     namespace = "com.rentzy"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -45,8 +57,19 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = project.file(releaseStoreFile)
+                storePassword = signingValue("storePassword", "RENTZY_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "RENTZY_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "RENTZY_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseStoreFile != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
