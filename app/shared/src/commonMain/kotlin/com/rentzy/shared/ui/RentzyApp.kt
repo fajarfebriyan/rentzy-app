@@ -3,9 +3,14 @@ package com.rentzy.shared.ui
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -115,8 +120,13 @@ private fun RentzyRoot(
             // Ads only on the main tabs, never on the pushed forms/detail screens where
             // the user is entering data.
             if (showBottomBar) {
-                Column {
-                    AdBanner()
+                // The nav-bar inset is applied here (not inside the bar) so the ad sits flush
+                // under the menu and the gesture area is padded below the ad.
+                Column(
+                    Modifier
+                        .background(MaterialTheme.colorScheme.surface)
+                        .windowInsetsPadding(WindowInsets.navigationBars),
+                ) {
                     RentzyBottomBar(
                         strings = strings,
                         isSelected = { destination ->
@@ -124,6 +134,7 @@ private fun RentzyRoot(
                         },
                         onSelect = switchTab,
                     )
+                    AdBanner()
                 }
             }
         },
